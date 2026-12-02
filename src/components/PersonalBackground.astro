@@ -1,5 +1,6 @@
 ---
 import type { Profile } from "../lib/profile-content";
+import Backdrop from "./Backdrop.astro";
 import ContentLink from "./ContentLink.astro";
 
 interface Props {
@@ -10,28 +11,36 @@ const { profile } = Astro.props;
 const { primary, secondary } = profile.cta;
 ---
 
-<section id="about" aria-labelledby="about-heading" class="py-24">
-  <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
-  <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
-  <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">
-    {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
+<!--
+  Full width, so the Backdrop covers the whole band from the top of the page
+  (behind the transparent nav) to the end of the CTA. Content keeps the
+  page's column.
+-->
+<section id="about" aria-labelledby="about-heading" class="relative isolate">
+  <Backdrop />
+  <div class="mx-auto max-w-5xl px-6 py-24">
+    <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
+    <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
+    <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">
+      {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <ul class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
+      <li>
+        <ContentLink
+          link={primary}
+          class="rounded-md bg-fg px-5 font-semibold text-page hover:bg-fg-soft"
+        />
+      </li>
+      {
+        secondary.map((link) => (
+          <li>
+            <ContentLink
+              link={link}
+              class="rounded-md border border-line-strong px-5 font-medium hover:border-fg-muted hover:bg-raised"
+            />
+          </li>
+        ))
+      }
+    </ul>
   </div>
-  <ul class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
-    <li>
-      <ContentLink
-        link={primary}
-        class="rounded-md bg-fg px-5 font-semibold text-page hover:bg-fg-soft"
-      />
-    </li>
-    {
-      secondary.map((link) => (
-        <li>
-          <ContentLink
-            link={link}
-            class="rounded-md border border-line-strong px-5 font-medium hover:border-fg-muted hover:bg-raised"
-          />
-        </li>
-      ))
-    }
-  </ul>
 </section>

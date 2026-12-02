@@ -1,0 +1,47 @@
+---
+import darkFallback from "../assets/backdrop/fallback-dark.svg?no-inline";
+import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
+---
+
+<!--
+  The Backdrop, behind the Personal background (ADR-0001). Purely decorative,
+  so hidden from assistive tech and from the pointer.
+
+  The fallback images are imported with ?no-inline, so they stay files (never
+  data URLs in the HTML). Each is a CSS background picked by <html data-theme>, so only
+  the current theme's variant is downloaded, and toggling swaps it in place.
+  It is always there: it is what phones, reduced motion, Save-Data and no-WebGL
+  get, and what everyone sees until the scene renders on top of it.
+
+  The island ([data-backdrop]) is where the scene mounts. Its script runs the
+  load decision once the page is usable; until issue 09, no scene is loaded.
+-->
+<div
+  aria-hidden="true"
+  class="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+  style={`--backdrop-dark: url("${darkFallback}"); --backdrop-light: url("${lightFallback}")`}
+>
+  <div
+    data-backdrop-fallback
+    class="absolute inset-0 bg-cover bg-center dark:bg-(image:--backdrop-dark) light:bg-(image:--backdrop-light)"
+  >
+  </div>
+  <div data-backdrop="pending" class="absolute inset-0"></div>
+  <!-- Fades into the page colour, so the next section starts without a seam. -->
+  <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-page"></div>
+</div>
+
+<script>
+  import {
+    readBackdropConditions,
+    runBackdropIsland,
+    whenPageIsUsable,
+    type BackdropEnvironment,
+  } from "../lib/backdrop";
+
+  const island = document.querySelector<HTMLElement>("[data-backdrop]");
+  if (island) {
+    const env = window as unknown as BackdropEnvironment;
+    whenPageIsUsable(() => void runBackdropIsland(island, readBackdropConditions(env)));
+  }
+</script>

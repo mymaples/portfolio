@@ -14,23 +14,25 @@ const buildYear = new Date().getFullYear();
 
 <BaseLayout title="Portfolio">
   <SiteNav name={profile.name} />
-  <main class="mx-auto max-w-5xl px-6">
+  <main>
     <PersonalBackground profile={profile} />
 
-    <section id="projects" aria-labelledby="projects-heading" class="py-24">
-      <h2 id="projects-heading" class="text-3xl font-bold">Projects</h2>
-      <ul class="mt-8 grid gap-6 md:grid-cols-2">
-        {
-          projects.map((project) => (
-            <li>
-              <ProjectCard project={project} />
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+    <div class="mx-auto max-w-5xl px-6">
+      <section id="projects" aria-labelledby="projects-heading" class="py-24">
+        <h2 id="projects-heading" class="text-3xl font-bold">Projects</h2>
+        <ul class="mt-8 grid gap-6 md:grid-cols-2">
+          {
+            projects.map((project) => (
+              <li>
+                <ProjectCard project={project} />
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-    <TechnicalBackground technicalBackground={profile.technicalBackground} />
+      <TechnicalBackground technicalBackground={profile.technicalBackground} />
+    </div>
   </main>
   <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>

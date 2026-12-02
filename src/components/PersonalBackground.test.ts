@@ -90,3 +90,18 @@ describe("Site footer", () => {
     ]);
   });
 });
+
+describe("Backdrop", () => {
+  it("sits inside the Personal background, hidden from assistive tech, with a fallback per theme", async () => {
+    const page = await render(PersonalBackground, { profile });
+    const backdrop = page.querySelector("#about [aria-hidden='true']");
+    const style = backdrop?.getAttribute("style") ?? "";
+
+    expect(backdrop?.querySelector("[data-backdrop-fallback]")).not.toBeNull();
+    // Files, not data URLs, so only the current theme's variant is downloaded.
+    expect(style).toMatch(/--backdrop-dark: url\("\/[^"]*fallback-dark[^"]*\.svg[^"]*"\)/);
+    expect(style).toMatch(/--backdrop-light: url\("\/[^"]*fallback-light[^"]*\.svg[^"]*"\)/);
+    // The island starts undecided; its script runs the load decision later.
+    expect(backdrop?.querySelector("[data-backdrop]")?.getAttribute("data-backdrop")).toBe("pending");
+  });
+});
