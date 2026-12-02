@@ -1,16 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PersonalBackground from "../components/PersonalBackground.astro";
 import ProjectCard from "../components/ProjectCard.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { profile } from "../lib/profile";
 import { getProjects } from "../lib/projects";
 
 const projects = await getProjects();
+const buildYear = new Date().getFullYear();
 ---
 
 <BaseLayout title="Portfolio">
   <main class="mx-auto max-w-5xl px-6">
-    <section id="about" aria-labelledby="about-heading" class="py-24">
-      <h2 id="about-heading" class="sr-only">About</h2>
-    </section>
+    <PersonalBackground profile={profile} />
 
     <section id="projects" aria-labelledby="projects-heading" class="py-24">
       <h2 id="projects-heading" class="text-3xl font-bold">Projects</h2>
@@ -29,4 +31,5 @@ const projects = await getProjects();
       <h2 id="skills-heading" class="sr-only">Skills</h2>
     </section>
   </main>
+  <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>
