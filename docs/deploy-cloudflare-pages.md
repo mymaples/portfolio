@@ -37,7 +37,7 @@ git push -u origin main
 4. **Save and Deploy**. Write down the project's URL, e.g. `mymaples-portfolio.pages.dev`. Steps 4 and 5 call it `<project>.pages.dev`.
 5. Open `https://<project>.pages.dev` and check the page renders.
 
-If the build fails because of the Node version, check that the build log says Node 24.23.0. The build reads `.node-version`. A `NODE_VERSION` environment variable in the project settings would override it.
+If the build fails because of the Node version, check that the build log says the Node version in `.node-version`. Pick a release that is at least a few days old: on 2026-12-02 the build image failed to install Node 24.23.0, which was released two days earlier. A `NODE_VERSION` environment variable in the project settings would override it.
 
 ### 3. Attach the domains
 
