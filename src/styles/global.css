@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Height of the fixed nav (SiteNav.astro). */
+    --nav-height: 4rem;
+  }
+
+  /* In-page links land below the fixed nav instead of under it. */
+  html {
+    scroll-padding-top: var(--nav-height);
+  }
+
+  /* Section links scroll smoothly, and jump when reduced motion is preferred. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* A visible keyboard focus state for any interactive element that doesn't set its own. */
+  :focus-visible {
+    outline: 2px solid var(--color-neutral-100);
+    outline-offset: 2px;
+  }
+}

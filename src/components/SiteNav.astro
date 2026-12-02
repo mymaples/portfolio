@@ -1,0 +1,54 @@
+---
+interface Props {
+  /** The Owner's name, shown at the left of the nav on wider screens. */
+  name: string;
+}
+
+const { name } = Astro.props;
+
+const sectionLinks = [
+  { label: "About", href: "#about" },
+  { label: "Projects", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+];
+---
+
+<!--
+  Fixed to the top on every screen size. Transparent over the Personal
+  background, solid once scrolled past it (data-solid, set by the script
+  below). The nav height is --nav-height, which global.css also uses as the
+  scroll padding so section headings land below the nav.
+-->
+<header
+  data-site-nav
+  data-solid="false"
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-200 motion-reduce:transition-none data-[solid=true]:border-neutral-800 data-[solid=true]:bg-neutral-950/90 data-[solid=true]:backdrop-blur"
+>
+  <div class="mx-auto flex h-(--nav-height) max-w-5xl items-center justify-between gap-4 px-6">
+    <span class="hidden truncate font-semibold sm:block">{name}</span>
+    <nav aria-label="Sections" class="ml-auto">
+      <ul class="flex items-center gap-1 sm:gap-2">
+        {
+          sectionLinks.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-neutral-200 hover:bg-neutral-800/70 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-100"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { trackNavBackground } from "../lib/nav-background";
+
+  const nav = document.querySelector<HTMLElement>("[data-site-nav]");
+  const about = document.getElementById("about");
+  if (nav && about) trackNavBackground(nav, about);
+</script>
