@@ -11,6 +11,18 @@
       "secondary": [{ "profileLink": "github" }]
     }
   },
+  "technicalBackground": {
+    "narrative": [
+      "A placeholder narrative. Replace it with a short paragraph about how you approach frontend work (see issue 12)."
+    ],
+    "skillGroups": [
+      { "name": "Languages", "skills": ["TypeScript", "JavaScript", "HTML", "CSS"] },
+      { "name": "Frameworks", "skills": ["React", "Astro"] },
+      { "name": "Styling", "skills": ["Tailwind CSS", "CSS Modules"] },
+      { "name": "Tooling", "skills": ["Vite", "Git"] },
+      { "name": "Testing", "skills": ["Vitest", "Playwright"] }
+    ]
+  },
   "profileLinks": [
     { "id": "github", "label": "GitHub", "url": "https://github.com/example" },
     { "id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/example" }

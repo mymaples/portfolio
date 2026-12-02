@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PersonalBackground from "../components/PersonalBackground.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import TechnicalBackground from "../components/TechnicalBackground.astro";
 import { profile } from "../lib/profile";
 import { getProjects } from "../lib/projects";
 
@@ -27,9 +28,7 @@ const buildYear = new Date().getFullYear();
       </ul>
     </section>
 
-    <section id="skills" aria-labelledby="skills-heading" class="py-24">
-      <h2 id="skills-heading" class="sr-only">Skills</h2>
-    </section>
+    <TechnicalBackground technicalBackground={profile.technicalBackground} />
   </main>
   <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>

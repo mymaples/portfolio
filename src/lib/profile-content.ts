@@ -1,6 +1,6 @@
 /**
  * Profile content: owns the schema for the Owner's own content (the Personal
- * background and the Profile links) and turns the raw data into the shape the
+ * background, the Technical background and the Profile links) and turns the raw data into the shape the
  * page renders. Components depend only on `Profile`, never on `ProfileEntry`.
  *
  * Every check lives here: the schema, duplicate Profile link `id`s, and CTA
@@ -68,6 +68,23 @@ export const profileEntrySchema = object({
       secondary: z.array(ctaLinkSchema, { error: "must be a list of CTA links" }),
     }),
   }),
+  technicalBackground: object({
+    /** How the Owner approaches frontend work, as paragraphs. */
+    narrative: z
+      .array(requiredText, { error: "must be a list of paragraphs" })
+      .min(1, "must have at least one paragraph"),
+    skillGroups: z
+      .array(
+        object({
+          /** e.g. "Languages". */
+          name: requiredText,
+          /** Free text, not linked to any Project's Tech. */
+          skills: z.array(requiredText, { error: "must be a list of Skills" }).min(1, "must list at least one Skill"),
+        }),
+        { error: "must be a list of Skill groups" },
+      )
+      .min(1, "must have at least one Skill group"),
+  }),
   profileLinks: z
     .array(profileLinkSchema, { error: "must be a list of Profile links" })
     .min(1, "must list at least one Profile link"),
@@ -90,12 +107,24 @@ export interface ProfileLink extends Link {
   id: string;
 }
 
+/** A named set of Skills in the Technical background, such as "Languages". */
+export interface SkillGroup {
+  name: string;
+  /** In the order written. */
+  skills: string[];
+}
+
 /** The Owner's content, ready to display. */
 export interface Profile {
   name: string;
   headline: string;
   intro: string[];
   cta: { primary: Link; secondary: Link[] };
+  technicalBackground: {
+    narrative: string[];
+    /** In the order written. */
+    skillGroups: SkillGroup[];
+  };
   /** In the order written. Shared by the CTA and the footer. */
   profileLinks: ProfileLink[];
 }
@@ -120,7 +149,7 @@ export function resolveProfile(raw: unknown): Profile {
   if (!result.success) {
     throw new ProfileContentError(result.error.issues.map(describeIssue));
   }
-  const { personalBackground, profileLinks: rawLinks } = result.data;
+  const { personalBackground, technicalBackground, profileLinks: rawLinks } = result.data;
   const { name } = personalBackground;
   const problems: string[] = [];
 
@@ -166,6 +195,7 @@ export function resolveProfile(raw: unknown): Profile {
       primary: link(personalBackground.cta.primary.label, personalBackground.cta.primary.href),
       secondary,
     },
+    technicalBackground,
     profileLinks,
   };
 }

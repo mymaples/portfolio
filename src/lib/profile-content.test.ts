@@ -11,6 +11,7 @@ function entry({
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/owner" },
   ] as Record<string, unknown>[],
   personalBackground = {} as Record<string, unknown>,
+  technicalBackground = {} as Record<string, unknown>,
 } = {}) {
   return {
     personalBackground: {
@@ -19,6 +20,14 @@ function entry({
       intro: ["First paragraph.", "Second paragraph."],
       cta: { primary: { label: "View my projects", href: "#projects" }, secondary },
       ...personalBackground,
+    },
+    technicalBackground: {
+      narrative: ["I build accessible interfaces."],
+      skillGroups: [
+        { name: "Languages", skills: ["TypeScript", "CSS"] },
+        { name: "Testing", skills: ["Vitest"] },
+      ],
+      ...technicalBackground,
     },
     profileLinks,
   };
@@ -125,6 +134,67 @@ describe("Profile content", () => {
 
   it("rejects unknown fields, so typos are caught", () => {
     expect(problemsOf({ ...entry(), profileLink: [] })).toEqual(["has unknown field `profileLink`"]);
+  });
+
+  it("resolves the Technical background with Skill groups and Skills in the order written", () => {
+    const { technicalBackground } = resolveProfile(
+      entry({
+        technicalBackground: {
+          skillGroups: [
+            { name: "Testing", skills: ["Vitest", "Playwright"] },
+            { name: "Languages", skills: ["TypeScript", "CSS", "HTML"] },
+          ],
+        },
+      }),
+    );
+    expect(technicalBackground).toEqual({
+      narrative: ["I build accessible interfaces."],
+      skillGroups: [
+        { name: "Testing", skills: ["Vitest", "Playwright"] },
+        { name: "Languages", skills: ["TypeScript", "CSS", "HTML"] },
+      ],
+    });
+  });
+
+  it("rejects zero Skill groups", () => {
+    expect(problemsOf(entry({ technicalBackground: { skillGroups: [] } }))).toEqual([
+      "`technicalBackground.skillGroups` must have at least one Skill group",
+    ]);
+  });
+
+  it("rejects an empty Skill group and an empty Skill", () => {
+    expect(
+      problemsOf(
+        entry({
+          technicalBackground: {
+            skillGroups: [
+              { name: "Languages", skills: ["TypeScript"] },
+              { name: "Testing", skills: [] },
+              { name: "Tooling", skills: ["Vite", " "] },
+            ],
+          },
+        }),
+      ),
+    ).toEqual([
+      "`technicalBackground.skillGroups item 2.skills` must list at least one Skill",
+      "`technicalBackground.skillGroups item 3.skills item 2` must not be empty",
+    ]);
+  });
+
+  it("requires the Technical background narrative and Skill group names", () => {
+    expect(
+      problemsOf(entry({ technicalBackground: { narrative: [], skillGroups: [{ skills: ["TypeScript"] }] } })),
+    ).toEqual([
+      "`technicalBackground.narrative` must have at least one paragraph",
+      "`technicalBackground.skillGroups item 1.name` is required",
+    ]);
+  });
+
+  it("does not check Skills against any Project's Tech", () => {
+    const { skillGroups } = resolveProfile(
+      entry({ technicalBackground: { skillGroups: [{ name: "Other", skills: ["Something no Project uses"] }] } }),
+    ).technicalBackground;
+    expect(skillGroups[0]!.skills).toEqual(["Something no Project uses"]);
   });
 
   it("accepts the Owner's Profile content", () => {
