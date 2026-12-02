@@ -1,0 +1,50 @@
+---
+import { Image } from "astro:assets";
+import type { DisplayProject } from "../lib/projects";
+
+interface Props {
+  project: DisplayProject;
+}
+
+const { project } = Astro.props;
+---
+
+<article class="flex h-full flex-col overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/40">
+  <Image
+    src={project.image}
+    alt={`Screenshot of ${project.title}`}
+    widths={[400, 640, 960]}
+    sizes="(min-width: 768px) 480px, 100vw"
+    loading="lazy"
+    decoding="async"
+    class="aspect-[16/10] w-full object-cover"
+  />
+  <div class="flex flex-1 flex-col p-6">
+    <h3 class="text-xl font-semibold">{project.title}</h3>
+    <p class="mt-2 text-neutral-400">{project.description}</p>
+    <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tech">
+      {
+        project.tech.map((tech) => (
+          <li class="rounded-full border border-neutral-700 px-3 py-1 text-sm text-neutral-300">{tech}</li>
+        ))
+      }
+    </ul>
+    <ul class="mt-auto flex flex-wrap gap-3 pt-6">
+      {
+        project.actions.map((action) => (
+          <li>
+            <a
+              href={action.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={action.accessibleName}
+              class="inline-flex min-h-11 items-center rounded-md border border-neutral-700 px-4 font-medium hover:border-neutral-400 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-100"
+            >
+              {action.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</article>

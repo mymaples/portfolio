@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple Backdrop playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet workbench for tuning one decorative scene — calm, precise, no props.
+   IDEA: a botanist's light table: the falling leaves are the specimen, the panel is the field notebook.
+   PICTURE: the live Three.js Backdrop itself, full bleed, with a mock headline to judge legibility.
+   COLOUR and TYPE: night ink sky or misty day sky; leaves bring the autumn colour. Inter Tight + Instrument Serif.
+   LAYOUT: stage left (or top on narrow screens), notebook panel right, grouped sliders with live values. */
+:root{color-scheme:dark;
+  --bg:light-dark(#f3f4f1,#0d1119);--panel:light-dark(#ffffff,#141a25);--ink:light-dark(#1b1f24,#e9ecf1);
+  --mute:light-dark(#5a626d,#9aa4b4);--line:light-dark(#dfe2de,#252d3b);--accent:light-dark(#b4321c,#f07a3c);
+  --track:light-dark(#e4e6e2,#262f3e);--focus:light-dark(#1d4ed8,#8ab4ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font:600 16px/1.2 "Inter Tight",sans-serif;margin:0}
+header .stats{display:flex;gap:16px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-left:auto}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:calc(100dvh - 49px)}
+.stage{position:relative;overflow:hidden;isolation:isolate}
+.sky{position:absolute;inset:0;z-index:-1;transition:opacity .8s ease}
+.sky.night{background:linear-gradient(#090e1a 0%,#151c2b 55%,#222a38 100%)}
+.sky.day{background:linear-gradient(#c9dce8 0%,#e6eeee 60%,#f2efe7 100%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.inspect canvas{cursor:grab;touch-action:none}
+.mock{position:absolute;inset:0;pointer-events:none;color:light-dark(#172030,#f4f1ea);transition:opacity .3s}
+.mock nav{display:flex;align-items:center;gap:22px;padding:16px 24px;font-size:14px}
+.mock nav b{margin-right:auto;font-weight:600}
+.mock .hl{position:absolute;left:50%;top:50%;translate:-50% -50%;text-align:center;width:min(90%,640px)}
+.mock .hl h2{font:400 clamp(40px,6vw,68px)/1.02 "Instrument Serif",serif;margin:0 0 10px;text-wrap:balance}
+.mock .hl p{margin:0;font-size:17px;opacity:.85}
+.mock .note{position:absolute;left:16px;bottom:12px;font-size:12px;opacity:.7}
+.zone{position:absolute;left:50%;top:50%;translate:-50% -50%;border:1.5px dashed var(--accent);border-radius:10px;pointer-events:none;transition:opacity .2s}
+.zone span{position:absolute;top:-22px;left:0;font-size:12px;color:var(--accent)}
+.toast{position:absolute;right:14px;bottom:12px;max-width:360px;padding:8px 12px;border-radius:8px;font-size:13px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line)}
+.toast:empty{display:none}
+.err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:6px 18px 28px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;position:sticky;top:0;background:var(--panel);z-index:1;border-bottom:1px solid var(--line)}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--track)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:14px 0 10px}
+legend{font-weight:600;font-size:13px;padding:0;margin-bottom:6px;float:left;width:100%}
+legend+*{clear:both}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:5px 0}
+.row label{font-size:14px}
+.row output{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right;min-width:3.5em}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);height:24px;margin:0}
+.row .hint{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:-2px}
+.check{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:4px 0 6px}
+.seg label{flex:1;text-align:center;font-size:14px;padding:8px 4px;cursor:pointer;min-height:38px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-3px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:34px;font-size:13px;padding:0 10px}
+details{padding:12px 0}
+summary{cursor:pointer;font-weight:600;font-size:13px}
+pre{font-size:12px;line-height:1.45;background:var(--track);padding:10px;border-radius:8px;overflow-x:auto;margin:8px 0}
+.keys{font-size:12px;color:var(--mute);margin-top:12px}
+kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  .stage{height:62vh;min-height:360px}
+  aside{border-left:0;border-top:1px solid var(--line);overflow:visible}
+  header .stats{margin-left:0}
+}
+@media(max-width:600px){.mock nav span{display:none}}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<header>
+  <h1>Maple Backdrop playground</h1>
+  <div class="stats" aria-live="off">
+    <span id="fps">— fps</span><span id="tris">— triangles</span><span id="calls">— draws</span>
+  </div>
+</header>
+<div class="app">
+  <main class="stage" id="stage" aria-label="Backdrop preview">
+    <div class="sky night" id="skyNight"></div>
+    <div class="sky day" id="skyDay" style="opacity:0"></div>
+    <div class="zone" id="zone"><span>Clear zone</span></div>
+    <div class="mock" id="mock" aria-hidden="true">
+      <nav><b>Your Name</b><span>About</span><span>Projects</span><span>Skills</span></nav>
+      <div class="hl"><h2>Your Name</h2><p>Frontend developer. The headline goes here.</p></div>
+      <div class="note">Placeholder nav and headline, shown so you can judge legibility</div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+  <aside aria-label="Backdrop controls">
+    <div class="bar">
+      <button class="primary" id="play" type="button">Pause</button>
+      <button id="reseed" type="button">New seed</button>
+      <button id="reset" type="button">Reset</button>
+      <button id="copy" type="button">Copy config</button>
+    </div>
+    <fieldset><legend>Presets</legend><div class="presets" id="presets"></div></fieldset>
+    <div id="controls"></div>
+    <details><summary>Config JSON for the Backdrop</summary><pre id="json"></pre></details>
+    <p class="keys"><kbd>Space</kbd> play/pause · <kbd>T</kbd> theme · <kbd>R</kbd> new seed · <kbd>I</kbd> inspect a leaf</p>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Parameters ----------
+const DEFAULTS = {
+  theme:'night', count:14, size:1, sizeVar:0.25, palette:'mixed', veins:0.6,
+  curl:0.22, arch:0.12, crinkle:0.3, thickness:0.012,
+  fall:0.35, sway:0.6, swayFreq:0.55, tumble:0.45, flutter:0.5, wind:0.12, gust:0.3, depth:6,
+  clearW:0.46, clearH:0.32, clearStrength:0.7, detail:1,
+  showHeadline:true, showZone:false, inspect:false, seed:7, dpr:1.5
+};
+const UI_ONLY = ['showHeadline','showZone','inspect','dpr'];
+const PRESETS = {
+  'Calm (spec)':{count:12, fall:0.3, sway:0.55, swayFreq:0.5, tumble:0.4, flutter:0.45, wind:0.08, gust:0.2},
+  'Breezy':{count:18, fall:0.45, sway:0.8, swayFreq:0.7, tumble:0.7, flutter:0.7, wind:0.45, gust:0.6},
+  'Sparse & slow':{count:6, fall:0.2, sway:0.4, swayFreq:0.4, tumble:0.25, flutter:0.3, wind:0.03, gust:0.1, size:1.25},
+  'Late autumn':{count:24, palette:'gold', curl:0.4, crinkle:0.6, fall:0.5, tumble:0.8},
+  'Chosen (saved)':{count:7, size:1, sizeVar:0.3, palette:'mixed', veins:0.35, curl:0.21, arch:0.11, crinkle:0.4, thickness:0.026, fall:0.7, sway:1.45, swayFreq:0.5, tumble:1.7, flutter:1.15, wind:0.09, gust:0.6, depth:6, clearW:0.46, clearH:0.34, clearStrength:0.7, detail:1, seed:739465},
+};
+const CONTROLS = [
+  {group:'Scene', items:[
+    {k:'theme', type:'seg', opts:[['night','Night'],['day','Day']]},
+    {k:'showHeadline', type:'check', label:'Show mock nav and headline'},
+    {k:'showZone', type:'check', label:'Show the clear zone'},
+    {k:'inspect', type:'check', label:'Inspect one leaf (drag to orbit)'},
+  ]},
+  {group:'Leaves', items:[
+    {k:'count', label:'Count', min:1, max:40, step:1},
+    {k:'size', label:'Size', min:0.4, max:2, step:0.05},
+    {k:'sizeVar', label:'Size variance', min:0, max:0.6, step:0.05},
+    {k:'palette', type:'seg', opts:[['mixed','Mixed'],['scarlet','Scarlet'],['gold','Gold']]},
+    {k:'veins', label:'Vein strength', min:0, max:1, step:0.05},
+  ]},
+  {group:'Shape', items:[
+    {k:'curl', label:'Curl (cupping)', min:0, max:0.8, step:0.01},
+    {k:'arch', label:'Arch (tip bends back)', min:-0.4, max:0.6, step:0.01},
+    {k:'crinkle', label:'Crinkle', min:0, max:1, step:0.05},
+    {k:'thickness', label:'Thickness', min:0.002, max:0.05, step:0.002, hint:'How far the outline is extruded'},
+  ]},
+  {group:'Motion', items:[
+    {k:'fall', label:'Fall speed', min:0.05, max:1.5, step:0.05},
+    {k:'sway', label:'Sway width', min:0, max:1.6, step:0.05},
+    {k:'swayFreq', label:'Sway rate', min:0.1, max:1.5, step:0.05},
+    {k:'tumble', label:'Tumble', min:0, max:2, step:0.05},
+    {k:'flutter', label:'Flutter', min:0, max:1.5, step:0.05},
+    {k:'wind', label:'Wind (left to right)', min:-1, max:1, step:0.01},
+    {k:'gust', label:'Gustiness', min:0, max:1.5, step:0.05},
+    {k:'depth', label:'Depth spread', min:0, max:14, step:0.5},
+  ]},
+  {group:'Clear zone', items:[
+    {k:'clearW', label:'Width', min:0, max:0.9, step:0.01, fmt:v=>Math.round(v*100)+'%'},
+    {k:'clearH', label:'Height', min:0, max:0.9, step:0.01, fmt:v=>Math.round(v*100)+'%'},
+    {k:'clearStrength', label:'Push strength', min:0, max:2, step:0.05, hint:'How hard leaves are steered out of the headline area'},
+  ]},
+  {group:'Performance', items:[
+    {k:'detail', label:'Mesh detail', min:0, max:3, step:1, hint:'Subdivision passes. Each pass makes 4× the triangles but smooths the curl'},
+    {k:'dpr', label:'Max pixel ratio', min:0.5, max:2, step:0.25},
+  ]},
+];
+
+let P = {...DEFAULTS};
+try { Object.assign(P, JSON.parse(localStorage.getItem('maple-playground') || '{}')); } catch {}
+P.inspect = false;
+const save = () => { try { localStorage.setItem('maple-playground', JSON.stringify(P)); } catch {} };
+
+// ---------- Seeded random ----------
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rand = rng(P.seed);
+
+// OUTLINE-START
+// Sugar maple (Acer saccharum) outline. Petiole at (0,0). Five palmate lobes: a squarish terminal lobe,
+// two broad laterals and two small basal lobes. Each lobe is built around its primary vein: angle from the
+// petiole, length, and a side profile of (distance along vein, half-width) pairs. T marks one of the few
+// large, sharp-tipped marginal teeth; unmarked points are smooth and the edges between teeth sag into
+// shallow concave curves. Lobes are joined by deep, rounded U-sinuses; the base is broad and nearly truncate.
+const LOBES = [
+  {name:'terminal', deg:90,  len:1.00, side:[[0.40,0.11],[0.53,0.15],[0.65,0.24,'T'],[0.69,0.16],[0.78,0.14],[0.84,0.15,'T'],[0.90,0.07]]},
+  {name:'lateral',  deg:40,  len:0.88, side:[[0.42,0.11],[0.55,0.15],[0.66,0.23,'T'],[0.71,0.15],[0.80,0.12],[0.85,0.13,'T'],[0.92,0.06]],
+                                       under:[[0.46,0.12],[0.60,0.15],[0.69,0.22,'T'],[0.75,0.13],[0.86,0.08],[0.93,0.05]]},
+  {name:'basal',    deg:-16, len:0.48, side:[[0.58,0.09],[0.71,0.12],[0.80,0.18,'T'],[0.86,0.10],[0.94,0.05]],
+                                       under:[[0.32,0.05],[0.62,0.08],[0.86,0.06]]},
+];
+const SINUS = 0.16;  // how far each U-sinus dips toward the petiole
+function mapleOutline(){
+  const ctrl = [], marks = [];  // ctrl: [x, y, sharp]
+  const at = (lobe, u, v) => { const a = lobe.deg*Math.PI/180, d = [Math.cos(a), Math.sin(a)], n = [-d[1], d[0]];
+    return [d[0]*u*lobe.len + n[0]*v, d[1]*u*lobe.len + n[1]*v]; };
+  const add = (p, type) => { ctrl.push([p[0], p[1], !!type]); if (type) marks.push({type, x:p[0], y:p[1]}); };
+  const sinus = (from, to, lobeA, lobeB) => {   // U curve: back down lobe A's axis, in, and up lobe B's
+    const ax = [Math.cos(lobeA.deg*Math.PI/180), Math.sin(lobeA.deg*Math.PI/180)];
+    const bx = [Math.cos(lobeB.deg*Math.PI/180), Math.sin(lobeB.deg*Math.PI/180)];
+    const dip = Math.min(SINUS, 0.6*Math.hypot(to[0]-from[0], to[1]-from[1]));
+    const c1 = [from[0]-ax[0]*dip, from[1]-ax[1]*dip], c2 = [to[0]-bx[0]*dip, to[1]-bx[1]*dip];
+    for (let i = 1; i < 6; i++){ const t = i/6, u = 1-t;
+      ctrl.push([...[0,1].map(k => u*u*u*from[k] + 3*u*u*t*c1[k] + 3*u*t*t*c2[k] + t*t*t*to[k]), false]); }
+  };
+  // right half, clockwise from the terminal tip down to the petiole
+  const [T, L, B] = LOBES;
+  add(at(T,1,0), 'P');
+  [...T.side].reverse().forEach(([u,v,m]) => add(at(T,u,-v), m));
+  sinus(ctrl.at(-1), at(L, L.side[0][0], L.side[0][1]), T, L);
+  L.side.forEach(([u,v,m]) => add(at(L,u,v), m)); add(at(L,1,0), 'P'); [...L.under].reverse().forEach(([u,v,m]) => add(at(L,u,-v), m));
+  sinus(ctrl.at(-1), at(B, B.side[0][0], B.side[0][1]), L, B);
+  B.side.forEach(([u,v,m]) => add(at(B,u,v), m)); add(at(B,1,0), 'P'); [...B.under].reverse().forEach(([u,v,m]) => add(at(B,u,-v), m));
+  // broad, nearly truncate base: the edge runs almost level back in to the petiole
+  const e = ctrl.at(-1), c1 = [e[0]*0.55, e[1]*0.2], c2 = [0.05, 0.0];
+  for (let i = 1; i < 6; i++){ const t = i/6, u = 1-t; ctrl.push([...[0,1].map(k => u*u*u*e[k] + 3*u*u*t*c1[k] + 3*u*t*t*c2[k]), false]); }
+  ctrl.push([0, 0, true]);
+  const right = smooth(ctrl);                                 // tip -> petiole
+  const left = right.slice(1, -1).reverse().map(([x,y]) => [-x,y]);
+  const full = [right.at(-1), ...left, ...right.slice(0, -1)];
+  const allMarks = [...marks, ...marks.filter(m => m.x > 1e-6).map(m => ({...m, x:-m.x}))];
+  return { pts: densify(full, 0.03), marks: allMarks };
+}
+// Catmull-Rom through the control points, with a hard corner (zero tangent) at every sharp point.
+function smooth(ctrl, steps = 6){
+  const out = [];
+  const tan = i => { const p = ctrl[i]; if (p[2] || i === 0 || i === ctrl.length-1) return [0,0];
+    return [(ctrl[i+1][0]-ctrl[i-1][0])/2, (ctrl[i+1][1]-ctrl[i-1][1])/2]; };
+  for (let i = 0; i < ctrl.length-1; i++){
+    const a = ctrl[i], b = ctrl[i+1], ta = tan(i), tb = tan(i+1);
+    for (let s = 0; s < steps; s++){ const t = s/steps, t2 = t*t, t3 = t2*t;
+      const h00 = 2*t3-3*t2+1, h10 = t3-2*t2+t, h01 = -2*t3+3*t2, h11 = t3-t2;
+      out.push([0,1].map(k => h00*a[k] + h10*ta[k] + h01*b[k] + h11*tb[k])); }
+  }
+  out.push([ctrl.at(-1)[0], ctrl.at(-1)[1]]);
+  return out;
+}
+function densify(pts, maxLen){
+  const out = [];
+  for (let i = 0; i < pts.length; i++){
+    const a = pts[i], b = pts[(i+1) % pts.length];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1]) / maxLen));
+    for (let j = 0; j < n; j++) out.push([a[0] + (b[0]-a[0])*j/n, a[1] + (b[1]-a[1])*j/n]);
+  }
+  return out;
+}
+// OUTLINE-END
+const OUTLINE = mapleOutline();
+
+// ---------- Textures (autumn colours + palmate veins) ----------
+const SWATCHES = {
+  blush:  {inner:'#e7b93a', mid:'#e0782a', outer:'#b8261b'},  // classic: gold heart, scarlet margin
+  scarlet:{inner:'#d8452a', mid:'#bf2a1d', outer:'#8f1416'},
+  ember:  {inner:'#f0a226', mid:'#e3651d', outer:'#c63a16'},
+  gold:   {inner:'#f3d04a', mid:'#eab22e', outer:'#d9831c'},
+  turning:{inner:'#a7a53a', mid:'#d99a2a', outer:'#d4561e'},
+};
+const PALETTES = { mixed:['blush','scarlet','ember','gold','turning'], scarlet:['scarlet','blush','ember'], gold:['gold','ember','turning'] };
+const TEX = 512;
+const BOX = OUTLINE.pts.reduce((b,[x,y]) => ({x0:Math.min(b.x0,x), x1:Math.max(b.x1,x), y0:Math.min(b.y0,y), y1:Math.max(b.y1,y)}), {x0:0,x1:0,y0:0,y1:0});
+const SPAN = Math.max(BOX.x1-BOX.x0, BOX.y1-BOX.y0) * 1.04;
+const uvOf = (x,y) => [0.5 + x/SPAN, 0.5 + (y - (BOX.y0+BOX.y1)/2)/SPAN];
+const cv = (x,y) => { const [u,v] = uvOf(x,y); return [u*TEX, (1-v)*TEX]; };
+
+function nearestOnPrimary(m, tips){
+  let best = null;
+  for (const t of tips){
+    const len2 = t.x*t.x + t.y*t.y, k = Math.max(0.15, Math.min(0.9, (m.x*t.x + m.y*t.y)/len2 - 0.14));
+    const px = t.x*k, py = t.y*k, d = Math.hypot(m.x-px, m.y-py);
+    if (!best || d < best.d) best = {x:px, y:py, d};
+  }
+  return best;
+}
+function veinPaths(){
+  const tips = OUTLINE.marks.filter(m => m.type === 'P');
+  const primary = tips.map(t => [{x:0,y:0}, t]);
+  const secondary = OUTLINE.marks.filter(m => m.type === 'T').map(m => [nearestOnPrimary(m, tips), m]);
+  return {primary, secondary};
+}
+const VEINS = veinPaths();
+function taperLine(ctx, a, b, w0, w1){
+  const [ax,ay] = cv(a.x,a.y), [bx,by] = cv(b.x,b.y);
+  for (let i = 0; i < 10; i++){
+    const t0 = i/10, t1 = (i+1)/10;
+    ctx.lineWidth = w0 + (w1-w0)*t0;
+    ctx.beginPath(); ctx.moveTo(ax+(bx-ax)*t0, ay+(by-ay)*t0); ctx.lineTo(ax+(bx-ax)*t1, ay+(by-ay)*t1); ctx.stroke();
+  }
+}
+function outlinePath(ctx){ ctx.beginPath(); OUTLINE.pts.forEach(([x,y],i) => { const [X,Y] = cv(x,y); i ? ctx.lineTo(X,Y) : ctx.moveTo(X,Y); }); ctx.closePath(); }
+function drawLeafTexture(ctx, sw, veinAmt, r){
+  const [ox,oy] = cv(0,0);
+  ctx.clearRect(0,0,TEX,TEX);
+  const g = ctx.createRadialGradient(ox, oy, 4, ox, oy, TEX*0.55);
+  g.addColorStop(0, sw.inner); g.addColorStop(0.4, sw.mid); g.addColorStop(1, sw.outer);
+  ctx.fillStyle = g; ctx.fillRect(0,0,TEX,TEX);
+  for (let i = 0; i < 70; i++){   // mottling
+    ctx.fillStyle = `rgba(${r()<0.5?'90,20,10':'255,210,90'},${0.04+r()*0.06})`;
+    ctx.beginPath(); ctx.arc(r()*TEX, r()*TEX, 6+r()*30, 0, 7); ctx.fill();
+  }
+  ctx.save(); outlinePath(ctx); ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(70,15,8,.35)'; ctx.filter = 'blur(4px)'; ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = `rgba(255,228,170,${0.15 + veinAmt*0.6})`; ctx.lineCap = 'round';
+  VEINS.primary.forEach(([a,b]) => taperLine(ctx, a, b, 6, 1.2));
+  VEINS.secondary.forEach(([a,b]) => taperLine(ctx, a, b, 2.6, 0.7));
+}
+function drawBump(ctx, veinAmt){
+  ctx.fillStyle = '#808080'; ctx.fillRect(0,0,TEX,TEX);
+  ctx.strokeStyle = `rgba(255,255,255,${veinAmt})`; ctx.lineCap = 'round';
+  VEINS.primary.forEach(([a,b]) => taperLine(ctx, a, b, 7, 1.5));
+  VEINS.secondary.forEach(([a,b]) => taperLine(ctx, a, b, 3, 0.8));
+}
+const bumpCanvas = Object.assign(document.createElement('canvas'), {width:TEX, height:TEX});
+const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+const materials = {};   // swatch -> [front, back, edge]
+for (const [name, sw] of Object.entries(SWATCHES)){
+  const c = Object.assign(document.createElement('canvas'), {width:TEX, height:TEX});
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  const front = new THREE.MeshStandardMaterial({map, bumpMap:bumpTex, bumpScale:1.2, roughness:0.58});
+  const back = new THREE.MeshStandardMaterial({map, bumpMap:bumpTex, bumpScale:2, roughness:0.85, color:'#e9d9bf'});
+  const edge = new THREE.MeshStandardMaterial({color:sw.outer, roughness:0.8});
+  materials[name] = {canvas:c, map, sw, list:[front, back, edge]};
+}
+function paintTextures(){
+  const r = rng(P.seed * 31 + 3);
+  for (const m of Object.values(materials)){ drawLeafTexture(m.canvas.getContext('2d'), m.sw, P.veins, r); m.map.needsUpdate = true; }
+  drawBump(bumpCanvas.getContext('2d'), P.veins); bumpTex.needsUpdate = true;
+}
+
+// ---------- Geometry: traced outline -> subdivided, extruded, curled ----------
+const contour = OUTLINE.pts.map(([x,y]) => new THREE.Vector2(x,y));
+const baseFaces = (() => {
+  const faces = THREE.ShapeUtils.triangulateShape(contour, []);
+  const area = f => { const [a,b,c] = f.map(i => OUTLINE.pts[i]); return (b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1]); };
+  return faces.map(f => area(f) < 0 ? [f[0], f[2], f[1]] : f);  // front faces CCW (+z)
+})();
+function subdivide(verts, faces, levels){
+  for (let l = 0; l < levels; l++){
+    const cache = new Map(), nf = [];
+    const mid = (a,b) => { const k = a < b ? a+'_'+b : b+'_'+a; let m = cache.get(k);
+      if (m === undefined){ m = verts.length/2; verts.push((verts[2*a]+verts[2*b])/2, (verts[2*a+1]+verts[2*b+1])/2); cache.set(k, m); } return m; };
+    for (const [a,b,c] of faces){ const ab = mid(a,b), bc = mid(b,c), ca = mid(c,a); nf.push([a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]); }
+    faces = nf;
+  }
+  return faces;
+}
+const PIVOT_Y = (BOX.y0 + BOX.y1)/2;
+function deform(x, y, v){
+  return P.curl*(0.75+0.5*v.c)*x*x
+       - P.arch*(0.75+0.5*v.a)*(y-0.3)*(y-0.3)*Math.sign(y-0.3)
+       + P.crinkle*0.035*Math.sin(x*8+v.ph)*Math.cos(y*7-v.ph*0.7);
+}
+function buildLeafGeometry(v){
+  const verts = OUTLINE.pts.flat();
+  const faces = subdivide(verts, baseFaces.map(f => f.slice()), P.detail);
+  const V = verts.length/2, t = P.thickness/2;
+  const pos = [], uv = [], idx = [];
+  const push = (x,y,side) => { pos.push(x, y-PIVOT_Y, side*t + deform(x,y,v)); const [u,w] = uvOf(x,y); uv.push(u,w); };
+  for (let i = 0; i < V; i++) push(verts[2*i], verts[2*i+1], 1);
+  for (let i = 0; i < V; i++) push(verts[2*i], verts[2*i+1], -1);
+  for (const [a,b,c] of faces) idx.push(a,b,c);
+  const nFront = idx.length;
+  for (const [a,b,c] of faces) idx.push(a+V, c+V, b+V);
+  const nBack = idx.length - nFront;
+  // side walls along boundary edges (edges used by exactly one face)
+  const count = new Map();
+  for (const [a,b,c] of faces) for (const [p,q] of [[a,b],[b,c],[c,a]]){ const k = p < q ? p+'_'+q : q+'_'+p; count.set(k, (count.get(k)||0)+1); }
+  for (const [a,b,c] of faces) for (const [p,q] of [[a,b],[b,c],[c,a]]){
+    if (count.get(p < q ? p+'_'+q : q+'_'+p) !== 1) continue;
+    const base = pos.length/3;
+    push(verts[2*p],verts[2*p+1],1); push(verts[2*p],verts[2*p+1],-1); push(verts[2*q],verts[2*q+1],1); push(verts[2*q],verts[2*q+1],-1);
+    idx.push(base, base+1, base+2, base+2, base+1, base+3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.addGroup(0, nFront, 0); g.addGroup(nFront, nBack, 1); g.addGroup(nFront+nBack, idx.length-nFront-nBack, 2);
+  g.computeVertexNormals();
+  return g;
+}
+function buildPetiole(v){
+  const z0 = deform(0,0,v);
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.03-PIVOT_Y, z0), new THREE.Vector3(0.015, -0.14-PIVOT_Y, z0+0.02), new THREE.Vector3(-0.01, -0.32-PIVOT_Y, z0+0.07)]);
+  return new THREE.TubeGeometry(curve, 10, 0.013, 5, false);
+}
+const petioleMat = new THREE.MeshStandardMaterial({color:'#7d2617', roughness:0.7});
+const VARIANTS = 3;
+let geos = [], petGeos = [];
+function rebuildGeometry(){
+  geos.forEach(g => g.dispose()); petGeos.forEach(g => g.dispose());
+  const r = rng(P.seed * 13 + 1);
+  geos = []; petGeos = [];
+  for (let i = 0; i < VARIANTS; i++){ const v = {c:r(), a:r(), ph:r()*6.28}; geos.push(buildLeafGeometry(v)); petGeos.push(buildPetiole(v)); }
+  for (const L of leaves){ L.mesh.geometry = geos[L.gv]; L.pet.geometry = petGeos[L.gv]; }
+}
+
+// ---------- Scene ----------
+const stage = document.getElementById('stage');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'low-power'});
+} catch (e) {
+  stage.insertAdjacentHTML('beforeend', '<div class="err">WebGL isn’t available in this browser, so the real Backdrop would show its static fallback here.</div>');
+  throw e;
+}
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+renderer.domElement.setAttribute('aria-hidden', 'true');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(0, 0, 10);
+scene.fog = new THREE.Fog('#161d2b', 9, 26);
+const hemi = new THREE.HemisphereLight('#7083b8', '#2a2030', 1);
+const sun = new THREE.DirectionalLight('#a9bcff', 1.4); sun.position.set(-3, 5, 6);
+const rim = new THREE.DirectionalLight('#ffb27a', 0.4); rim.position.set(4, -2, -5);
+scene.add(hemi, sun, rim);
+const THEMES = {
+  night:{fog:'#161d2b', sky:'#8a9cd0', ground:'#4a3040', hemiI:1.9, sun:'#c3d0ff', sunI:2.1, rimI:0.9, exposure:1.15},
+  day:  {fog:'#e2eaec', sky:'#dfeaf2', ground:'#b49a72', hemiI:1.4, sun:'#fff0d4', sunI:2.6, rimI:0.25, exposure:1.05},
+};
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enabled = false; controls.enableDamping = true; controls.enablePan = false;
+
+const leaves = [];
+const visH = z => 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*(camera.position.z - z);
+const visW = z => visH(z)*camera.aspect;
+function pickSwatch(){ const list = PALETTES[P.palette]; return list[Math.floor(rand()*list.length)]; }
+function spawn(L, initial){
+  L.z = -P.depth + rand()*(P.depth + 1.5);
+  const h = visH(L.z), w = visW(L.z);
+  L.y = initial ? (rand()-0.5)*h : h/2 + 1 + rand()*1.5;
+  L.baseX = (rand()-0.5)*w*1.05;
+  // spawn bias: start outside the clear zone in x so leaves rarely cross the headline
+  const hw = P.clearW*w/2;
+  if (Math.abs(L.baseX) < hw && rand() < Math.min(1, P.clearStrength*0.7)) L.baseX = Math.sign(L.baseX||1)*(hw + rand()*(w/2-hw));
+  L.phase = rand()*6.28; L.freq = 0.75 + rand()*0.5; L.amp = 0.6 + rand()*0.8;
+  L.spin = new THREE.Vector3((rand()-0.5)*1.4, (rand()-0.5)*1.8, (rand()-0.5)*0.6);
+  L.rot = new THREE.Vector3(rand()*6.28, rand()*6.28, rand()*6.28);
+  L.scale = P.size*0.55*(1 + (rand()*2-1)*P.sizeVar);
+  L.flip = rand() < 0.5 ? -1 : 1;
+}
+function makeLeaf(){
+  const gv = Math.floor(rand()*VARIANTS), sw = pickSwatch();
+  const mesh = new THREE.Mesh(geos[gv], materials[sw].list);
+  const pet = new THREE.Mesh(petGeos[gv], petioleMat);
+  const group = new THREE.Group(); group.add(mesh, pet); scene.add(group);
+  const L = {group, mesh, pet, gv, sw}; spawn(L, true); return L;
+}
+function syncCount(){
+  while (leaves.length < P.count) leaves.push(makeLeaf());
+  while (leaves.length > P.count){ const L = leaves.pop(); scene.remove(L.group); }
+}
+function reseedAll(){
+  rand = rng(P.seed); paintTextures(); rebuildGeometry();
+  for (const L of leaves){ L.gv = Math.floor(rand()*VARIANTS); L.mesh.geometry = geos[L.gv]; L.pet.geometry = petGeos[L.gv];
+    L.sw = pickSwatch(); L.mesh.material = materials[L.sw].list; spawn(L, true); }
+}
+function repaletteAll(){ for (const L of leaves){ L.sw = pickSwatch(); L.mesh.material = materials[L.sw].list; } }
+function rescaleAll(){ const r = rng(P.seed*7); for (const L of leaves) L.scale = P.size*0.55*(1 + (r()*2-1)*P.sizeVar); }
+
+// ---------- Simulation ----------
+const gustAt = t => (Math.sin(t*0.37) + 0.6*Math.sin(t*0.91+1.3) + 0.3*Math.sin(t*1.73+4.1)) / 1.9;
+let simT = 0;
+function step(dt){
+  simT += dt;
+  const wind = P.wind + P.gust*0.6*gustAt(simT);
+  for (const L of leaves){
+    L.phase += dt*P.swayFreq*L.freq*Math.PI;
+    const swing = Math.sin(L.phase);
+    // pendulum fall: fastest through the middle of a swing, slowest at the ends
+    L.y -= dt*P.fall*(0.45 + 0.9*Math.abs(Math.cos(L.phase)))*(0.8 + 0.4*L.freq);
+    L.baseX += dt*wind*(1 + 0.3*Math.cos(L.phase*0.5));
+    const h = visH(L.z), w = visW(L.z);
+    const x = L.baseX + swing*P.sway*L.amp;
+    const hw = P.clearW*w/2, hh = P.clearH*h/2;
+    if (hw > 0 && hh > 0 && Math.abs(x) < hw + 0.4 && Math.abs(L.y) < hh + 0.6){
+      const pen = 1 - Math.min(1, Math.abs(x)/(hw + 0.4));
+      L.baseX += Math.sign(x || L.baseX || 1)*P.clearStrength*3*pen*dt;
+    }
+    L.rot.x += dt*P.tumble*L.spin.x; L.rot.y += dt*P.tumble*L.spin.y; L.rot.z += dt*P.tumble*L.spin.z;
+    if (L.y < -h/2 - 1.5) spawn(L, false);
+    if (L.baseX > w/2 + 1.5) L.baseX -= w + 3; else if (L.baseX < -w/2 - 1.5) L.baseX += w + 3;
+    L.x = x;
+  }
+}
+function place(){
+  for (const L of leaves){
+    L.group.position.set(L.x ?? L.baseX, L.y, L.z);
+    const bank = P.flutter*0.7*Math.sin(L.phase), pitch = P.flutter*0.35*Math.sin(L.phase*2 + 0.8);
+    L.group.rotation.set(L.rot.x + pitch, L.rot.y, L.rot.z + bank);
+    L.group.scale.set(L.scale*L.flip, L.scale, L.scale);
+  }
+}
+
+// ---------- Theme (lerped in place, no restart) ----------
+const cur = {fog:new THREE.Color(), sky:new THREE.Color(), ground:new THREE.Color(), sun:new THREE.Color(), hemiI:1, sunI:1, rimI:0.4, exposure:1};
+const tgt = {fog:new THREE.Color(), sky:new THREE.Color(), ground:new THREE.Color(), sun:new THREE.Color()};
+function setThemeTarget(snap){
+  const th = THEMES[P.theme];
+  for (const k of ['fog','sky','ground','sun']) tgt[k].set(th[k]);
+  Object.assign(tgt, {hemiI:th.hemiI, sunI:th.sunI, rimI:th.rimI, exposure:th.exposure});
+  if (snap){ for (const k of ['fog','sky','ground','sun']) cur[k].copy(tgt[k]); Object.assign(cur, {hemiI:th.hemiI, sunI:th.sunI, rimI:th.rimI, exposure:th.exposure}); }
+  document.getElementById('skyDay').style.opacity = P.theme === 'day' ? 1 : 0;
+  document.getElementById('skyNight').style.opacity = P.theme === 'day' ? 0 : 1;
+  document.documentElement.style.colorScheme = P.theme === 'day' ? 'light' : 'dark';
+}
+function lerpTheme(dt){
+  const k = 1 - Math.exp(-dt*4);
+  for (const n of ['fog','sky','ground','sun']) cur[n].lerp(tgt[n], k);
+  for (const n of ['hemiI','sunI','rimI','exposure']) cur[n] += (tgt[n]-cur[n])*k;
+  scene.fog.color.copy(cur.fog); hemi.color.copy(cur.sky); hemi.groundColor.copy(cur.ground); hemi.intensity = cur.hemiI;
+  sun.color.copy(cur.sun); sun.intensity = cur.sunI; rim.intensity = cur.rimI; renderer.toneMappingExposure = cur.exposure;
+}
+
+// ---------- Layout, overlays ----------
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, P.dpr));
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  scene.fog.near = 9; scene.fog.far = 12 + P.depth*1.6;
+}
+const stageRO = new ResizeObserver(resize); stageRO.observe(stage);
+function syncOverlays(){
+  const z = document.getElementById('zone');
+  z.style.width = P.clearW*100 + '%'; z.style.height = P.clearH*100 + '%';
+  z.style.opacity = P.showZone && !P.inspect ? 1 : 0;
+  document.getElementById('mock').style.opacity = P.showHeadline && !P.inspect ? 1 : 0;
+  stage.classList.toggle('inspect', P.inspect);
+}
+function setInspect(on){
+  controls.enabled = on;
+  leaves.forEach((L,i) => L.group.visible = !on || i === 0);
+  if (!on){ camera.position.set(0,0,10); controls.target.set(0,0,0); camera.lookAt(0,0,0); }
+  else { camera.position.set(0,0,10); controls.target.set(0,0,7); }
+  if (!on) rescaleAll();
+  syncOverlays();
+}
+
+// ---------- Run state: user pause, reduced motion, tab hidden, off-screen ----------
+const toast = document.getElementById('toast'), playBtn = document.getElementById('play');
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+let userPaused = false, motionOverride = false, tabVisible = !document.hidden, onScreen = true, rafId = 0, last = 0;
+const motionAllowed = () => !rmq.matches || motionOverride;
+const animating = () => !userPaused && motionAllowed();
+function syncRun(){
+  playBtn.textContent = animating() ? 'Pause' : 'Play';
+  toast.textContent = rmq.matches && !motionOverride
+    ? 'Paused because your system asks for reduced motion. The real Backdrop shows its static fallback here. Press Play to preview anyway.' : '';
+  const shouldRun = tabVisible && onScreen;
+  if (shouldRun && !rafId){ last = performance.now(); rafId = requestAnimationFrame(frame); }
+  if (!shouldRun && rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+}
+rmq.addEventListener('change', syncRun);
+document.addEventListener('visibilitychange', () => { tabVisible = !document.hidden; syncRun(); });
+const stageIO = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; syncRun(); }); stageIO.observe(stage);
+
+let fpsAcc = 0, fpsN = 0, fpsT = 0;
+const fpsEl = document.getElementById('fps'), trisEl = document.getElementById('tris'), callsEl = document.getElementById('calls');
+function frame(now){
+  rafId = requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  if (animating()){
+    if (P.inspect){ const L = leaves[0]; L.x = 0; L.y = 0; L.z = 7; L.rot.y += dt*0.4; L.rot.x = 0.2; L.rot.z = 0; L.phase += dt; }
+    else step(dt);
+  }
+  if (P.inspect){ const L = leaves[0]; L.x = 0; L.y = 0; L.z = 7; L.scale = 0.9; }
+  place(); lerpTheme(dt); controls.update();
+  renderer.render(scene, camera);
+  fpsAcc += dt; fpsN++; fpsT += dt;
+  if (fpsT > 0.5){
+    fpsEl.textContent = Math.round(fpsN/fpsAcc) + ' fps';
+    trisEl.textContent = renderer.info.render.triangles.toLocaleString() + ' triangles';
+    callsEl.textContent = renderer.info.render.calls + ' draws';
+    fpsAcc = fpsN = fpsT = 0;
+  }
+}
+
+// ---------- Controls panel ----------
+const host = document.getElementById('controls');
+const fmt = (c, v) => c.fmt ? c.fmt(v) : (Number.isInteger(c.step) ? String(v) : Number(v).toFixed(c.step < 0.01 ? 3 : 2));
+host.innerHTML = CONTROLS.map(g => `<fieldset><legend>${g.group}</legend>${g.items.map(c => {
+  if (c.type === 'seg') return `<div class="seg" role="radiogroup" aria-label="${c.k}">${c.opts.map(([v,l]) =>
+    `<label><input type="radio" name="${c.k}" value="${v}">${l}</label>`).join('')}</div>`;
+  if (c.type === 'check') return `<label class="check"><input type="checkbox" id="c-${c.k}">${c.label}</label>`;
+  return `<div class="row"><label for="c-${c.k}">${c.label}</label><output id="o-${c.k}" for="c-${c.k}"></output>
+    <input type="range" id="c-${c.k}" min="${c.min}" max="${c.max}" step="${c.step}">${c.hint ? `<div class="hint">${c.hint}</div>` : ''}</div>`;
+}).join('')}</fieldset>`).join('');
+const ALL = CONTROLS.flatMap(g => g.items);
+function syncPanel(){
+  for (const c of ALL){
+    if (c.type === 'seg') host.querySelectorAll(`input[name=${c.k}]`).forEach(i => i.checked = i.value === P[c.k]);
+    else if (c.type === 'check') document.getElementById('c-'+c.k).checked = !!P[c.k];
+    else { document.getElementById('c-'+c.k).value = P[c.k]; document.getElementById('o-'+c.k).textContent = fmt(c, P[c.k]); }
+  }
+  const out = Object.fromEntries(Object.entries(P).filter(([k]) => !UI_ONLY.includes(k)));
+  document.getElementById('json').textContent = JSON.stringify(out, null, 2);
+}
+const GEO_KEYS = ['curl','arch','crinkle','thickness','detail'];
+let geoQueued = false;
+function apply(k){
+  if (GEO_KEYS.includes(k)){ if (!geoQueued){ geoQueued = true; requestAnimationFrame(() => { geoQueued = false; rebuildGeometry(); }); } }
+  else if (k === 'count') syncCount();
+  else if (k === 'size' || k === 'sizeVar') rescaleAll();
+  else if (k === 'palette') repaletteAll();
+  else if (k === 'veins') paintTextures();
+  else if (k === 'theme') setThemeTarget(false);
+  else if (k === 'depth'){ resize(); leaves.forEach(L => spawn(L, true)); }
+  else if (k === 'dpr') resize();
+  else if (k === 'inspect') setInspect(P.inspect);
+  else if (k === 'showZone' || k === 'showHeadline' || k === 'clearW' || k === 'clearH') syncOverlays();
+  if (P.inspect && k === 'count') setInspect(true);
+  syncPanel(); save();
+}
+host.addEventListener('input', e => {
+  const el = e.target, k = el.type === 'radio' ? el.name : el.id.slice(2);
+  P[k] = el.type === 'checkbox' ? el.checked : el.type === 'radio' ? el.value : Number(el.value);
+  apply(k);
+});
+document.getElementById('presets').innerHTML = Object.keys(PRESETS).map(n => `<button type="button" data-p="${n}">${n}</button>`).join('');
+document.getElementById('presets').addEventListener('click', e => {
+  const n = e.target.dataset?.p; if (!n) return;
+  Object.assign(P, {...DEFAULTS, theme:P.theme, showHeadline:P.showHeadline, showZone:P.showZone, dpr:P.dpr, seed:P.seed}, PRESETS[n]);
+  setInspect(false); P.inspect = false; reseedAll(); syncCount(); rescaleAll(); resize(); syncOverlays(); syncPanel(); save();
+});
+function togglePlay(){
+  if (rmq.matches && !motionOverride){ motionOverride = true; userPaused = false; } else userPaused = !userPaused;
+  syncRun();
+}
+playBtn.addEventListener('click', togglePlay);
+function newSeed(){ P.seed = Math.floor(Math.random()*1e6); reseedAll(); syncPanel(); save(); }
+document.getElementById('reseed').addEventListener('click', newSeed);
+document.getElementById('reset').addEventListener('click', () => {
+  P = {...DEFAULTS}; setInspect(false); reseedAll(); syncCount(); rescaleAll(); resize(); setThemeTarget(false); syncOverlays(); syncPanel(); save();
+});
+document.getElementById('copy').addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById('json').textContent); btn.textContent = 'Copied'; }
+  catch { document.querySelector('details').open = true; btn.textContent = 'Copy blocked: see JSON below'; }
+  setTimeout(() => btn.textContent = 'Copy config', 1800);
+});
+addEventListener('keydown', e => {
+  if (e.target.closest('input,button,textarea') && e.key === ' ') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (e.key === ' '){ e.preventDefault(); togglePlay(); }
+  else if (k === 't'){ P.theme = P.theme === 'night' ? 'day' : 'night'; apply('theme'); }
+  else if (k === 'r') newSeed();
+  else if (k === 'i'){ P.inspect = !P.inspect; apply('inspect'); }
+});
+
+// ---------- Boot ----------
+resize();
+paintTextures();
+rebuildGeometry();
+syncCount();
+setThemeTarget(true);
+syncOverlays();
+syncPanel();
+syncRun();
+</script>
+</body>
+</html>

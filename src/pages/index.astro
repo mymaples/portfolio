@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { getProjects } from "../lib/projects";
+
+const projects = await getProjects();
+---
+
+<BaseLayout title="Portfolio">
+  <main class="mx-auto max-w-5xl px-6">
+    <section id="about" aria-labelledby="about-heading" class="py-24">
+      <h2 id="about-heading" class="sr-only">About</h2>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-heading" class="py-24">
+      <h2 id="projects-heading" class="text-3xl font-bold">Projects</h2>
+      <ul class="mt-8 grid gap-6 md:grid-cols-2">
+        {
+          projects.map((project) => (
+            <li>
+              <ProjectCard project={project} />
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-heading" class="py-24">
+      <h2 id="skills-heading" class="sr-only">Skills</h2>
+    </section>
+  </main>
+</BaseLayout>

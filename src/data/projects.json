@@ -1,0 +1,11 @@
+[
+  {
+    "id": "sample-project",
+    "title": "Sample Project",
+    "description": "A placeholder Project entry. Replace it with real work (see issue 12).",
+    "tech": ["Astro", "TypeScript", "Tailwind CSS"],
+    "image": "sample-project.png",
+    "order": 1,
+    "repoUrl": "https://github.com/example/sample-project"
+  }
+]
