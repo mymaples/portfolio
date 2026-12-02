@@ -82,13 +82,13 @@ const sectionLinks = [
 
 <script>
   import { trackNavBackground } from "../lib/nav-background";
-  import { toggleTheme } from "../lib/theme";
+  import { switchThemeFrom } from "../lib/theme-transition";
 
   const nav = document.querySelector<HTMLElement>("[data-site-nav]");
   const about = document.getElementById("about");
   if (nav && about) trackNavBackground(nav, about);
 
-  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
-    toggleTheme(document.documentElement, () => window.localStorage);
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", (event) => {
+    switchThemeFrom(event.currentTarget as Element);
   });
 </script>

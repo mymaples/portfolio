@@ -19,8 +19,8 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
   (data-backdrop="ready"), then the leaves' canvas fades in over a plain
   night or day sky, picked by the theme like the fallback (see the <style>
   below for when the sky replaces the fallback image). Toggling the theme
-  fades the day sky over the night sky and eases the scene's lighting; the
-  leaves keep their colours.
+  grows the new sky over the old one as a circle and eases the scene's
+  lighting; the leaves keep their colours and keep falling.
 -->
 <div
   aria-hidden="true"
@@ -33,13 +33,17 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
   >
   </div>
   <!--
-    The scene's sky. The night sky stays opaque; only the day sky fades over
-    it, so a theme toggle never turns it see-through.
+    The scene's sky. The night sky stays opaque and the day sky covers it in
+    light theme, so the sky is never see-through. On a toggle the incoming
+    sky grows over the other one as a circle from the toggle button
+    (src/lib/theme-transition.ts finds them by data-sky). `isolate` keeps
+    the z-index it gives them inside the sky, below the leaves.
   -->
-  <div data-backdrop-sky class="absolute inset-0">
-    <div class="absolute inset-0 bg-linear-to-b from-[#090e1a] via-[#151c2b] via-55% to-[#222a38]"></div>
+  <div data-backdrop-sky class="absolute inset-0 isolate">
+    <div data-sky="dark" class="absolute inset-0 bg-linear-to-b from-[#090e1a] via-[#151c2b] via-55% to-[#222a38]"></div>
     <div
-      class="absolute inset-0 bg-linear-to-b from-[#c9dce8] via-[#e6eeee] via-60% to-[#f2efe7] transition-opacity duration-700 dark:opacity-0"
+      data-sky="light"
+      class="absolute inset-0 bg-linear-to-b from-[#c9dce8] via-[#e6eeee] via-60% to-[#f2efe7] dark:opacity-0"
     >
     </div>
   </div>

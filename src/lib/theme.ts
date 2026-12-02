@@ -5,6 +5,12 @@ export type Theme = "dark" | "light";
 export const THEME_STORAGE_KEY = "theme";
 
 /**
+ * Set on <html> while the theme switch animates (src/lib/theme-transition.ts):
+ * global.css then transitions the theme colours instead of jumping.
+ */
+export const THEME_SWITCHING_ATTR = "data-theme-switching";
+
+/**
  * Runs inline in `<head>`, before first paint, so a returning Visitor never
  * sees the wrong theme flash. The page's HTML is dark (`data-theme="dark"`);
  * this switches it to light only when the Visitor chose light before. It

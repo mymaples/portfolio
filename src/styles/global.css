@@ -74,3 +74,26 @@
     outline-offset: 2px;
   }
 }
+
+/*
+  Theme switch (src/lib/theme-transition.ts). The theme colours are
+  registered as colours so they can be transitioned: while
+  [data-theme-switching] is on <html>, every colour that uses them (text,
+  cards, borders, the hero's fade into the page) eases to the new theme over
+  the same 600ms as the sky's circle.
+*/
+@property --theme-page { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-surface { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-raised { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-fg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-fg-soft { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-fg-muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-line { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-line-strong { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
+[data-theme-switching] {
+  transition-property: --theme-page, --theme-surface, --theme-raised, --theme-fg, --theme-fg-soft,
+    --theme-fg-muted, --theme-line, --theme-line-strong;
+  transition-duration: 600ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
