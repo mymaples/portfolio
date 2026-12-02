@@ -10,9 +10,10 @@ import { getProjects } from "../lib/projects";
 
 const projects = await getProjects();
 const buildYear = new Date().getFullYear();
+const title = `${profile.name} — ${profile.headline}`;
 ---
 
-<BaseLayout title="Portfolio">
+<BaseLayout title={title} description={profile.seo.description} imageAlt={title}>
   <SiteNav name={profile.name} />
   <main>
     <PersonalBackground profile={profile} />

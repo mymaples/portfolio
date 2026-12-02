@@ -20,6 +20,7 @@ const profile = resolveProfile({
     { id: "github", label: "GitHub", url: "https://github.com/owner" },
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/owner" },
   ],
+  seo: { description: "Portfolio of a frontend developer." },
 });
 
 let container: AstroContainer;

@@ -26,5 +26,8 @@
   "profileLinks": [
     { "id": "github", "label": "GitHub", "url": "https://github.com/example" },
     { "id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/example" }
-  ]
+  ],
+  "seo": {
+    "description": "Portfolio of a frontend developer: selected projects, the tech behind them, and how I approach building for the web."
+  }
 }

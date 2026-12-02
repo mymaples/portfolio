@@ -4,9 +4,13 @@
 
 **Blocked by:** 01 (Walking skeleton)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The page has a title and meta description
-- [ ] The canonical URL is derived from the single `site` config value
-- [ ] Open Graph and Twitter card tags include title, description, URL and an absolute URL to the 1200×630 preview image
-- [ ] A link-preview check (e.g. an OG debugger or local tag inspection) shows the expected card
+- [x] The page has a title and meta description
+- [x] The canonical URL is derived from the single `site` config value
+- [x] Open Graph and Twitter card tags include title, description, URL and an absolute URL to the 1200×630 preview image
+- [x] A link-preview check (e.g. an OG debugger or local tag inspection) shows the expected card
+
+## Comments
+
+Done. The page title is `<name> — <headline>` from the Profile content. The meta description is a new required `seo.description` field in `src/data/profile.json`, limited to 160 characters and checked with the rest of the Profile content. `src/lib/page-meta.ts` builds the canonical URL, the Open Graph tags and the Twitter tags from `Astro.site`. It is a pure, unit-tested function, and `BaseLayout.astro` renders its output. The placeholder preview image is `public/social-preview.png` (1200×630, served at a fixed path). It was made from the dark Backdrop fallback. I checked the built tags in `dist/index.html`. An online OG debugger needs the deployed site (issue 11).

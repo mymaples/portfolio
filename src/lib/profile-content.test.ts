@@ -12,6 +12,7 @@ function entry({
   ] as Record<string, unknown>[],
   personalBackground = {} as Record<string, unknown>,
   technicalBackground = {} as Record<string, unknown>,
+  seo = { description: "Portfolio of a frontend developer." } as unknown,
 } = {}) {
   return {
     personalBackground: {
@@ -30,6 +31,7 @@ function entry({
       ...technicalBackground,
     },
     profileLinks,
+    seo,
   };
 }
 
@@ -195,6 +197,19 @@ describe("Profile content", () => {
       entry({ technicalBackground: { skillGroups: [{ name: "Other", skills: ["Something no Project uses"] }] } }),
     ).technicalBackground;
     expect(skillGroups[0]!.skills).toEqual(["Something no Project uses"]);
+  });
+
+  it("resolves the SEO description", () => {
+    expect(resolveProfile(entry()).seo).toEqual({ description: "Portfolio of a frontend developer." });
+  });
+
+  it("rejects a missing, empty or over-long SEO description", () => {
+    const { seo: _seo, ...withoutSeo } = entry();
+    expect(problemsOf(withoutSeo)).toEqual(["`seo` is required"]);
+    expect(problemsOf(entry({ seo: { description: " " } }))).toEqual(["`seo.description` must not be empty"]);
+    expect(problemsOf(entry({ seo: { description: "x".repeat(161) } }))).toEqual([
+      "`seo.description` must be at most 160 characters (got 161)",
+    ]);
   });
 
   it("accepts the Owner's Profile content", () => {

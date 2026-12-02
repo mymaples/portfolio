@@ -10,6 +10,7 @@
 - [ ] Real Personal background text (name, headline, intro)
 - [ ] Real Technical background narrative and Skill groups
 - [ ] Real Profile links (GitHub, LinkedIn)
-- [ ] Real 1200×630 social preview image
+- [ ] Real 1200×630 social preview image (replace `public/social-preview.png`, same path and size)
+- [ ] Real SEO description (`seo.description` in `src/data/profile.json`, at most 160 characters)
 - [ ] Real light and dark Backdrop fallback images
 - [ ] The build passes all catalogue and profile checks with the real content

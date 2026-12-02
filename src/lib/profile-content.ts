@@ -32,6 +32,9 @@ const externalUrl = z.url({
     `must be a full http(s) URL, such as https://github.com/you (got ${JSON.stringify(issue.input)})`,
 });
 
+/** Search engines cut a meta description at roughly this many characters. */
+export const MAX_SEO_DESCRIPTION_LENGTH = 160;
+
 const profileLinkSchema = object({
   /** How CTA links refer to this Profile link, e.g. "github". */
   id: requiredText,
@@ -88,6 +91,13 @@ export const profileEntrySchema = object({
   profileLinks: z
     .array(profileLinkSchema, { error: "must be a list of Profile links" })
     .min(1, "must list at least one Profile link"),
+  /** How the Portfolio describes itself to search engines and link previews. */
+  seo: object({
+    description: requiredText.max(MAX_SEO_DESCRIPTION_LENGTH, {
+      error: (issue) =>
+        `must be at most ${MAX_SEO_DESCRIPTION_LENGTH} characters (got ${String(issue.input).length})`,
+    }),
+  }),
 });
 
 export type ProfileEntry = z.infer<typeof profileEntrySchema>;
@@ -127,6 +137,8 @@ export interface Profile {
   };
   /** In the order written. Shared by the CTA and the footer. */
   profileLinks: ProfileLink[];
+  /** The page's meta and link-preview description. */
+  seo: { description: string };
 }
 
 /** Thrown when the Profile content is invalid. Lists every problem found. */
@@ -149,7 +161,7 @@ export function resolveProfile(raw: unknown): Profile {
   if (!result.success) {
     throw new ProfileContentError(result.error.issues.map(describeIssue));
   }
-  const { personalBackground, technicalBackground, profileLinks: rawLinks } = result.data;
+  const { personalBackground, technicalBackground, profileLinks: rawLinks, seo } = result.data;
   const { name } = personalBackground;
   const problems: string[] = [];
 
@@ -197,6 +209,7 @@ export function resolveProfile(raw: unknown): Profile {
     },
     technicalBackground,
     profileLinks,
+    seo,
   };
 }
 
