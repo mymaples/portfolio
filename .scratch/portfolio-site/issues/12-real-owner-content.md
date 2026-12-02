@@ -4,14 +4,14 @@
 
 **Blocked by:** 03 (Project card complete), 05 (Technical background), 08 (Backdrop fallback and the load decision), 10 (SEO and Open Graph metadata)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] Real Project entries with screenshots, repo URLs and demo URLs, in the intended `order`
-- [ ] Real Personal background text (name, headline, intro)
-- [ ] Real Technical background narrative and Skill groups
-- [ ] Real Profile links (GitHub, LinkedIn)
+- [x] Real Personal background text (name, headline, intro)
+- [x] Real Technical background narrative and Skill groups
+- [x] Real Profile links ~~(GitHub, LinkedIn)~~ Changed: GitHub only, no LinkedIn. See comments.
 - [x] Real 1200×630 social preview image (replace `public/social-preview.png`, same path and size)
-- [ ] Real SEO description (`seo.description` in `src/data/profile.json`, at most 160 characters)
+- [x] Real SEO description (`seo.description` in `src/data/profile.json`, at most 160 characters)
 - [x] Real light and dark Backdrop fallback images
 - [x] The build passes all catalogue and profile checks with the real content
 
@@ -39,3 +39,5 @@ Waiting on the Owner (boxes left unticked):
 - **Personal background, Technical background narrative and SEO description:** drafts in `src/data/profile.json`, written from the repos. Edit them to taste. The SEO description is 146/160 characters.
 - **Skill groups:** taken from the repos' dependencies: Languages, Frameworks, Styling, Data, Testing, Hosting.
 - **LinkedIn:** removed, because the real URL is unknown. Add `{ "id": "linkedin", "label": "LinkedIn", "url": "…" }` to `profileLinks`.
+
+**2026-12-02 (agent):** Done. The Owner accepted the drafted Personal background, Technical background, Skill groups and SEO description as they are, and the three Projects as chosen. There is no LinkedIn: the Owner doesn't want one, so GitHub (`https://github.com/mymaples`) is the only Profile link.
