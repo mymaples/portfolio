@@ -10,20 +10,21 @@ import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
   The fallback images are imported with ?no-inline, so they stay files (never
   data URLs in the HTML). Each is a CSS background picked by <html data-theme>, so only
   the current theme's variant is downloaded, and toggling swaps it in place.
-  It is always there: it is what phones, reduced motion, Save-Data and no-WebGL
-  get, and what everyone sees until the scene renders on top of it.
+  It is what phones, reduced motion, Save-Data and no-WebGL get. Where the
+  scene is expected, a plain sky stands in for it from first paint instead.
 
   The island ([data-backdrop]) is where the scene mounts. Its script runs the
   load decision once the page is usable, and only then imports the scene (and
   Three.js). The island stays transparent until the scene's first frame
-  (data-backdrop="ready"), then fades in over the fallback: a plain night or
-  day sky, picked by the theme like the fallback, with the leaves' canvas on
-  top. Toggling the theme fades the day sky over the night sky here and eases the scene's
-  lighting; the leaves keep their colours.
+  (data-backdrop="ready"), then the leaves' canvas fades in over a plain
+  night or day sky, picked by the theme like the fallback (see the <style>
+  below for when the sky replaces the fallback image). Toggling the theme
+  fades the day sky over the night sky and eases the scene's lighting; the
+  leaves keep their colours.
 -->
 <div
   aria-hidden="true"
-  class="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+  class="backdrop pointer-events-none absolute inset-0 -z-10 overflow-hidden"
   style={`--backdrop-dark: url("${darkFallback}"); --backdrop-light: url("${lightFallback}")`}
 >
   <div
@@ -31,24 +32,53 @@ import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
     class="absolute inset-0 bg-cover bg-center dark:bg-(image:--backdrop-dark) light:bg-(image:--backdrop-light)"
   >
   </div>
-  <div
-    data-backdrop="pending"
-    class="absolute inset-0 opacity-0 transition-opacity duration-1000 data-[backdrop=ready]:opacity-100"
-  >
-    <!--
-      The night sky stays opaque; only the day sky fades over it. Crossfading
-      both would dip the island's coverage mid-toggle and let the fallback's
-      leaves show through.
-    -->
+  <!--
+    The scene's sky. The night sky stays opaque; only the day sky fades over
+    it, so a theme toggle never turns it see-through.
+  -->
+  <div data-backdrop-sky class="absolute inset-0">
     <div class="absolute inset-0 bg-linear-to-b from-[#090e1a] via-[#151c2b] via-55% to-[#222a38]"></div>
     <div
       class="absolute inset-0 bg-linear-to-b from-[#c9dce8] via-[#e6eeee] via-60% to-[#f2efe7] transition-opacity duration-700 dark:opacity-0"
     >
     </div>
   </div>
+  <div
+    data-backdrop="pending"
+    class="absolute inset-0 opacity-0 transition-opacity duration-1000 data-[backdrop=ready]:opacity-100"
+  >
+  </div>
   <!-- Fades into the page colour, so the next section starts without a seam. -->
   <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-page"></div>
 </div>
+
+<style>
+  /*
+    Fallback or sky? Where the scene is expected (wide viewport, motion
+    allowed) the plain sky shows from first paint and the fallback image is
+    never drawn (nor, being display:none, downloaded), so the scene's leaves
+    fade in over an empty sky instead of over the fallback's painted leaves.
+    The fallback image shows wherever the scene won't run, or once the island
+    gives up (data-backdrop="fallback"). A scene that is ready keeps its sky.
+  */
+  [data-backdrop-sky] {
+    display: none;
+  }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .backdrop:not(:has([data-backdrop="fallback"])) [data-backdrop-fallback] {
+      display: none;
+    }
+    .backdrop:not(:has([data-backdrop="fallback"])) [data-backdrop-sky] {
+      display: block;
+    }
+  }
+  .backdrop:has([data-backdrop="ready"]) [data-backdrop-fallback] {
+    display: none;
+  }
+  .backdrop:has([data-backdrop="ready"]) [data-backdrop-sky] {
+    display: block;
+  }
+</style>
 
 <script>
   import {
