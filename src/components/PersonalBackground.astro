@@ -12,15 +12,15 @@ const { primary, secondary } = profile.cta;
 
 <section id="about" aria-labelledby="about-heading" class="py-24">
   <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
-  <p class="mt-4 text-xl text-neutral-300 sm:text-2xl">{profile.headline}</p>
-  <div class="mt-8 max-w-2xl space-y-4 text-neutral-400">
+  <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
+  <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">
     {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
   </div>
   <ul class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
     <li>
       <ContentLink
         link={primary}
-        class="rounded-md bg-neutral-100 px-5 font-semibold text-neutral-950 hover:bg-neutral-300"
+        class="rounded-md bg-fg px-5 font-semibold text-page hover:bg-fg-soft"
       />
     </li>
     {
@@ -28,7 +28,7 @@ const { primary, secondary } = profile.cta;
         <li>
           <ContentLink
             link={link}
-            class="rounded-md border border-neutral-700 px-5 font-medium hover:border-neutral-400 hover:bg-neutral-800"
+            class="rounded-md border border-line-strong px-5 font-medium hover:border-fg-muted hover:bg-raised"
           />
         </li>
       ))

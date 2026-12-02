@@ -11,14 +11,14 @@ interface Props {
 const { profile, year } = Astro.props;
 ---
 
-<footer class="border-t border-neutral-800">
+<footer class="border-t border-line">
   <div class="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
-    <p class="text-neutral-400">© {year} {profile.name}</p>
+    <p class="text-fg-muted">© {year} {profile.name}</p>
     <ul class="flex flex-wrap gap-x-6" aria-label="Profiles">
       {
         profile.profileLinks.map((link) => (
           <li>
-            <ContentLink link={link} class="text-neutral-300 hover:text-neutral-100 hover:underline" />
+            <ContentLink link={link} class="text-fg-soft hover:text-fg hover:underline" />
           </li>
         ))
       }

@@ -1,9 +1,59 @@
 @import "tailwindcss";
 
+/*
+  Theme. <html data-theme="dark|light"> picks the theme: dark is the default in
+  the markup, and the inline <head> script (src/lib/theme.ts) switches to a
+  remembered light choice before first paint. `dark:` and `light:` follow that
+  attribute, never the system preference.
+*/
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/*
+  Semantic colours. Components use these (bg-page, text-fg-muted,
+  border-line…) instead of raw neutrals, so one set of classes serves both
+  themes. Values per theme are set in the base layer below.
+*/
+@theme inline {
+  --color-page: var(--theme-page);
+  --color-surface: var(--theme-surface);
+  --color-raised: var(--theme-raised);
+  --color-fg: var(--theme-fg);
+  --color-fg-soft: var(--theme-fg-soft);
+  --color-fg-muted: var(--theme-fg-muted);
+  --color-line: var(--theme-line);
+  --color-line-strong: var(--theme-line-strong);
+}
+
 @layer base {
   :root {
     /* Height of the fixed nav (SiteNav.astro). */
     --nav-height: 4rem;
+  }
+
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --theme-page: var(--color-neutral-950); /* page and solid nav background */
+    --theme-surface: color-mix(in oklab, var(--color-neutral-900) 40%, transparent); /* cards */
+    --theme-raised: var(--color-neutral-800); /* hover backgrounds */
+    --theme-fg: var(--color-neutral-100); /* body text, headings, focus outlines */
+    --theme-fg-soft: var(--color-neutral-300); /* secondary text, chips, links */
+    --theme-fg-muted: var(--color-neutral-400); /* paragraphs, footnotes, hover borders */
+    --theme-line: var(--color-neutral-800); /* dividers, card borders */
+    --theme-line-strong: var(--color-neutral-700); /* chip and button borders */
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --theme-page: var(--color-neutral-50);
+    --theme-surface: var(--color-white);
+    --theme-raised: var(--color-neutral-200);
+    --theme-fg: var(--color-neutral-900);
+    --theme-fg-soft: var(--color-neutral-700);
+    --theme-fg-muted: var(--color-neutral-600);
+    --theme-line: var(--color-neutral-200);
+    --theme-line-strong: var(--color-neutral-300);
   }
 
   /* In-page links land below the fixed nav instead of under it. */
@@ -20,7 +70,7 @@
 
   /* A visible keyboard focus state for any interactive element that doesn't set its own. */
   :focus-visible {
-    outline: 2px solid var(--color-neutral-100);
+    outline: 2px solid var(--color-fg);
     outline-offset: 2px;
   }
 }

@@ -9,7 +9,7 @@ interface Props {
 const { project } = Astro.props;
 ---
 
-<article class="flex h-full flex-col overflow-hidden rounded-lg border border-neutral-800 bg-neutral-900/40">
+<article class="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface">
   <Image
     src={project.image}
     alt={`Screenshot of ${project.title}`}
@@ -21,11 +21,11 @@ const { project } = Astro.props;
   />
   <div class="flex flex-1 flex-col p-6">
     <h3 class="text-xl font-semibold">{project.title}</h3>
-    <p class="mt-2 text-neutral-400">{project.description}</p>
+    <p class="mt-2 text-fg-muted">{project.description}</p>
     <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tech">
       {
         project.tech.map((tech) => (
-          <li class="rounded-full border border-neutral-700 px-3 py-1 text-sm text-neutral-300">{tech}</li>
+          <li class="rounded-full border border-line-strong px-3 py-1 text-sm text-fg-soft">{tech}</li>
         ))
       }
     </ul>
@@ -38,7 +38,7 @@ const { project } = Astro.props;
               target="_blank"
               rel="noopener noreferrer"
               aria-label={action.accessibleName}
-              class="inline-flex min-h-11 items-center rounded-md border border-neutral-700 px-4 font-medium hover:border-neutral-400 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-100"
+              class="inline-flex min-h-11 items-center rounded-md border border-line-strong px-4 font-medium hover:border-fg-muted hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
             >
               {action.label}
             </a>

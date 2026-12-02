@@ -22,7 +22,7 @@ const sectionLinks = [
 <header
   data-site-nav
   data-solid="false"
-  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-colors duration-200 motion-reduce:transition-none data-[solid=true]:border-neutral-800 data-[solid=true]:bg-neutral-950/90 data-[solid=true]:backdrop-blur"
+  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-200 motion-reduce:transition-none data-[solid=true]:border-line data-[solid=true]:bg-page/90 data-[solid=true]:backdrop-blur"
 >
   <div class="mx-auto flex h-(--nav-height) max-w-5xl items-center justify-between gap-4 px-6">
     <span class="hidden truncate font-semibold sm:block">{name}</span>
@@ -33,7 +33,7 @@ const sectionLinks = [
             <li>
               <a
                 href={link.href}
-                class="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-neutral-200 hover:bg-neutral-800/70 hover:text-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-100"
+                class="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
               >
                 {link.label}
               </a>
@@ -42,13 +42,57 @@ const sectionLinks = [
         }
       </ul>
     </nav>
+    <!--
+      Shows the theme it switches to: a sun in dark theme, a moon in light.
+      Icon and accessible name follow <html data-theme> through the dark:/light:
+      variants, so they are right from first paint, before any script runs.
+    -->
+    <button
+      type="button"
+      data-theme-toggle
+      class="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+    >
+      <span class="sr-only light:hidden">Switch to light theme</span>
+      <span class="sr-only dark:hidden">Switch to dark theme</span>
+      <svg
+        data-icon="sun"
+        class="size-5 light:hidden"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg
+        data-icon="moon"
+        class="size-5 dark:hidden"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
   </div>
 </header>
 
 <script>
   import { trackNavBackground } from "../lib/nav-background";
+  import { toggleTheme } from "../lib/theme";
 
   const nav = document.querySelector<HTMLElement>("[data-site-nav]");
   const about = document.getElementById("about");
   if (nav && about) trackNavBackground(nav, about);
+
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    toggleTheme(document.documentElement, () => window.localStorage);
+  });
 </script>

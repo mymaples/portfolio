@@ -16,7 +16,7 @@ const { link, class: className } = Astro.props;
   rel={link.external ? "noopener noreferrer" : undefined}
   aria-label={link.accessibleName === link.label ? undefined : link.accessibleName}
   class:list={[
-    "inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-100",
+    "inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg",
     className,
   ]}
 >

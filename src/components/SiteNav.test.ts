@@ -35,4 +35,32 @@ describe("Site nav", () => {
 
     expect(page.querySelector("[data-site-nav]")?.getAttribute("data-solid")).toBe("false");
   });
+
+  it("has a theme toggle button naming the action for each theme", async () => {
+    const page = await render();
+
+    const toggle = page.querySelector("button[data-theme-toggle]");
+    expect(toggle?.getAttribute("type")).toBe("button");
+
+    // Both names are rendered; CSS shows the one for the current theme.
+    const names = [...toggle!.querySelectorAll(".sr-only")].map((span) => ({
+      text: span.textContent?.trim(),
+      hiddenIn: span.className.match(/\b(dark|light):hidden\b/)?.[1],
+    }));
+    expect(names).toEqual([
+      { text: "Switch to light theme", hiddenIn: "light" },
+      { text: "Switch to dark theme", hiddenIn: "dark" },
+    ]);
+  });
+
+  it("shows a sun in dark theme and a moon in light theme", async () => {
+    const page = await render();
+
+    const sun = page.querySelector('[data-theme-toggle] [data-icon="sun"]');
+    const moon = page.querySelector('[data-theme-toggle] [data-icon="moon"]');
+    expect(sun?.getAttribute("class")).toContain("light:hidden");
+    expect(moon?.getAttribute("class")).toContain("dark:hidden");
+    expect(sun?.getAttribute("aria-hidden")).toBe("true");
+    expect(moon?.getAttribute("aria-hidden")).toBe("true");
+  });
 });
