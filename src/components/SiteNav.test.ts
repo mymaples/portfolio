@@ -9,7 +9,7 @@ beforeAll(async () => {
 });
 
 async function render() {
-  const html = await container.renderToString(SiteNav, { props: { name: "Ada Owner" } });
+  const html = await container.renderToString(SiteNav);
   const { document } = new Window();
   document.body.innerHTML = html;
   return document;
