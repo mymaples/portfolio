@@ -18,7 +18,7 @@ import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
   Three.js). The island stays transparent until the scene's first frame
   (data-backdrop="ready"), then fades in over the fallback: a plain night or
   day sky, picked by the theme like the fallback, with the leaves' canvas on
-  top. Toggling the theme crossfades the sky here and eases the scene's
+  top. Toggling the theme fades the day sky over the night sky here and eases the scene's
   lighting; the leaves keep their colours.
 -->
 <div
@@ -35,10 +35,12 @@ import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
     data-backdrop="pending"
     class="absolute inset-0 opacity-0 transition-opacity duration-1000 data-[backdrop=ready]:opacity-100"
   >
-    <div
-      class="absolute inset-0 bg-linear-to-b from-[#090e1a] via-[#151c2b] via-55% to-[#222a38] transition-opacity duration-700 light:opacity-0"
-    >
-    </div>
+    <!--
+      The night sky stays opaque; only the day sky fades over it. Crossfading
+      both would dip the island's coverage mid-toggle and let the fallback's
+      leaves show through.
+    -->
+    <div class="absolute inset-0 bg-linear-to-b from-[#090e1a] via-[#151c2b] via-55% to-[#222a38]"></div>
     <div
       class="absolute inset-0 bg-linear-to-b from-[#c9dce8] via-[#e6eeee] via-60% to-[#f2efe7] transition-opacity duration-700 dark:opacity-0"
     >
