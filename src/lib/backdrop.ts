@@ -68,21 +68,35 @@ export function readBackdropConditions(env: BackdropEnvironment): BackdropCondit
 
 /**
  * The island's state, written to `data-backdrop` on its element:
- * - `fallback`: a check failed; only the fallback image shows, for good.
+ * - `fallback`: a check failed (or the scene failed or lost its GPU context);
+ *   only the fallback image shows, for good.
  * - `loading`: every check passed; the scene is being fetched. The fallback
  *   stays visible until the scene reports its first frame.
+ * - `ready`: the scene drew its first frame and now shows over the fallback.
+ *   Set by the scene itself, not by `runBackdropIsland`.
  */
-export type BackdropState = "fallback" | "loading";
+export type BackdropState = "fallback" | "loading" | "ready";
 
 /**
  * Loads and starts the animated scene in `container`. Must import Three.js
- * dynamically, so it is fetched only after the decision passes. Issue 09
- * supplies the real one.
+ * dynamically, so it is fetched only after the decision passes.
  */
 export type SceneLoader = (container: HTMLElement) => Promise<void>;
 
-/** Until the scene exists (issue 09), passing checks load nothing. */
+/** Loads nothing: the island's default, for tests. */
 export const noScene: SceneLoader = async () => {};
+
+/**
+ * The real scene: sugar maple leaves (src/lib/maple/scene.ts). Three.js and
+ * the scene are a separate chunk, fetched only when this runs. Leaves are
+ * steered clear of `clearElement` (the name and headline).
+ */
+export function mapleScene(clearElement?: Element | null): SceneLoader {
+  return async (container) => {
+    const { startMapleScene } = await import("./maple/scene");
+    startMapleScene(container, { clearElement });
+  };
+}
 
 /**
  * Runs the decision for the Backdrop island in `container`, and loads the
@@ -93,7 +107,7 @@ export async function runBackdropIsland(
   container: HTMLElement,
   conditions: BackdropConditions,
   loadScene: SceneLoader = noScene,
-): Promise<BackdropState> {
+): Promise<Exclude<BackdropState, "ready">> {
   if (!shouldLoadBackdrop(conditions)) {
     container.dataset.backdrop = "fallback";
     return "fallback";

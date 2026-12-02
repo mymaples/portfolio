@@ -14,7 +14,12 @@ import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
   get, and what everyone sees until the scene renders on top of it.
 
   The island ([data-backdrop]) is where the scene mounts. Its script runs the
-  load decision once the page is usable; until issue 09, no scene is loaded.
+  load decision once the page is usable, and only then imports the scene (and
+  Three.js). The island stays transparent until the scene's first frame
+  (data-backdrop="ready"), then fades in over the fallback: a plain night or
+  day sky, picked by the theme like the fallback, with the leaves' canvas on
+  top. Toggling the theme crossfades the sky here and eases the scene's
+  lighting; the leaves keep their colours.
 -->
 <div
   aria-hidden="true"
@@ -26,13 +31,26 @@ import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
     class="absolute inset-0 bg-cover bg-center dark:bg-(image:--backdrop-dark) light:bg-(image:--backdrop-light)"
   >
   </div>
-  <div data-backdrop="pending" class="absolute inset-0"></div>
+  <div
+    data-backdrop="pending"
+    class="absolute inset-0 opacity-0 transition-opacity duration-1000 data-[backdrop=ready]:opacity-100"
+  >
+    <div
+      class="absolute inset-0 bg-linear-to-b from-[#090e1a] via-[#151c2b] via-55% to-[#222a38] transition-opacity duration-700 light:opacity-0"
+    >
+    </div>
+    <div
+      class="absolute inset-0 bg-linear-to-b from-[#c9dce8] via-[#e6eeee] via-60% to-[#f2efe7] transition-opacity duration-700 dark:opacity-0"
+    >
+    </div>
+  </div>
   <!-- Fades into the page colour, so the next section starts without a seam. -->
   <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-page"></div>
 </div>
 
 <script>
   import {
+    mapleScene,
     readBackdropConditions,
     runBackdropIsland,
     whenPageIsUsable,
@@ -42,6 +60,7 @@ import lightFallback from "../assets/backdrop/fallback-light.svg?no-inline";
   const island = document.querySelector<HTMLElement>("[data-backdrop]");
   if (island) {
     const env = window as unknown as BackdropEnvironment;
-    whenPageIsUsable(() => void runBackdropIsland(island, readBackdropConditions(env)));
+    const clear = island.closest("section")?.querySelector("[data-backdrop-clear]");
+    whenPageIsUsable(() => void runBackdropIsland(island, readBackdropConditions(env), mapleScene(clear)));
   }
 </script>

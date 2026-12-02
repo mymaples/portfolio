@@ -19,8 +19,11 @@ const { primary, secondary } = profile.cta;
 <section id="about" aria-labelledby="about-heading" class="relative isolate">
   <Backdrop />
   <div class="mx-auto max-w-5xl px-6 py-24">
-    <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
-    <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
+    <!-- The Backdrop's leaves are steered clear of the name and headline. -->
+    <div data-backdrop-clear class="w-fit">
+      <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
+      <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
+    </div>
     <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">
       {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
     </div>
