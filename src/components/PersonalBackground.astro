@@ -15,10 +15,19 @@ const { primary, secondary } = profile.cta;
   Full width, so the Backdrop covers the whole band from the top of the page
   (behind the transparent nav) to the end of the CTA. Content keeps the
   page's column.
+
+  At least one screen tall on every device, with the content centred in the
+  space below the nav. svh (the small viewport height) keeps it stable on
+  phones as the browser toolbar shows and hides; taller content (a short
+  landscape phone) just grows the section.
 -->
-<section id="about" aria-labelledby="about-heading" class="relative isolate">
+<section
+  id="about"
+  aria-labelledby="about-heading"
+  class="relative isolate flex min-h-svh flex-col justify-center"
+>
   <Backdrop />
-  <div class="mx-auto max-w-5xl px-6 py-24">
+  <div class="mx-auto w-full max-w-5xl px-6 pt-[calc(var(--nav-height)+2rem)] pb-16">
     <!-- The Backdrop's leaves are steered clear of the name and headline. -->
     <div data-backdrop-clear class="w-fit">
       <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
