@@ -5,7 +5,7 @@ import type { ImageMetadata } from "astro";
 import type { Action } from "../lib/project-catalogue";
 import type { DisplayProject } from "../lib/projects";
 import ProjectCard from "./ProjectCard.astro";
-import sampleImage from "../assets/projects/sample-project.png";
+import sampleImage from "./__fixtures__/card-image.png";
 
 const github: Action = {
   kind: "github",

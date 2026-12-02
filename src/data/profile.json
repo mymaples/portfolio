@@ -1,10 +1,10 @@
 {
   "personalBackground": {
-    "name": "Your Name",
+    "name": "Chris Goh",
     "headline": "Frontend developer",
     "intro": [
-      "A placeholder introduction. Replace it with a short paragraph about who you are (see issue 12).",
-      "A second placeholder paragraph: what you enjoy building and what you are looking for next."
+      "I build small, focused web apps that do one job well, from a mobile-first expenses tracker I use every day to the internal tools my team relies on.",
+      "I care about the details people feel without noticing: pages that load fast, work with a keyboard and look right in light and dark. I'm looking for a frontend role where I can keep shipping that kind of work."
     ],
     "cta": {
       "primary": { "label": "View my projects", "href": "#projects" },
@@ -13,21 +13,22 @@
   },
   "technicalBackground": {
     "narrative": [
-      "A placeholder narrative. Replace it with a short paragraph about how you approach frontend work (see issue 12)."
+      "I start from the platform: semantic HTML, modern CSS and as little JavaScript as the job needs. Two of the Projects here have no framework and no build step at all. When an app needs more, I reach for TypeScript, React or Astro, and Supabase for data and sign-in.",
+      "I write the logic as small, pure modules with tests around them, so the UI stays thin and changes stay safe. The content and data checks on this Portfolio, for example, fail the build before a broken card can ship."
     ],
     "skillGroups": [
-      { "name": "Languages", "skills": ["TypeScript", "JavaScript", "HTML", "CSS"] },
-      { "name": "Frameworks", "skills": ["React", "Astro"] },
-      { "name": "Styling", "skills": ["Tailwind CSS", "CSS Modules"] },
-      { "name": "Tooling", "skills": ["Vite", "Git"] },
-      { "name": "Testing", "skills": ["Vitest", "Playwright"] }
+      { "name": "Languages", "skills": ["TypeScript", "JavaScript", "HTML", "CSS", "Python"] },
+      { "name": "Frameworks", "skills": ["React", "Next.js", "Astro", "Three.js"] },
+      { "name": "Styling", "skills": ["Tailwind CSS", "CSS custom properties"] },
+      { "name": "Data", "skills": ["Supabase", "PostgreSQL", "Zod"] },
+      { "name": "Testing", "skills": ["Vitest", "Node test runner"] },
+      { "name": "Hosting", "skills": ["Cloudflare", "Vercel", "GitHub Pages"] }
     ]
   },
   "profileLinks": [
-    { "id": "github", "label": "GitHub", "url": "https://github.com/example" },
-    { "id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/example" }
+    { "id": "github", "label": "GitHub", "url": "https://github.com/mymaples" }
   ],
   "seo": {
-    "description": "Portfolio of a frontend developer: selected projects, the tech behind them, and how I approach building for the web."
+    "description": "Chris Goh, frontend developer: small, fast, accessible web apps built with TypeScript, React and Astro. See the projects and the code behind them."
   }
 }

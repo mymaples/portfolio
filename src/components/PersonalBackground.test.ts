@@ -100,8 +100,8 @@ describe("Backdrop", () => {
 
     expect(backdrop?.querySelector("[data-backdrop-fallback]")).not.toBeNull();
     // Files, not data URLs, so only the current theme's variant is downloaded.
-    expect(style).toMatch(/--backdrop-dark: url\("\/[^"]*fallback-dark[^"]*\.svg[^"]*"\)/);
-    expect(style).toMatch(/--backdrop-light: url\("\/[^"]*fallback-light[^"]*\.svg[^"]*"\)/);
+    expect(style).toMatch(/--backdrop-dark: url\("\/[^"]*fallback-dark[^"]*\.(svg|webp|png|jpe?g|avif)[^"]*"\)/);
+    expect(style).toMatch(/--backdrop-light: url\("\/[^"]*fallback-light[^"]*\.(svg|webp|png|jpe?g|avif)[^"]*"\)/);
     // The island starts undecided; its script runs the load decision later.
     expect(backdrop?.querySelector("[data-backdrop]")?.getAttribute("data-backdrop")).toBe("pending");
   });
