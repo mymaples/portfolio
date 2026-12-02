@@ -6,7 +6,7 @@
 
 **Status:** ready-for-human
 
-- [ ] The Cloudflare Pages project builds the static site from the repo
+- [x] The Cloudflare Pages project builds the static site from the repo
 - [ ] `https://mymaples.com` serves the Portfolio over HTTPS
 - [ ] `www.mymaples.com` returns a 301 to the apex
 - [ ] The `*.pages.dev` URL returns a 301 to the apex
