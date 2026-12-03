@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How mymaples.com is built and served</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Skin: diagram-design profile "mymaples" (dark), from src/styles/global.css and the Backdrop's maple leaves. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #0a0a0a;
+      --color-ink:     #f5f5f5;
+      --color-muted:   #a3a3a3;
+      --color-accent:  #e3651d;
+      --font-sans:     ui-sans-serif, system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Build &amp; deploy</p>
+    <h1>How mymaples.com is built and served</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 48 960 552" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="build-deploy-pipeline-title build-deploy-pipeline-desc">
+        <title id="build-deploy-pipeline-title">How mymaples.com is built and served</title>
+        <desc id="build-deploy-pipeline-desc">The Owner pushes to GitHub, Cloudflare builds the site and validates its content, a Worker serves the static files at mymaples.com, and www redirects to the apex.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a3a3a3"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e3651d"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8a9cd0"/></marker>
+        </defs>
+
+        <rect x="0" y="48" width="960" height="552" fill="#0a0a0a"/>
+
+        <!-- Zone: Cloudflare -->
+        <rect x="368" y="136" width="552" height="376" rx="8"
+              fill="rgba(245,245,245,0.02)" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <rect x="384" y="140" width="64" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="416" y="149" fill="#8a8a8a" font-size="7" font-family="'Geist Mono', monospace"
+              text-anchor="middle" letter-spacing="0.14em">CLOUDFLARE</text>
+
+        <!-- Annotation callout (top margin) -->
+        <text x="660" y="100" fill="#e3651d" font-size="14" font-style="italic"
+              font-family="'Instrument Serif', serif" text-anchor="middle">invalid content fails the build, so nothing deploys</text>
+        <path d="M 660,108 V 168" fill="none" stroke="rgba(227,101,29,0.50)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="660" cy="168" r="2" fill="#e3651d"/>
+
+        <!-- Arrows (behind nodes) -->
+        <!-- Owner → GitHub -->
+        <line x1="168" y1="200" x2="216" y2="200" stroke="#a3a3a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- GitHub → Cloudflare build -->
+        <line x1="336" y1="200" x2="392" y2="200" stroke="#a3a3a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Build → Content validation -->
+        <line x1="528" y1="200" x2="584" y2="200" stroke="#a3a3a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Content validation → Worker assets -->
+        <line x1="736" y1="200" x2="784" y2="200" stroke="#a3a3a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Worker assets → mymaples.com -->
+        <line x1="844" y1="232" x2="844" y2="320" stroke="#a3a3a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- Visitor → mymaples.com -->
+        <line x1="168" y1="352" x2="784" y2="352" stroke="#8a9cd0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- Visitor → www redirect -->
+        <path d="M 96,384 V 448 Q 96,456 104,456 H 584"
+              fill="none" stroke="#8a9cd0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- www redirect → mymaples.com (301, dashed) -->
+        <path d="M 736,456 H 836 Q 844,456 844,448 V 384"
+              fill="none" stroke="#8a9cd0" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-link)"/>
+
+        <!-- Arrow labels -->
+        <rect x="176" y="180" width="32" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="192" y="189" fill="#a3a3a3" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PUSH</text>
+
+        <rect x="540" y="180" width="32" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="556" y="189" fill="#a3a3a3" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">JSON</text>
+
+        <rect x="744" y="180" width="32" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="760" y="189" fill="#a3a3a3" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">DIST/</text>
+
+        <rect x="852" y="270" width="40" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="872" y="279" fill="#a3a3a3" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">SERVES</text>
+
+        <rect x="460" y="332" width="32" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="476" y="341" fill="#8a9cd0" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">HTTPS</text>
+
+        <rect x="332" y="436" width="24" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="344" y="445" fill="#8a9cd0" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">WWW</text>
+
+        <rect x="852" y="410" width="24" height="12" rx="2" fill="#0a0a0a"/>
+        <text x="864" y="419" fill="#8a9cd0" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">301</text>
+
+        <!-- Node: Owner (person) -->
+        <rect x="40" y="168" width="128" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="40" y="168" width="128" height="64" rx="6" fill="rgba(163,163,163,0.10)" stroke="#8a8a8a" stroke-width="1"/>
+        <rect x="48" y="176" width="40" height="12" rx="2" fill="transparent" stroke="rgba(163,163,163,0.40)" stroke-width="0.8"/>
+        <text x="68" y="185" fill="#8a8a8a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PERSON</text>
+        <text x="104" y="204" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">Owner</text>
+        <text x="104" y="220" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">src/data/*.json</text>
+
+        <!-- Node: GitHub (external) -->
+        <rect x="216" y="168" width="120" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="216" y="168" width="120" height="64" rx="6" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <rect x="224" y="176" width="24" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.22)" stroke-width="0.8"/>
+        <text x="236" y="185" fill="#8a8a8a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GIT</text>
+        <text x="276" y="204" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">GitHub</text>
+        <text x="276" y="220" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">main branch</text>
+
+        <!-- Node: Cloudflare build (backend) -->
+        <rect x="392" y="168" width="136" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="392" y="168" width="136" height="64" rx="6" fill="#171717" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="400" y="176" width="24" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="412" y="185" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CI</text>
+        <text x="460" y="204" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">Build</text>
+        <text x="460" y="220" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">npm run build</text>
+
+        <!-- Node: Content validation (focal) -->
+        <rect x="584" y="168" width="152" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="584" y="168" width="152" height="64" rx="6" fill="rgba(227,101,29,0.10)" stroke="#e3651d" stroke-width="1"/>
+        <rect x="592" y="176" width="32" height="12" rx="2" fill="transparent" stroke="rgba(227,101,29,0.50)" stroke-width="0.8"/>
+        <text x="608" y="185" fill="#e3651d" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">GATE</text>
+        <text x="660" y="204" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">Content validation</text>
+        <text x="660" y="220" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">zod schemas</text>
+
+        <!-- Node: Worker assets (backend) -->
+        <rect x="784" y="168" width="120" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="784" y="168" width="120" height="64" rx="6" fill="#171717" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="792" y="176" width="32" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="808" y="185" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">EDGE</text>
+        <text x="844" y="204" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">Worker assets</text>
+        <text x="844" y="220" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">dist/ + _headers</text>
+
+        <!-- Node: Visitor (person) -->
+        <rect x="40" y="320" width="128" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="40" y="320" width="128" height="64" rx="6" fill="rgba(163,163,163,0.10)" stroke="#8a8a8a" stroke-width="1"/>
+        <rect x="48" y="328" width="40" height="12" rx="2" fill="transparent" stroke="rgba(163,163,163,0.40)" stroke-width="0.8"/>
+        <text x="68" y="337" fill="#8a8a8a" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">PERSON</text>
+        <text x="104" y="356" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">Visitor</text>
+        <text x="104" y="372" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">browser</text>
+
+        <!-- Node: mymaples.com (backend) -->
+        <rect x="784" y="320" width="120" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="784" y="320" width="120" height="64" rx="6" fill="#171717" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="792" y="328" width="40" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="812" y="337" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DOMAIN</text>
+        <text x="844" y="356" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">mymaples.com</text>
+        <text x="844" y="372" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">custom domain</text>
+
+        <!-- Node: www redirect (backend) -->
+        <rect x="584" y="424" width="152" height="64" rx="6" fill="#0a0a0a"/>
+        <rect x="584" y="424" width="152" height="64" rx="6" fill="#171717" stroke="#f5f5f5" stroke-width="1"/>
+        <rect x="592" y="432" width="28" height="12" rx="2" fill="transparent" stroke="rgba(245,245,245,0.40)" stroke-width="0.8"/>
+        <text x="606" y="441" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RULE</text>
+        <text x="660" y="460" fill="#f5f5f5" font-size="12" font-weight="600" font-family="ui-sans-serif, system-ui, sans-serif" text-anchor="middle">www.mymaples.com</text>
+        <text x="660" y="476" fill="#a3a3a3" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Redirect Rule</text>
+
+        <!-- Legend strip -->
+        <line x1="40" y1="532" x2="920" y2="532" stroke="rgba(245,245,245,0.10)" stroke-width="0.8"/>
+        <text x="40" y="548" fill="#a3a3a3" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="40" y="564" width="14" height="10" rx="2" fill="rgba(227,101,29,0.10)" stroke="#e3651d" stroke-width="1"/>
+        <text x="60" y="572" fill="#a3a3a3" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif">Focal / build gate</text>
+
+        <rect x="180" y="564" width="14" height="10" rx="2" fill="#171717" stroke="#f5f5f5" stroke-width="1"/>
+        <text x="200" y="572" fill="#a3a3a3" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif">Cloudflare service</text>
+
+        <rect x="320" y="564" width="14" height="10" rx="2" fill="rgba(245,245,245,0.03)" stroke="rgba(245,245,245,0.30)" stroke-width="1"/>
+        <text x="340" y="572" fill="#a3a3a3" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif">External</text>
+
+        <rect x="420" y="564" width="14" height="10" rx="2" fill="rgba(163,163,163,0.10)" stroke="#8a8a8a" stroke-width="1"/>
+        <text x="440" y="572" fill="#a3a3a3" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif">Person</text>
+
+        <line x1="512" y1="569" x2="540" y2="569" stroke="#a3a3a3" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="548" y="572" fill="#a3a3a3" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif">Build and deploy</text>
+
+        <line x1="652" y1="569" x2="680" y2="569" stroke="#8a9cd0" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="688" y="572" fill="#a3a3a3" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif">HTTP request</text>
+
+        <line x1="784" y1="569" x2="812" y2="569" stroke="#8a9cd0" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-link)"/>
+        <text x="820" y="572" fill="#a3a3a3" font-size="8.5" font-family="ui-sans-serif, system-ui, sans-serif">Redirect to apex</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
