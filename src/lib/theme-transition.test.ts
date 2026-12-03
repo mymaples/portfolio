@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { revealRadius } from "./theme-transition";
+import { revealRadius, switchMode } from "./theme-transition";
 
 describe("revealRadius", () => {
   it("reaches the farthest corner from a toggle at the top right", () => {
@@ -9,5 +9,20 @@ describe("revealRadius", () => {
 
   it("reaches every corner from the centre", () => {
     expect(revealRadius(500, 300, 1000, 600)).toBeCloseTo(Math.hypot(500, 300));
+  });
+});
+
+describe("switchMode", () => {
+  it("switches at once when reduced motion is preferred", () => {
+    expect(switchMode(true, true)).toBe("instant");
+    expect(switchMode(true, false)).toBe("instant");
+  });
+
+  it("reveals the whole page where View Transitions exist", () => {
+    expect(switchMode(false, true)).toBe("reveal");
+  });
+
+  it("falls back to fading the colours without View Transitions", () => {
+    expect(switchMode(false, false)).toBe("fade");
   });
 });

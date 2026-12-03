@@ -1,4 +1,4 @@
-import { THEME_SWITCHING_ATTR, toggleTheme, type Theme } from "./theme";
+import { currentTheme, THEME_SWITCHING_ATTR, toggleTheme, type Theme } from "./theme";
 
 /** Matches the colour transitions in global.css ([data-theme-switching]). */
 const DURATION_MS = 600;
@@ -12,58 +12,124 @@ export function revealRadius(x: number, y: number, width: number, height: number
   return Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
 }
 
+/**
+ * How a theme switch is shown:
+ * - `instant`: reduced motion, the theme just changes.
+ * - `reveal`: the new theme grows over the whole page as a circle from the
+ *   toggle (a View Transition), with the hero kept live (see global.css).
+ * - `fade`: no View Transitions, so only the sky grows as a circle and the
+ *   rest of the page fades its colours.
+ */
+export type SwitchMode = "instant" | "reveal" | "fade";
+
+export function switchMode(reducedMotion: boolean, hasViewTransitions: boolean): SwitchMode {
+  if (reducedMotion) return "instant";
+  return hasViewTransitions ? "reveal" : "fade";
+}
+
+/** A circle growing from `origin`'s centre to cover a box at (left, top), width × height. */
+function circleFrom(origin: Element, box: { left: number; top: number; width: number; height: number }) {
+  const button = origin.getBoundingClientRect();
+  const x = button.left + button.width / 2 - box.left;
+  const y = button.top + button.height / 2 - box.top;
+  const r = revealRadius(x, y, box.width, box.height);
+  return { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] };
+}
+
+/**
+ * Grows the `next` theme's sky over the other one as a circle from `origin`.
+ * Live, so the leaves above it keep falling. Returns the cleanup, which also
+ * cuts the circle short.
+ */
+function growSky(next: Theme, origin: Element): () => void {
+  const incoming = document.querySelector<HTMLElement>(`[data-sky="${next}"]`);
+  const outgoing = document.querySelector<HTMLElement>(`[data-sky="${next === "light" ? "dark" : "light"}"]`);
+  // Only where the sky is shown (not on the fallback image) and on screen.
+  const sky = incoming?.getBoundingClientRect();
+  if (!incoming || !outgoing || !sky || sky.width === 0 || sky.bottom <= 0) return () => {};
+
+  // Keep the old sky showing underneath while the new one grows on top.
+  outgoing.style.opacity = "1";
+  outgoing.style.zIndex = "0";
+  incoming.style.zIndex = "1";
+  const reveal = incoming.animate(circleFrom(origin, sky), { duration: DURATION_MS, easing: EASING });
+  return () => {
+    reveal.cancel();
+    for (const el of [incoming, outgoing]) {
+      el.style.removeProperty("opacity");
+      el.style.removeProperty("z-index");
+    }
+  };
+}
+
 let finishSwitch: (() => void) | undefined;
 
 /**
- * Switches the theme from the toggle button `origin`. The incoming sky grows
- * out of the button as a circle while the page's colours fade to the new
- * theme over the same time (global.css), and the Backdrop scene eases its
- * lighting. Everything stays live: no snapshots, so the leaves keep falling.
- * With reduced motion the theme switches at once. Returns the theme now
- * applied.
+ * Switches the theme from the toggle button `origin`. The new theme grows
+ * out of the button as a circle: over the whole page where View Transitions
+ * exist, otherwise over the hero's sky while the page's colours fade (global.css).
+ * The leaves never freeze: the hero is left out of the View Transition's
+ * snapshot. With reduced motion the theme switches at once. Returns the
+ * theme now applied.
  */
 export function switchThemeFrom(origin: Element): Theme {
   const root = document.documentElement;
   finishSwitch?.();
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return toggleTheme(root, () => window.localStorage);
-  }
+  const storage = () => window.localStorage;
+  const mode = switchMode(
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    typeof document.startViewTransition === "function",
+  );
+  if (mode === "instant") return toggleTheme(root, storage);
 
-  // Set in the same task as the theme change, so the colours transition
-  // from their current values instead of jumping.
-  root.setAttribute(THEME_SWITCHING_ATTR, "");
-  const next = toggleTheme(root, () => window.localStorage);
+  // Set before the theme changes: in fade mode the colours then transition
+  // from their current values; in reveal mode the View Transition names are
+  // on before the old page is captured.
+  root.setAttribute(THEME_SWITCHING_ATTR, mode);
 
-  const incoming = document.querySelector<HTMLElement>(`[data-sky="${next}"]`);
-  const outgoing = document.querySelector<HTMLElement>(`[data-sky="${next === "light" ? "dark" : "light"}"]`);
-  let reveal: Animation | undefined;
-  // Only where the sky is shown (not on the fallback image) and on screen.
-  const sky = incoming?.getBoundingClientRect();
-  if (incoming && outgoing && sky && sky.width > 0 && sky.bottom > 0) {
-    const button = origin.getBoundingClientRect();
-    const x = button.left + button.width / 2 - sky.left;
-    const y = button.top + button.height / 2 - sky.top;
-    const r = revealRadius(x, y, sky.width, sky.height);
-    // Keep the old sky showing underneath while the new one grows on top.
-    outgoing.style.opacity = "1";
-    outgoing.style.zIndex = "0";
-    incoming.style.zIndex = "1";
-    reveal = incoming.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-      { duration: DURATION_MS, easing: EASING },
-    );
-  }
-
-  const timer = window.setTimeout(() => finishSwitch?.(), DURATION_MS);
+  let stopSky: () => void = () => {};
+  let transition: ViewTransition | undefined;
+  let timer: number | undefined;
   finishSwitch = () => {
     window.clearTimeout(timer);
-    reveal?.cancel();
+    transition?.skipTransition();
+    stopSky();
     root.removeAttribute(THEME_SWITCHING_ATTR);
-    for (const el of [incoming, outgoing]) el?.style.removeProperty("opacity");
-    for (const el of [incoming, outgoing]) el?.style.removeProperty("z-index");
     finishSwitch = undefined;
   };
+  const finish = finishSwitch;
 
+  if (mode === "fade") {
+    const next = toggleTheme(root, storage);
+    stopSky = growSky(next, origin);
+    timer = window.setTimeout(finish, DURATION_MS);
+    return next;
+  }
+
+  // The update callback runs a frame later; the theme it will apply.
+  const next: Theme = currentTheme(root) === "dark" ? "light" : "dark";
+  transition = document.startViewTransition(() => {
+    toggleTheme(root, storage);
+  });
+  transition.ready
+    .then(() => {
+      if (finishSwitch !== finish) return;
+      const viewport = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+      root.animate(circleFrom(origin, viewport), {
+        duration: DURATION_MS,
+        easing: EASING,
+        pseudoElement: "::view-transition-new(root)",
+      });
+      // Started together, so the sky's circle lines up with the page's.
+      stopSky = growSky(currentTheme(root), origin);
+    })
+    .catch(() => {
+      // Skipped (e.g. a second click): the theme still changed.
+    });
+  const done = () => {
+    if (finishSwitch === finish) finish();
+  };
+  transition.finished.then(done, done);
   return next;
 }

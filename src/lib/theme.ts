@@ -5,7 +5,8 @@ export type Theme = "dark" | "light";
 export const THEME_STORAGE_KEY = "theme";
 
 /**
- * Set on <html> while the theme switch animates (src/lib/theme-transition.ts):
+ * Set on <html> while the theme switch animates (src/lib/theme-transition.ts),
+ * to its mode: "reveal" (a View Transition over the whole page) or "fade".
  * global.css then transitions the theme colours instead of jumping.
  */
 export const THEME_SWITCHING_ATTR = "data-theme-switching";

@@ -76,11 +76,18 @@
 }
 
 /*
-  Theme switch (src/lib/theme-transition.ts). The theme colours are
-  registered as colours so they can be transitioned: while
-  [data-theme-switching] is on <html>, every colour that uses them (text,
-  cards, borders, the hero's fade into the page) eases to the new theme over
-  the same 600ms as the sky's circle.
+  Theme switch (src/lib/theme-transition.ts). <html data-theme-switching>
+  is set while it animates, to one of two modes:
+
+  - reveal: a View Transition. The new page grows over a snapshot of the old
+    one as a circle from the toggle. The hero (#about) and the fixed nav are
+    left out of the snapshot and shown live, because a snapshot would freeze
+    the Backdrop's falling leaves: in the hero the sky grows its own circle,
+    and the hero's and the nav's colours fade over the same 600ms.
+  - fade: no View Transitions. Only the sky grows as a circle, and every
+    colour on the page fades to the new theme.
+
+  The theme colours are registered as colours so they can be transitioned.
 */
 @property --theme-page { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-surface { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -91,9 +98,36 @@
 @property --theme-line { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-line-strong { syntax: "<color>"; inherits: true; initial-value: transparent; }
 
-[data-theme-switching] {
+[data-theme-switching="fade"],
+[data-theme-switching="reveal"] :is(#about, [data-site-nav]) {
   transition-property: --theme-page, --theme-surface, --theme-raised, --theme-fg, --theme-fg-soft,
     --theme-fg-muted, --theme-line, --theme-line-strong;
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme-switching="reveal"] #about {
+  view-transition-name: hero;
+}
+[data-theme-switching="reveal"] [data-site-nav] {
+  view-transition-name: site-nav;
+}
+
+/* The page: the new one is clipped to the growing circle (by script) over the old. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The hero and the nav: live, never a snapshot, never moved. */
+::view-transition-group(hero),
+::view-transition-group(site-nav),
+::view-transition-new(hero),
+::view-transition-new(site-nav) {
+  animation: none;
+}
+::view-transition-old(hero),
+::view-transition-old(site-nav) {
+  display: none;
 }

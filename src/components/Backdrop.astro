@@ -19,8 +19,9 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
   (data-backdrop="ready"), then the leaves' canvas fades in over a plain
   night or day sky, picked by the theme like the fallback (see the <style>
   below for when the sky replaces the fallback image). Toggling the theme
-  grows the new sky over the old one as a circle and eases the scene's
-  lighting; the leaves keep their colours and keep falling.
+  grows the new sky over the old one as a circle, in step with the circle
+  the rest of the page grows (src/lib/theme-transition.ts), and eases the
+  scene's lighting; the leaves keep their colours and keep falling.
 -->
 <div
   aria-hidden="true"
