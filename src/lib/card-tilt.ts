@@ -1,5 +1,5 @@
 /** How far a Project card tilts, in degrees, with the pointer at its edge. */
-export const MAX_TILT_DEG = 8;
+export const MAX_TILT_DEG = 2;
 
 /** A card's tilt (degrees) and where its glare sits (percent of the card). */
 export interface Tilt {
