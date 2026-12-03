@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project cards playground · 1 Bento spotlight</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+/* DIRECTION: Bento spotlight. The first Project is featured full-width, the rest share a row.
+   A pointer-following glow lights the card borders (and bleeds into neighbours), the screenshot
+   fades into the card surface. Stays on the site's neutral palette and system font; maple is the
+   only colour. Hover effects are decoration only: every Action is a plain, always-visible link. */
+/* ---------- the Project cards ---------- */
+.frame{--radius:16px;--gap:20px;--glow-size:340px;--glow:12%;--zoom:1.04}
+.cards{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr)}
+.cards>li{display:flex}
+@container frame (min-width:700px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-layout=bento] .cards>li:first-child{grid-column:1/-1}
+  [data-layout=bento] .cards>li:first-child .card{flex-direction:row}
+  [data-layout=bento] .cards>li:first-child .media{flex:1.35;aspect-ratio:auto;min-height:320px}
+  [data-layout=bento] .cards>li:first-child .media img{mask-image:linear-gradient(to right,#000 55%,transparent)}
+  [data-layout=bento] .cards>li:first-child .body{flex:1;padding:32px 32px 32px 8px;justify-content:center}
+  [data-layout=bento] .cards>li:first-child h3{font-size:28px}
+  [data-layout=bento][data-fade=off] .cards>li:first-child .body{padding-left:32px}
+}
+.card{position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--line);overflow:hidden;--mx:-999px;--my:-999px}
+/* pointer glow: a soft wash inside, and a lit 1px ring on the border */
+.card::after,.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s}
+.card::after{z-index:-1;background:radial-gradient(var(--glow-size) circle at var(--mx) var(--my),color-mix(in oklab,var(--accent) var(--glow),transparent),transparent 70%)}
+.card::before{z-index:3;inset:-1px;padding:1px;background:radial-gradient(calc(var(--glow-size)*.75) circle at var(--mx) var(--my),var(--accent),transparent 70%);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.cards:hover .card::after,.cards:hover .card::before{opacity:1}
+[data-ring=off] .card::before{display:none}
+.media{aspect-ratio:16/10;overflow:hidden;position:relative}
+.media img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;
+  mask-image:linear-gradient(#000 60%,transparent);transition:scale .6s cubic-bezier(.2,.8,.2,1)}
+[data-fade=off] .media img{mask-image:none!important}
+[data-fade=off] .media{border-bottom:1px solid var(--line)}
+.card:hover .media img{scale:var(--zoom)}
+.body{display:flex;flex-direction:column;flex:1;padding:4px 24px 24px}
+[data-fade=off] .body{padding-top:24px}
+.card h3{font-size:20px;line-height:1.25;font-weight:600;margin:0;letter-spacing:-.01em}
+.desc{margin:8px 0 0;color:var(--fg-muted);text-wrap:pretty}
+.tech{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.tech li{font-size:13px;line-height:1;padding:7px 10px;border-radius:999px;color:var(--fg-soft);border:1px solid var(--line-strong)}
+[data-chips=soft] .tech li{border-color:transparent;background:var(--raised)}
+[data-chips=plain] .tech{gap:4px 0}
+[data-chips=plain] .tech li{border:0;padding:0;font-size:14px;color:var(--fg-muted)}
+[data-chips=plain] .tech li:not(:last-child)::after{content:"·";margin:0 8px;color:var(--line-strong)}
+.actions{list-style:none;margin:0;padding:24px 0 0;margin-top:auto;display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:max(6px,calc(var(--radius) - 8px));
+  font-weight:500;text-decoration:none;color:var(--fg);border:1px solid var(--line-strong);transition:background .2s,border-color .2s}
+.btn:hover{background:var(--raised);border-color:var(--fg-muted)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.primary{background:var(--fg);color:var(--page);border-color:var(--fg);font-weight:600}
+.btn.primary:hover{background:var(--fg-soft);border-color:var(--fg-soft)}
+[data-primary=maple] .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+[data-primary=maple] .btn.primary:hover{background:color-mix(in oklab,var(--accent) 85%,var(--fg))}
+.btn .arrow{transition:translate .2s cubic-bezier(.2,.8,.2,1)}
+.btn:hover .arrow{translate:2px -2px}
+@media (prefers-reduced-motion:reduce){
+  .card:hover .media img{scale:1}.btn:hover .arrow{translate:0}
+  .card::after,.card::before,.frame{transition:none}
+}
+@media (hover:none){.card::after,.card::before{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Project cards · Bento spotlight</h1>
+  <nav aria-label="Playgrounds">
+    <a href="01-bento-spotlight.html" aria-current="page">1 Bento spotlight</a>
+    <a href="02-editorial-index.html">2 Editorial index</a>
+    <a href="03-framed-depth.html">3 Framed depth</a>
+  </nav>
+  <button id="theme" type="button">Light theme</button>
+</header>
+<div class="app">
+  <main class="stage" aria-label="Preview">
+    <div class="frame" id="frame">
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <ul class="cards" id="cards"></ul>
+      </section>
+    </div>
+  </main>
+  <aside aria-label="Card controls">
+    <div class="bar">
+      <button class="primary" id="copy" type="button">Copy config</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <div id="controls"></div>
+    <p class="note">Move the pointer across the grid: the glow follows it across all cards. On touch screens the glow is off and nothing depends on hover.</p>
+  </aside>
+</div>
+<script src="data.js"></script>
+<script>
+document.getElementById("cards").innerHTML = PROJECTS.map(p => `
+  <li><article class="card">
+    <div class="media"><img src="${IMG}${p.image}" alt="Screenshot of ${p.title}" width="1600" height="1000" decoding="async"></div>
+    <div class="body">
+      <h3>${p.title}</h3>
+      <p class="desc">${p.description}</p>
+      <ul class="tech" aria-label="Tech">${p.tech.map(t => `<li>${t}</li>`).join("")}</ul>
+      <ul class="actions">${actionsFor(p).map((a,i) => `<li><a class="btn${i ? "" : " primary"}" href="${a.href}" target="_blank" rel="noopener noreferrer" aria-label="${a.name}">${i ? a.icon + a.label : a.label + a.icon}</a></li>`).join("")}</ul>
+    </div>
+  </article></li>`).join("");
+
+// Pointer glow: every card gets the pointer's position in its own coordinates, so the light
+// crosses gaps and lights the neighbours' edges. rAF-throttled; mouse and pen only.
+const cardsEl = document.getElementById("cards");
+let pending = null;
+cardsEl.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return;
+  pending = e;
+  requestAnimationFrame(() => {
+    if (!pending) return;
+    for (const c of cardsEl.querySelectorAll(".card")) {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", `${pending.clientX - r.left}px`);
+      c.style.setProperty("--my", `${pending.clientY - r.top}px`);
+    }
+    pending = null;
+  });
+});
+
+/* ---------- controls ---------- */
+const SCHEMA = [
+  {legend:"Preview", items:[
+    {key:"width",label:"Width",type:"seg",css:"--frame-w",options:[["64rem","Desktop"],["768px","Tablet"],["390px","Phone"]],value:"64rem"},
+    {key:"layout",label:"Layout",type:"seg",attr:"layout",options:[["bento","Bento (featured first)"],["equal","Equal grid"]],value:"bento"},
+  ]},
+  {legend:"Spotlight", items:[
+    {key:"glowSize",label:"Glow size",type:"range",css:"--glow-size",min:120,max:640,step:10,unit:"px",value:340},
+    {key:"glow",label:"Inner glow",type:"range",css:"--glow",min:0,max:35,step:1,unit:"%",value:12},
+    {key:"ring",label:"Light the border",type:"check",attr:"ring",value:true},
+  ]},
+  {legend:"Card", items:[
+    {key:"radius",label:"Corner radius",type:"range",css:"--radius",min:0,max:28,step:1,unit:"px",value:16},
+    {key:"gap",label:"Gap",type:"range",css:"--gap",min:12,max:40,step:2,unit:"px",value:20},
+    {key:"zoom",label:"Image zoom on hover",type:"range",css:"--zoom",min:1,max:1.12,step:.01,value:1.04},
+    {key:"fade",label:"Fade screenshot into card",type:"check",attr:"fade",value:true},
+  ]},
+  {legend:"Content", items:[
+    {key:"chips",label:"Tech",type:"seg",attr:"chips",options:[["outline","Outline"],["soft","Soft"],["plain","Plain text"]],value:"outline"},
+    {key:"primary",label:"Primary Action",type:"seg",attr:"primary",options:[["ink","Ink"],["maple","Maple"]],value:"ink"},
+  ]},
+];
+</script>
+<script src="controls.js"></script>
+</body>
+</html>

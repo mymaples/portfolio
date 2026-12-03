@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project cards playground · 2 Editorial index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
+<style>
+/* DIRECTION: Editorial index. No boxes: each Project is a numbered row in a magazine-style
+   contents page, separated by hairlines. Serif display titles, Tech set in small mono caps,
+   Actions as underlined text links. The screenshot sits slightly askew like a print laid on a
+   desk, and straightens when the row is hovered or a link in it has focus. */
+.frame{--title:44px;--tilt:2deg;--row-pad:48px;--img-radius:10px}
+.head{display:flex;align-items:baseline;gap:12px;padding-bottom:20px}
+.head .count{font:14px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg-muted)}
+[data-face=serif] .frame-title,[data-face=serif] .entry h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+[data-face=serif] .frame-title{font-size:44px;line-height:1}
+.index{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line);overflow-x:clip;overflow-clip-margin:12px}
+.entry{position:relative;display:grid;gap:20px 32px;padding:var(--row-pad) 0;border-top:1px solid var(--line);
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"media" "num" "text"}
+.num{grid-area:num}
+@container frame (max-width:719px){.entry{row-gap:12px}.num{font-size:36px}[data-num=small] .num{padding-top:8px}}
+/* a maple rule draws across the top hairline on hover / focus */
+.entry::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;background:var(--accent);
+  transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.entry:is(:hover,:focus-within)::before{transform:scaleX(1)}
+[data-rule=off] .entry::before{display:none}
+@container frame (min-width:720px){
+  .entry{grid-template-columns:auto minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"num text media";align-items:start}
+  [data-side=left] .entry,[data-side=alternate] .entry:nth-child(even){grid-template-columns:auto minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"num media text"}
+  [data-num=hidden] .entry,[data-num=hidden][data-side] .entry{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"text media"}
+  [data-num=hidden][data-side=left] .entry,[data-num=hidden][data-side=alternate] .entry:nth-child(even){grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"media text"}
+}
+.num{font:italic 400 56px/.9 "Instrument Serif",Georgia,serif;color:var(--fg-muted);transition:color .3s;font-variant-numeric:tabular-nums;min-width:1.6em}
+.entry:is(:hover,:focus-within) .num{color:var(--accent)}
+[data-num=small] .num{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;min-width:2.5em;padding-top:12px}
+[data-num=hidden] .num{display:none}
+.text{grid-area:text;display:flex;flex-direction:column}
+.entry h3{margin:0;font-size:var(--title);line-height:1.05;font-weight:650;letter-spacing:-.02em;text-wrap:balance}
+.desc{margin:14px 0 0;color:var(--fg-muted);max-width:52ch;text-wrap:pretty}
+.tech{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 0;
+  font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-soft)}
+.tech li:not(:last-child)::after{content:"/";margin:0 10px;color:var(--line-strong)}
+[data-tech=chips] .tech{gap:6px;letter-spacing:.02em;text-transform:none}
+[data-tech=chips] .tech li{border:1px solid var(--line-strong);border-radius:4px;padding:2px 8px}
+[data-tech=chips] .tech li::after{display:none}
+.actions{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0 24px}
+.link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--fg);font-weight:500;text-decoration:underline;
+  text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:var(--line-strong);transition:text-decoration-color .2s,color .2s}
+.link:hover{text-decoration-color:var(--accent);color:var(--accent)}
+.link svg{width:15px;height:15px;flex:none}
+.link .arrow{transition:translate .2s cubic-bezier(.2,.8,.2,1)}
+.link:hover .arrow{translate:2px -2px}
+.media{grid-area:media;margin:0}
+.media .print{display:block;border-radius:var(--img-radius);overflow:hidden;border:1px solid var(--line);
+  rotate:var(--tilt);box-shadow:0 1px 2px rgb(0 0 0/.12),0 18px 40px -18px rgb(0 0 0/.45);
+  transition:rotate .6s cubic-bezier(.2,.8,.2,1),scale .6s cubic-bezier(.2,.8,.2,1)}
+.entry:nth-child(even) .print{rotate:calc(var(--tilt)*-1)}
+.entry:is(:hover,:focus-within) .print{rotate:0deg;scale:1.02}
+.media img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:center}
+.media figcaption{margin-top:12px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg-muted);display:flex;gap:8px;align-items:center}
+.media figcaption::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.media figcaption.repo::before{background:var(--fg-muted)}
+[data-caption=off] .media figcaption{display:none}
+@media (prefers-reduced-motion:reduce){
+  .entry::before,.print,.num,.link .arrow{transition:none}
+  .entry:is(:hover,:focus-within) .print{scale:1}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Project cards · Editorial index</h1>
+  <nav aria-label="Playgrounds">
+    <a href="01-bento-spotlight.html">1 Bento spotlight</a>
+    <a href="02-editorial-index.html" aria-current="page">2 Editorial index</a>
+    <a href="03-framed-depth.html">3 Framed depth</a>
+  </nav>
+  <button id="theme" type="button">Light theme</button>
+</header>
+<div class="app">
+  <main class="stage" aria-label="Preview">
+    <div class="frame" id="frame">
+      <section aria-labelledby="projects-heading">
+        <div class="head">
+          <h2 id="projects-heading" class="frame-title">Projects</h2>
+          <span class="count" aria-hidden="true">(03)</span>
+        </div>
+        <ol class="index" id="cards"></ol>
+      </section>
+    </div>
+  </main>
+  <aside aria-label="Card controls">
+    <div class="bar">
+      <button class="primary" id="copy" type="button">Copy config</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <div id="controls"></div>
+    <p class="note">Hover a row, or Tab to one of its links: the screenshot straightens and the maple rule draws in. Nothing is hidden until hover.</p>
+  </aside>
+</div>
+<script src="data.js"></script>
+<script>
+document.getElementById("cards").innerHTML = PROJECTS.map((p, i) => {
+  const live = p.demoUrl || p.repoUrl;
+  return `
+  <li class="entry">
+    <span class="num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+    <div class="text">
+      <h3>${p.title}</h3>
+      <p class="desc">${p.description}</p>
+      <ul class="tech" aria-label="Tech">${p.tech.map(t => `<li>${t}</li>`).join("")}</ul>
+      <ul class="actions">${actionsFor(p).map(a => `<li><a class="link" href="${a.href}" target="_blank" rel="noopener noreferrer" aria-label="${a.name}">${a.label}${ICON.arrow}</a></li>`).join("")}</ul>
+    </div>
+    <figure class="media">
+      <span class="print"><img src="${IMG}${p.image}" alt="Screenshot of ${p.title}" width="1600" height="1000" decoding="async"></span>
+      <figcaption class="${p.demoUrl ? "" : "repo"}">${shortUrl(live)}</figcaption>
+    </figure>
+  </li>`;
+}).join("");
+
+const SCHEMA = [
+  {legend:"Preview", items:[
+    {key:"width",label:"Width",type:"seg",css:"--frame-w",options:[["64rem","Desktop"],["768px","Tablet"],["390px","Phone"]],value:"64rem"},
+    {key:"side",label:"Screenshot side",type:"seg",attr:"side",options:[["right","Right"],["alternate","Alternate"],["left","Left"]],value:"alternate"},
+  ]},
+  {legend:"Type", items:[
+    {key:"face",label:"Headings",type:"seg",attr:"face",options:[["serif","Serif"],["sans","Sans"]],value:"serif"},
+    {key:"title",label:"Title size",type:"range",css:"--title",min:24,max:64,step:1,unit:"px",value:44},
+    {key:"num",label:"Index number",type:"seg",attr:"num",options:[["large","Large"],["small","Small"],["hidden","Hidden"]],value:"large"},
+    {key:"tech",label:"Tech",type:"seg",attr:"tech",options:[["caps","Mono caps"],["chips","Chips"]],value:"caps"},
+  ]},
+  {legend:"Screenshot", items:[
+    {key:"tilt",label:"Tilt at rest",type:"range",css:"--tilt",min:0,max:6,step:.5,unit:"deg",value:2},
+    {key:"imgRadius",label:"Corner radius",type:"range",css:"--img-radius",min:0,max:20,step:1,unit:"px",value:10},
+    {key:"caption",label:"Address caption",type:"check",attr:"caption",value:true},
+  ]},
+  {legend:"Rhythm", items:[
+    {key:"rowPad",label:"Row spacing",type:"range",css:"--row-pad",min:24,max:96,step:4,unit:"px",value:48},
+    {key:"rule",label:"Maple rule on hover",type:"check",attr:"rule",value:true},
+  ]},
+];
+</script>
+<script src="controls.js"></script>
+</body>
+</html>
