@@ -36,7 +36,7 @@ The call to action at the end of the Personal background. Its primary action tak
 
 ## Profile link
 
-A link to one of the Owner's profiles elsewhere, such as GitHub or LinkedIn. Each one is defined once and reused wherever the Portfolio points to the Owner's profiles: the CTA's secondary link and the footer.
+A link to one of the Owner's profiles elsewhere, such as GitHub or LinkedIn. Each one is defined once; the CTA's secondary link refers to one by its id.
 
 _Avoid_: social link, contact
 

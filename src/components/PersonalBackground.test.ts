@@ -69,26 +69,12 @@ describe("Personal background", () => {
 });
 
 describe("Site footer", () => {
-  it("shows the Owner's name, the build year and every Profile link in a new tab", async () => {
+  it("shows the build year, the Owner's name and a colophon, and nothing to click", async () => {
     const page = await render(SiteFooter, { profile, year: 2026 });
 
     expect(page.body.textContent).toContain("© 2026 Ada Owner");
-    expect([...page.querySelectorAll("a")].map(linkAttributes)).toEqual([
-      {
-        text: "GitHub",
-        href: "https://github.com/owner",
-        target: "_blank",
-        rel: "noopener noreferrer",
-        name: "Ada Owner on GitHub (opens in a new tab)",
-      },
-      {
-        text: "LinkedIn",
-        href: "https://www.linkedin.com/in/owner",
-        target: "_blank",
-        rel: "noopener noreferrer",
-        name: "Ada Owner on LinkedIn (opens in a new tab)",
-      },
-    ]);
+    expect(page.body.textContent).toContain("Built with Astro");
+    expect(page.querySelectorAll("a")).toHaveLength(0);
   });
 });
 

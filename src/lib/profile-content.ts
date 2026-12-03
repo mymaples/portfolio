@@ -135,7 +135,7 @@ export interface Profile {
     /** In the order written. */
     skillGroups: SkillGroup[];
   };
-  /** In the order written. Shared by the CTA and the footer. */
+  /** In the order written. The CTA links to them. */
   profileLinks: ProfileLink[];
   /** The page's meta and link-preview description. */
   seo: { description: string };
