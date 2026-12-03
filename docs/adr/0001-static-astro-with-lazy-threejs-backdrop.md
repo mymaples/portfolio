@@ -9,5 +9,6 @@ The Portfolio is a fully static Astro + TypeScript + Tailwind site, deployed to 
 
 ## Consequences
 
-- Anyone adding a 3D feature somewhere else, such as Project cards, is reopening this decision, not extending it.
+- Anyone adding a Three.js (or other WebGL) feature somewhere else, such as Project cards, is reopening this decision, not extending it.
+- Plain CSS 3D is outside this decision: it downloads no library and needs no WebGL. The Project cards' pointer tilt is CSS transforms driven by a few lines of script (`src/lib/card-tilt.ts`). It is decoration only, never on touch and never with reduced motion. Moving that effect to Three.js would reopen this decision.
 - The fallback check runs *before* the dynamic import, so a regression shows up as Three.js appearing in the network log on a phone.
