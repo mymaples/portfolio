@@ -68,8 +68,8 @@ describe("Project catalogue", () => {
       ]);
     });
 
-    it("has GitHub then Live demo when the entry has both URLs", () => {
-      expect(kinds(entry({ demoUrl: "https://first.example.com" }))).toEqual(["github", "demo"]);
+    it("has Live demo then GitHub when the entry has both URLs", () => {
+      expect(kinds(entry({ demoUrl: "https://first.example.com" }))).toEqual(["demo", "github"]);
     });
 
     it("rejects an entry with neither repoUrl nor demoUrl, naming the entry", () => {

@@ -23,6 +23,9 @@
   --color-fg-muted: var(--theme-fg-muted);
   --color-line: var(--theme-line);
   --color-line-strong: var(--theme-line-strong);
+  --color-accent: var(--theme-accent);
+  --color-on-accent: var(--theme-on-accent);
+  --color-glass: var(--theme-glass);
 }
 
 @layer base {
@@ -42,6 +45,9 @@
     --theme-fg-muted: var(--color-neutral-400); /* paragraphs, footnotes, hover borders */
     --theme-line: var(--color-neutral-800); /* dividers, card borders */
     --theme-line-strong: var(--color-neutral-700); /* chip and button borders */
+    --theme-accent: #f07a3c; /* maple: primary Actions, ambient glow */
+    --theme-on-accent: var(--color-neutral-950); /* text on the accent */
+    --theme-glass: color-mix(in oklab, var(--color-neutral-900) 40%, transparent); /* frosted Project cards */
   }
 
   [data-theme="light"] {
@@ -54,6 +60,9 @@
     --theme-fg-muted: var(--color-neutral-600);
     --theme-line: var(--color-neutral-200);
     --theme-line-strong: var(--color-neutral-300);
+    --theme-accent: #b4321c;
+    --theme-on-accent: var(--color-white);
+    --theme-glass: color-mix(in oklab, var(--color-white) 40%, transparent);
   }
 
   /* In-page links land below the fixed nav instead of under it. */
@@ -97,11 +106,14 @@
 @property --theme-fg-muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-line { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-line-strong { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-on-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-glass { syntax: "<color>"; inherits: true; initial-value: transparent; }
 
 [data-theme-switching="fade"],
 [data-theme-switching="reveal"] :is(#about, [data-site-nav]) {
   transition-property: --theme-page, --theme-surface, --theme-raised, --theme-fg, --theme-fg-soft,
-    --theme-fg-muted, --theme-line, --theme-line-strong;
+    --theme-fg-muted, --theme-line, --theme-line-strong, --theme-accent, --theme-on-accent, --theme-glass;
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }

@@ -67,6 +67,21 @@ describe("Project card", () => {
     ]);
   });
 
+  it("makes the first Action primary and shows where it leads in the window bar, hidden from screen readers", async () => {
+    const demo: Action = {
+      kind: "demo",
+      label: "Live demo",
+      href: "https://owner.github.io/demo-app/",
+      accessibleName: "Open the live demo of Demo App (opens in a new tab)",
+    };
+    const page = await renderCard([demo, github]);
+
+    expect([...page.querySelectorAll("a")].map((a) => a.classList.contains("primary"))).toEqual([true, false]);
+    const address = page.querySelector(".address");
+    expect(address?.textContent).toBe("owner.github.io/demo-app");
+    expect(address?.closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
   it("renders no button or link for a missing Action", async () => {
     const page = await renderCard([github]);
 

@@ -21,15 +21,18 @@ const title = `${profile.name} — ${profile.headline}`;
     <div class="mx-auto max-w-5xl px-6">
       <section id="projects" aria-labelledby="projects-heading" class="py-24">
         <h2 id="projects-heading" class="text-3xl font-bold">Projects</h2>
-        <ul class="mt-8 grid gap-6 md:grid-cols-2">
-          {
-            projects.map((project) => (
-              <li>
-                <ProjectCard project={project} />
-              </li>
-            ))
-          }
-        </ul>
+        <!-- The glow gives the frosted Project cards something to blur. -->
+        <div class="project-glow relative isolate mt-8">
+          <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {
+              projects.map((project) => (
+                <li>
+                  <ProjectCard project={project} />
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </section>
 
       <TechnicalBackground technicalBackground={profile.technicalBackground} />
@@ -37,3 +40,18 @@ const title = `${profile.name} — ${profile.headline}`;
   </main>
   <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>
+
+<style>
+  /* Faint autumn light behind the Project cards. It reaches sideways only as far as the page's padding (px-6), so it never causes horizontal scroll. */
+  .project-glow::before {
+    content: "";
+    position: absolute;
+    inset: -10% -1.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 46% at 18% 30%, color-mix(in oklab, var(--color-accent) 20%, transparent), transparent 70%),
+      radial-gradient(34% 44% at 82% 70%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 60% 10%, rgb(234 179 8 / 0.12), transparent 70%);
+  }
+</style>

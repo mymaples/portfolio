@@ -83,7 +83,10 @@ export interface Project<Image = string> {
   description: string;
   tech: string[];
   image: Image;
-  /** GitHub first, then Live demo; only those whose URL exists. Never empty. */
+  /**
+   * Live demo first, then GitHub; only those whose URL exists. Never empty.
+   * The first is the card's primary Action.
+   */
   actions: Action[];
 }
 
@@ -160,20 +163,20 @@ export function resolveProjects<Image>(
 
 function actionsFor(title: string, repoUrl?: string, demoUrl?: string): Action[] {
   const actions: Action[] = [];
-  if (repoUrl !== undefined) {
-    actions.push({
-      kind: "github",
-      label: "GitHub",
-      href: repoUrl,
-      accessibleName: `View source for ${title} on GitHub (opens in a new tab)`,
-    });
-  }
   if (demoUrl !== undefined) {
     actions.push({
       kind: "demo",
       label: "Live demo",
       href: demoUrl,
       accessibleName: `Open the live demo of ${title} (opens in a new tab)`,
+    });
+  }
+  if (repoUrl !== undefined) {
+    actions.push({
+      kind: "github",
+      label: "GitHub",
+      href: repoUrl,
+      accessibleName: `View source for ${title} on GitHub (opens in a new tab)`,
     });
   }
   return actions;
