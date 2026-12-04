@@ -11,20 +11,6 @@
       "secondary": [{ "profileLink": "github" }]
     }
   },
-  "technicalBackground": {
-    "narrative": [
-      "I start from the platform: semantic HTML, modern CSS and as little JavaScript as the job needs. Two of the Projects here have no framework and no build step at all. When an app needs more, I reach for TypeScript, React or Astro, and Supabase for data and sign-in.",
-      "I write the logic as small, pure modules with tests around them, so the UI stays thin and changes stay safe. The content and data checks on this Portfolio, for example, fail the build before a broken card can ship."
-    ],
-    "skillGroups": [
-      { "name": "Languages", "skills": ["TypeScript", "JavaScript", "HTML", "CSS", "Python"] },
-      { "name": "Frameworks", "skills": ["React", "Next.js", "Astro", "Three.js"] },
-      { "name": "Styling", "skills": ["Tailwind CSS", "CSS custom properties"] },
-      { "name": "Data", "skills": ["Supabase", "PostgreSQL", "Zod"] },
-      { "name": "Testing", "skills": ["Vitest", "Node test runner"] },
-      { "name": "Hosting", "skills": ["Cloudflare", "Vercel", "GitHub Pages"] }
-    ]
-  },
   "profileLinks": [
     { "id": "github", "label": "GitHub", "url": "https://github.com/mymaples" }
   ],

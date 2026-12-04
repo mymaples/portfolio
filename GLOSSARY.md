@@ -2,7 +2,7 @@
 
 ## Portfolio
 
-The owner's single-page personal site. It has three sections, in this order: Personal background, Projects, Technical background. It has no posts.
+The owner's single-page personal site. It has two sections, in this order: Personal background, Projects. It has no posts.
 
 _Avoid_: blog, website (when you mean this site specifically)
 
@@ -56,20 +56,6 @@ _Avoid_: button (when you mean the concept rather than the widget)
 
 ## Tech
 
-The technologies a Project was built with, listed on its Project card. Tech is free text, separate from Skills.
+The technologies a Project was built with, listed on its Project card. Tech is free text.
 
 _Avoid_: stack, tags
-
-## Technical background
-
-The section that describes the Owner's skills: a short narrative plus Skill groups. Its nav label is "Skills".
-
-_Avoid_: skills section, tech stack
-
-## Skill group
-
-A named set of Skills in the Technical background, such as "Languages" or "Testing".
-
-## Skill
-
-A single technology or practice the Owner claims, listed within a Skill group. Skills are not linked to a Project's Tech.

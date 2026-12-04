@@ -4,7 +4,6 @@ import PersonalBackground from "../components/PersonalBackground.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteNav from "../components/SiteNav.astro";
-import TechnicalBackground from "../components/TechnicalBackground.astro";
 import { profile } from "../lib/profile";
 import { getProjects } from "../lib/projects";
 
@@ -34,8 +33,6 @@ const title = `${profile.name} — ${profile.headline}`;
           </ul>
         </div>
       </section>
-
-      <TechnicalBackground technicalBackground={profile.technicalBackground} />
     </div>
   </main>
   <SiteFooter profile={profile} year={buildYear} />

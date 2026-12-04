@@ -4,7 +4,7 @@ _Analysis as of 2026-12-03 (commit `3f76a95`)._
 
 ## Overview
 
-This is a single-page, fully static developer portfolio served at `https://mymaples.com`. It has three sections in order: Personal background ("About"), Projects and Technical background ("Skills"). Behind the first section sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a single-page, fully static developer portfolio served at `https://mymaples.com`. It has two sections in order: Personal background ("About") and Projects. Behind the first section sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 
@@ -39,14 +39,14 @@ src/data/*.json ──► src/lib (pure, testable) ──► Astro adapters ─�
 
 - `src/pages/index.astro` – the only page; it puts all the sections together
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`) and the theme script
-- `src/components/` – Nav, PersonalBackground, ProjectCard, TechnicalBackground, Footer, Backdrop and ContentLink (which handles links that open in a new tab)
+- `src/components/` – Nav, PersonalBackground, ProjectCard, Footer, Backdrop and ContentLink (which handles links that open in a new tab)
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
 - `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`)
 - `src/assets/projects/` – project preview images, referenced by file name in `projects.json`
 - `playground/maple-backdrop.html` – a separate page with sliders for tuning the Backdrop. It isn't part of the build.
 - `docs/adr/` – architecture decisions. `docs/deploy-cloudflare-pages.md` has the deploy checklist. `docs/agents/` holds the agent conventions.
 - `.scratch/portfolio-site/` – the PRD (`spec.md`) and issues 01–12. **All 12 are marked done.**
-- `GLOSSARY.md` – the project's fixed terms (Project card, Action, Tech vs Skill, Backdrop fallback…). Use these words.
+- `GLOSSARY.md` – the project's fixed terms (Project card, Action, Tech, Backdrop fallback…). Use these words.
 
 ## Entry Points
 

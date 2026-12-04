@@ -18,6 +18,8 @@ A single-page **Portfolio**, hosted at `https://mymaples.com`, with three sectio
 
 There is deliberately no contact section and there are no posts. The CTA sends Visitors to my work and my **Profile links** instead of a form.
 
+> **Update 2026-12-04:** the Technical background (Skills) section was removed. The page now has two sections, Personal background and Projects, and the nav links to About and Projects only. The rest of this PRD is kept as originally written.
+
 ## User Stories
 
 1. As a recruiter, I want to see who the Portfolio belongs to and what they do as soon as the page loads, so that I know straight away whether this candidate is relevant.

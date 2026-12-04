@@ -15,7 +15,6 @@ const profile = resolveProfile({
       secondary: [{ profileLink: "github" }],
     },
   },
-  technicalBackground: { narrative: ["I build things."], skillGroups: [{ name: "Languages", skills: ["TypeScript"] }] },
   profileLinks: [
     { id: "github", label: "GitHub", url: "https://github.com/owner" },
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/owner" },
