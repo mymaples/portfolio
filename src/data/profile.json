@@ -1,10 +1,10 @@
 {
   "personalBackground": {
     "name": "Chris Goh",
-    "headline": "Frontend developer",
+    "headline": "IT Support Engineer",
     "intro": [
-      "I build small, focused web apps that do one job well, from a mobile-first expenses tracker I use every day to the internal tools my team relies on.",
-      "I care about the details people feel without noticing: pages that load fast, work with a keyboard and look right in light and dark. I'm looking for a frontend role where I can keep shipping that kind of work."
+      "I build practical IT automation and AI-powered tools that solve real operational problems, from self-healing support scripts to internal knowledge assistants my team relies on every day.",
+      "I care about the details people feel without noticing: reliable infrastructure, workflows that cut out repetitive tickets, and AI integrations that actually save time instead of adding noise. This space is where I document the systems I build and break."
     ],
     "cta": {
       "primary": { "label": "View my projects", "href": "#projects" },
