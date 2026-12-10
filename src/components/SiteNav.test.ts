@@ -16,7 +16,7 @@ async function render() {
 }
 
 describe("Site nav", () => {
-  it("links to About and Projects, in that order", async () => {
+  it("links to About, Projects and Interests, in that order", async () => {
     const page = await render();
 
     const links = [...page.querySelectorAll('nav[aria-label="Sections"] a')].map((a) => ({
@@ -26,6 +26,7 @@ describe("Site nav", () => {
     expect(links).toEqual([
       { text: "About", href: "#about" },
       { text: "Projects", href: "#projects" },
+      { text: "Interests", href: "#interests" },
     ]);
   });
 

@@ -2,7 +2,7 @@
 
 ## Portfolio
 
-The owner's single-page personal site. It has two sections, in this order: Personal background, Projects. It has no posts.
+The owner's single-page personal site. It has three sections, in this order: Personal background, Projects, Interests. It has no posts.
 
 _Avoid_: blog, website (when you mean this site specifically)
 
@@ -20,6 +20,12 @@ The opening section: who the Owner is, ending in the CTA. Its nav label is "Abou
 
 _Avoid_: hero, intro, about section
 
+## Photo
+
+The Owner's picture, shown above the name in the Personal background. It is optional and decorative: the name next to it already says who it is.
+
+_Avoid_: avatar, headshot, profile picture
+
 ## Backdrop
 
 The ambient, purely decorative animated scene behind the Personal background and the nav while the Visitor is at the top of the page. It never carries content.
@@ -33,6 +39,12 @@ The static image shown in place of the Backdrop: on small screens, when the Visi
 ## CTA
 
 The call to action at the end of the Personal background. Its primary action takes the Visitor to the Projects section.
+
+## Interests
+
+The closing section: short phrases about what the Owner pursues outside their Projects, in the order written. Its nav label is "Interests". There is always at least one.
+
+_Avoid_: hobbies, about me
 
 ## Profile link
 

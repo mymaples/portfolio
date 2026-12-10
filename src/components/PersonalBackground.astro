@@ -1,10 +1,12 @@
 ---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import type { Profile } from "../lib/profile-content";
 import Backdrop from "./Backdrop.astro";
 import ContentLink from "./ContentLink.astro";
 
 interface Props {
-  profile: Profile;
+  profile: Profile<ImageMetadata>;
 }
 
 const { profile } = Astro.props;
@@ -28,8 +30,22 @@ const { primary, secondary } = profile.cta;
 >
   <Backdrop />
   <div class="mx-auto w-full max-w-5xl px-6 pt-[calc(var(--nav-height)+2rem)] pb-16">
-    <!-- The Backdrop's leaves are steered clear of the name and headline. -->
+    <!-- The Backdrop's leaves are steered clear of the Photo, name and headline. -->
     <div data-backdrop-clear class="w-fit">
+      {
+        /* Decorative: the name right below says who it is. Above the fold, so loaded eagerly. */
+        profile.photo && (
+          <Image
+            src={profile.photo}
+            alt=""
+            data-photo
+            width={128}
+            densities={[1, 2]}
+            loading="eager"
+            class="mb-6 size-24 rounded-full object-cover ring-2 ring-line-strong sm:size-32"
+          />
+        )
+      }
       <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
       <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
     </div>

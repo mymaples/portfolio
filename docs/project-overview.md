@@ -4,7 +4,7 @@ _Analysis as of 2026-12-03 (commit `3f76a95`)._
 
 ## Overview
 
-This is a single-page, fully static developer portfolio served at `https://mymaples.com`. It has two sections in order: Personal background ("About") and Projects. Behind the first section sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a single-page, fully static developer portfolio served at `https://mymaples.com`. It has three sections in order: Personal background ("About"), Projects and Interests. Behind the first section sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 
@@ -43,6 +43,7 @@ src/data/*.json ──► src/lib (pure, testable) ──► Astro adapters ─�
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
 - `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`)
 - `src/assets/projects/` – project preview images, referenced by file name in `projects.json`
+- `src/img/` – the Owner's Photo, referenced by file name in `profile.json` (`personalBackground.photo`)
 - `playground/maple-backdrop.html` – a separate page with sliders for tuning the Backdrop. It isn't part of the build.
 - `docs/adr/` – architecture decisions. `docs/deploy-cloudflare-pages.md` has the deploy checklist. `docs/agents/` holds the agent conventions.
 - `.scratch/portfolio-site/` – the PRD (`spec.md`) and issues 01–12. **All 12 are marked done.**

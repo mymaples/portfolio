@@ -11,6 +11,7 @@ function entry({
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/owner" },
   ] as Record<string, unknown>[],
   personalBackground = {} as Record<string, unknown>,
+  interests = ["Home labs", "Keyboards"] as unknown,
   seo = { description: "Portfolio of a frontend developer." } as unknown,
 } = {}) {
   return {
@@ -21,6 +22,7 @@ function entry({
       cta: { primary: { label: "View my projects", href: "#projects" }, secondary },
       ...personalBackground,
     },
+    interests,
     profileLinks,
     seo,
   };
@@ -127,6 +129,38 @@ describe("Profile content", () => {
 
   it("rejects unknown fields, so typos are caught", () => {
     expect(problemsOf({ ...entry(), profileLink: [] })).toEqual(["has unknown field `profileLink`"]);
+  });
+
+  it("has no Photo when the entry names none", () => {
+    expect(resolveProfile(entry())).not.toHaveProperty("photo");
+  });
+
+  it("resolves the Photo through resolveImage", () => {
+    const profile = resolveProfile(entry({ personalBackground: { photo: "me.jpg" } }), {
+      resolveImage: (file) => (file === "me.jpg" ? { src: "/me.jpg" } : undefined),
+    });
+    expect(profile.photo).toEqual({ src: "/me.jpg" });
+  });
+
+  it("keeps the Photo's file name when no resolveImage is given", () => {
+    expect(resolveProfile(entry({ personalBackground: { photo: "me.jpg" } })).photo).toBe("me.jpg");
+  });
+
+  it("rejects a Photo file that does not exist", () => {
+    const resolveMissing = () =>
+      resolveProfile(entry({ personalBackground: { photo: "gone.jpg" } }), { resolveImage: () => undefined });
+    expect(resolveMissing).toThrow('`personalBackground.photo` file "gone.jpg" does not exist in src/img/');
+  });
+
+  it("resolves the Interests in the order written", () => {
+    expect(resolveProfile(entry()).interests).toEqual(["Home labs", "Keyboards"]);
+  });
+
+  it("rejects missing, empty or blank Interests", () => {
+    const { interests: _interests, ...withoutInterests } = entry();
+    expect(problemsOf(withoutInterests)).toEqual(["`interests` is required"]);
+    expect(problemsOf(entry({ interests: [] }))).toEqual(["`interests` must list at least one Interest"]);
+    expect(problemsOf(entry({ interests: [" "] }))).toEqual(["`interests item 1` must not be empty"]);
   });
 
   it("resolves the SEO description", () => {

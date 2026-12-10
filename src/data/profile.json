@@ -2,6 +2,7 @@
   "personalBackground": {
     "name": "Chris Goh",
     "headline": "IT Support Engineer",
+    "photo": "images.jpeg",
     "intro": [
       "I build practical IT automation and AI-powered tools that solve real operational problems, from self-healing support scripts to internal knowledge assistants my team relies on every day.",
       "I care about the details people feel without noticing: reliable infrastructure, workflows that cut out repetitive tickets, and AI integrations that actually save time instead of adding noise. This space is where I document the systems I build and break."
@@ -11,6 +12,7 @@
       "secondary": [{ "profileLink": "github" }]
     }
   },
+  "interests": ["Exploring computer and information technology"],
   "profileLinks": [
     { "id": "github", "label": "GitHub", "url": "https://github.com/mymaples" }
   ],

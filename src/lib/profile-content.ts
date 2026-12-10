@@ -1,10 +1,11 @@
 /**
  * Profile content: owns the schema for the Owner's own content (the Personal
- * background and the Profile links) and turns the raw data into the shape the
- * page renders. Components depend only on `Profile`, never on `ProfileEntry`.
+ * background, the Interests and the Profile links) and turns the raw data into
+ * the shape the page renders. Components depend only on `Profile`, never on `ProfileEntry`.
  *
- * Every check lives here: the schema, duplicate Profile link `id`s, and CTA
- * links that refer to a Profile link that does not exist. All problems are
+ * Every check lives here: the schema, duplicate Profile link `id`s, CTA
+ * links that refer to a Profile link that does not exist, and a missing Photo
+ * file. All problems are
  * collected and thrown as one `ProfileContentError`, which fails the build.
  *
  * Pure module: no Astro runtime imports, so it is unit-testable in Vitest.
@@ -63,6 +64,8 @@ export const profileEntrySchema = object({
   personalBackground: object({
     name: requiredText,
     headline: requiredText,
+    /** The Photo's file name in `src/img/`, e.g. "me.jpg". Optional. */
+    photo: requiredText.optional(),
     intro: z
       .array(requiredText, { error: "must be a list of paragraphs" })
       .min(1, "must have at least one paragraph"),
@@ -71,6 +74,12 @@ export const profileEntrySchema = object({
       secondary: z.array(ctaLinkSchema, { error: "must be a list of CTA links" }),
     }),
   }),
+  /** Short phrases, shown in the Interests section in the order written. */
+  interests: z
+    .array(requiredText, {
+      error: (issue) => (issue.input === undefined ? "is required" : "must be a list of Interests"),
+    })
+    .min(1, "must list at least one Interest"),
   profileLinks: z
     .array(profileLinkSchema, { error: "must be a list of Profile links" })
     .min(1, "must list at least one Profile link"),
@@ -100,16 +109,25 @@ export interface ProfileLink extends Link {
   id: string;
 }
 
-/** The Owner's content, ready to display. */
-export interface Profile {
+/** The Owner's content, ready to display. `Image` is whatever `resolveImage` returns. */
+export interface Profile<Image = unknown> {
   name: string;
   headline: string;
+  /** Shown beside the name; absent when the Owner has no Photo. */
+  photo?: Image;
   intro: string[];
   cta: { primary: Link; secondary: Link[] };
   /** In the order written. The CTA links to them. */
   profileLinks: ProfileLink[];
+  /** In the order written. Never empty. */
+  interests: string[];
   /** The page's meta and link-preview description. */
   seo: { description: string };
+}
+
+export interface ProfileOptions<Image> {
+  /** Looks up the Photo's file name; `undefined` when the file does not exist. */
+  resolveImage: (file: string) => Image | undefined;
 }
 
 /** Thrown when the Profile content is invalid. Lists every problem found. */
@@ -125,16 +143,29 @@ export class ProfileContentError extends Error {
 
 /**
  * Checks the raw Profile content and returns it ready to display. Throws a
- * `ProfileContentError` naming each problem if anything is invalid.
+ * `ProfileContentError` naming each problem if anything is invalid. Without
+ * `resolveImage`, the Photo stays its file name.
  */
-export function resolveProfile(raw: unknown): Profile {
+export function resolveProfile(raw: unknown): Profile<string>;
+export function resolveProfile<Image>(raw: unknown, options: ProfileOptions<Image>): Profile<Image>;
+export function resolveProfile(
+  raw: unknown,
+  { resolveImage }: ProfileOptions<unknown> = { resolveImage: (file) => file },
+): Profile {
   const result = profileEntrySchema.safeParse(raw);
   if (!result.success) {
     throw new ProfileContentError(result.error.issues.map(describeIssue));
   }
-  const { personalBackground, profileLinks: rawLinks, seo } = result.data;
+  const { personalBackground, interests, profileLinks: rawLinks, seo } = result.data;
   const { name } = personalBackground;
   const problems: string[] = [];
+
+  const photo = personalBackground.photo === undefined ? undefined : resolveImage(personalBackground.photo);
+  if (personalBackground.photo !== undefined && photo === undefined) {
+    problems.push(
+      `\`personalBackground.photo\` file ${JSON.stringify(personalBackground.photo)} does not exist in src/img/`,
+    );
+  }
 
   const profileLinks = rawLinks.map(({ id, label, url }) => ({
     id,
@@ -173,12 +204,14 @@ export function resolveProfile(raw: unknown): Profile {
   return {
     name,
     headline: personalBackground.headline,
+    ...(photo === undefined ? {} : { photo }),
     intro: personalBackground.intro,
     cta: {
       primary: link(personalBackground.cta.primary.label, personalBackground.cta.primary.href),
       secondary,
     },
     profileLinks,
+    interests,
     seo,
   };
 }

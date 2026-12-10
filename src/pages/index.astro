@@ -33,6 +33,17 @@ const title = `${profile.name} — ${profile.headline}`;
           </ul>
         </div>
       </section>
+
+      <section id="interests" aria-labelledby="interests-heading" class="pb-24">
+        <h2 id="interests-heading" class="text-3xl font-bold">Interests</h2>
+        <ul class="mt-8 flex flex-wrap gap-3">
+          {
+            profile.interests.map((interest) => (
+              <li class="rounded-md border border-line bg-raised/60 px-4 py-2 text-fg-soft">{interest}</li>
+            ))
+          }
+        </ul>
+      </section>
     </div>
   </main>
   <SiteFooter profile={profile} year={buildYear} />
