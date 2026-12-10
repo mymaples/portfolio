@@ -22,7 +22,7 @@ _Avoid_: hero, intro, about section
 
 ## Photo
 
-The Owner's picture, shown to the right of the name and headline in the Personal background. It is optional and decorative: the name next to it already says who it is.
+The Owner's picture, shown on the right of the Personal background, beside the text (above it on phones). It is optional and decorative: the name nearby already says who it is.
 
 _Avoid_: avatar, headshot, profile picture
 

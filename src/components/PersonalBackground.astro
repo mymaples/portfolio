@@ -29,48 +29,55 @@ const { primary, secondary } = profile.cta;
   class="relative isolate flex min-h-svh flex-col justify-center"
 >
   <Backdrop />
-  <div class="mx-auto w-full max-w-5xl px-6 pt-[calc(var(--nav-height)+2rem)] pb-16">
-    <!-- The Backdrop's leaves are steered clear of the Photo, name and headline. -->
-    <div data-backdrop-clear class="flex w-fit items-center gap-6 sm:gap-10">
-      <div>
-        <h1 id="about-heading" class="text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
+  <!--
+    Two columns from md up: the text on the left, the Photo on the right.
+    On phones they stack, the Photo first.
+  -->
+  <div
+    class="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pt-[calc(var(--nav-height)+2rem)] pb-16 md:flex-row md:items-center md:justify-between md:gap-12"
+  >
+    <div class="min-w-0">
+      <!-- The Backdrop's leaves are steered clear of the name and headline. -->
+      <div data-backdrop-clear class="w-fit">
+        <!-- -ml cancels the big bold first glyph's side bearing, so its ink lines up with the text below. -->
+        <h1 id="about-heading" class="-ml-[0.05em] text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
         <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
       </div>
-      {
-        /* Decorative: the name beside it says who it is. Above the fold, so loaded eagerly. */
-        profile.photo && (
-          <Image
-            src={profile.photo}
-            alt=""
-            data-photo
-            width={192}
-            densities={[1, 2]}
-            loading="eager"
-            class="size-24 shrink-0 rounded-full object-cover ring-2 ring-line-strong sm:size-48"
+      <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">
+        {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <ul class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
+        <li>
+          <ContentLink
+            link={primary}
+            class="rounded-md bg-fg px-5 font-semibold text-page hover:bg-fg-soft"
           />
-        )
-      }
+        </li>
+        {
+          secondary.map((link) => (
+            <li>
+              <ContentLink
+                link={link}
+                class="rounded-md border border-line-strong px-5 font-medium hover:border-fg-muted hover:bg-raised"
+              />
+            </li>
+          ))
+        }
+      </ul>
     </div>
-    <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">
-      {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
-    <ul class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
-      <li>
-        <ContentLink
-          link={primary}
-          class="rounded-md bg-fg px-5 font-semibold text-page hover:bg-fg-soft"
+    {
+      /* Decorative: the name nearby says who it is. Above the fold, so loaded eagerly. */
+      profile.photo && (
+        <Image
+          src={profile.photo}
+          alt=""
+          data-photo
+          width={288}
+          densities={[1, 2]}
+          loading="eager"
+          class="order-first size-32 shrink-0 rounded-full object-cover ring-2 ring-line-strong md:order-none md:size-64 lg:size-72"
         />
-      </li>
-      {
-        secondary.map((link) => (
-          <li>
-            <ContentLink
-              link={link}
-              class="rounded-md border border-line-strong px-5 font-medium hover:border-fg-muted hover:bg-raised"
-            />
-          </li>
-        ))
-      }
-    </ul>
+      )
+    }
   </div>
 </section>

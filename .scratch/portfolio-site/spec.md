@@ -90,7 +90,7 @@ There is deliberately no contact section and there are no posts. The CTA sends V
   - this replaces the earlier "follow system preference" decision.
 - **Backdrop (Three.js; constrained by ADR-0001):**
   - covers the Personal background and sits behind the transparent nav at the top of the page. It is never fixed behind other sections;
-  - shows a few botanically accurate **sugar maple** leaves drifting and tumbling slowly downward, kept clear of the central name and headline;
+  - shows a few botanically accurate **sugar maple** leaves drifting and tumbling slowly downward, kept clear of the name and headline;
   - leaf geometry is generated in code from a traced sugar maple outline (5 lobes, U-shaped gaps between lobes, real edge teeth), slightly extruded and curled, with a lightweight vein texture. There is no imported 3D model file;
   - the leaves keep natural autumn colours in both themes. The theme toggle changes only the scene's lighting and background (night vs day), in place, with no restart;
   - it is ambient only: no pointer or scroll interaction. It pauses when off-screen (IntersectionObserver) or when the tab is hidden;
