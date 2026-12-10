@@ -60,12 +60,12 @@ describe("Personal background", () => {
     expect(page.querySelector("img")).toBeNull();
   });
 
-  it("shows the Photo above the name, as decoration the name already explains", async () => {
+  it("shows the Photo after the name, as decoration the name already explains", async () => {
     const page = await render(PersonalBackground, { profile: { ...profile, photo: samplePhoto as ImageMetadata } });
     const photo = page.querySelector("#about img[data-photo]");
 
     expect(photo?.getAttribute("alt")).toBe("");
-    expect(photo?.compareDocumentPosition(page.querySelector("h1")!)).toBe(4); // DOCUMENT_POSITION_FOLLOWING
+    expect(photo?.compareDocumentPosition(page.querySelector("h1")!)).toBe(2); // DOCUMENT_POSITION_PRECEDING
   });
 
   it("ends in the CTA: Projects in the same tab, then the GitHub Profile link in a new tab", async () => {
