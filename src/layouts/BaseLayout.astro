@@ -10,15 +10,20 @@ interface Props {
   imageAlt: string;
   /** Ask search engines not to index the page. */
   noindex?: boolean;
+  /**
+   * Keep space for the scrollbar even when the page doesn't scroll (global.css).
+   * Off for the home page, whose Backdrop would stop short of the right edge.
+   */
+  scrollbarSpace?: boolean;
 }
 
-const { title, description, imageAlt, noindex = false } = Astro.props;
+const { title, description, imageAlt, noindex = false, scrollbarSpace = true } = Astro.props;
 const meta = pageMeta({ site: Astro.site, pathname: Astro.url.pathname, title, description, imageAlt });
 ---
 
 <!doctype html>
 <!-- Dark by default; the inline script below restores a remembered light theme before first paint. -->
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-no-scrollbar-space={!scrollbarSpace || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

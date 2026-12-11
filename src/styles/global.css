@@ -41,9 +41,17 @@
     Keep room for the scrollbar on every page, even one short enough not to
     scroll. Otherwise a page that scrolls (Projects) is narrower than one that
     doesn't (Home), and the centred nav jumps sideways between them.
+
+    Except on Home (data-no-scrollbar-space, set by BaseLayout): there the
+    kept space would show as a blank strip beside the Backdrop. The nav still
+    shifts a little between Home and the other pages on systems whose
+    scrollbars take up room (Windows).
   */
   html {
     scrollbar-gutter: stable;
+  }
+  html[data-no-scrollbar-space] {
+    scrollbar-gutter: auto;
   }
 
   :root,
