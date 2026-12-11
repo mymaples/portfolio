@@ -2,7 +2,7 @@
 
 ## Portfolio
 
-The owner's single-page personal site. It has three sections, in this order: Personal background, Projects, Interests. It has no posts.
+The owner's personal site: a home page plus the Case library. The home page has three sections, in this order: Personal background, Projects, Interests. It has no posts.
 
 _Avoid_: blog, website (when you mean this site specifically)
 
@@ -12,7 +12,7 @@ The frontend developer the Portfolio presents, and the only person who edits its
 
 ## Visitor
 
-Anyone reading the Portfolio: a recruiter, a hiring manager or a fellow developer.
+Anyone reading the Portfolio: a recruiter, a hiring manager, a fellow developer or a potential client.
 
 ## Personal background
 
@@ -71,3 +71,27 @@ _Avoid_: button (when you mean the concept rather than the widget)
 The technologies a Project was built with, listed on its Project card. Tech is free text.
 
 _Avoid_: stack, tags
+
+## Case
+
+A real IT problem the Owner solved, told as symptom, how it was tracked down and result, with its Script. A Case is a folder of content: `case.json` and one Script.
+
+_Avoid_: ticket, example
+
+## Case library
+
+The part of the Portfolio at `/scripts/`: every Case, with a page per Case.
+
+_Avoid_: script library, blog
+
+## Script
+
+The one `.ps1` or `.sh` file that belongs to a Case. A Visitor can read, copy and download it.
+
+_Avoid_: snippet, tool
+
+## Fingerprint
+
+The SHA-256 shown for a Script, so a Visitor can check that the file they downloaded is the one on the page. It is computed from the same bytes as the download.
+
+_Avoid_: checksum, hash (in copy shown to Visitors)
