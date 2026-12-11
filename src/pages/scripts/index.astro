@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import CaseCard from "../../components/CaseCard.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import SiteNav from "../../components/SiteNav.astro";
-import { CATEGORY_LABELS, type CaseCategory } from "../../lib/case-catalogue";
+import { CATEGORY_LABELS, filterCategories } from "../../lib/case-catalogue";
 import { caseCountText } from "../../lib/case-library-client";
 import { getCases } from "../../lib/cases";
 import { profile } from "../../lib/profile";
@@ -14,10 +14,9 @@ const title = `Troubleshooting cases — ${profile.name}`;
 const intro =
   "IT problems from small offices without in-house IT: what went wrong, how I tracked it down, and the script I used. Read the story first. The code is there if your IT person wants to check it.";
 
-// Filters only help once the Cases span two or more categories. Chips follow the catalogue's category order.
-const present = new Set(cases.map((item) => item.category));
-const categories = (Object.keys(CATEGORY_LABELS) as CaseCategory[]).filter((category) => present.has(category));
-const showFilters = categories.length >= 2;
+// Filters only help once the Cases span two or more categories (filterCategories is empty otherwise).
+const categories = filterCategories(cases);
+const showFilters = categories.length > 0;
 ---
 
 <BaseLayout title={title} description={intro} imageAlt={title} noindex>

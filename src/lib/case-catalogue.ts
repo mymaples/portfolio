@@ -17,6 +17,7 @@ import {
 } from "./script-highlight";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SCRIPT_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(ps1|sh)$/;
 const PLACEHOLDER = "[To fill in";
 
 export type CaseCategory = "network" | "printing" | "updates" | "login";
@@ -172,7 +173,7 @@ function parseEntry(folder: CaseFolder, name: string, problems: string[]): CaseE
   }
   let raw: unknown;
   try {
-    raw = JSON.parse(folder.jsonText);
+    raw = JSON.parse(folder.jsonText.replace(/^\uFEFF/, ""));
   } catch (error) {
     problems.push(`${name}: \`case.json\` is not valid JSON (${(error as Error).message})`);
     return undefined;
@@ -196,12 +197,18 @@ function checkScript(folder: CaseFolder, name: string, problems: string[]): Scri
   const language = languageOf(fileName) as ScriptLanguage;
 
   let clean = true;
+  if (!SCRIPT_NAME_PATTERN.test(fileName)) {
+    problems.push(
+      `${name}: Script "${fileName}" must be lower-case words joined by hyphens, like the slug (e.g. reset-wu.ps1)`,
+    );
+    clean = false;
+  }
   if (bytes.some((byte) => byte > 127)) {
-    problems.push(`${name}: Script ${fileName} must be ASCII (a UTF-8 BOM or non-ASCII character was found)`);
+    problems.push(`${name}: Script ${fileName} must be ASCII (a UTF-8 BOM or non-ASCII character was found); save it as UTF-8 without BOM and replace non-ASCII characters`);
     clean = false;
   }
   if (bytes.includes(13)) {
-    problems.push(`${name}: Script ${fileName} must use LF line endings, not CRLF`);
+    problems.push(`${name}: Script ${fileName} must use LF line endings, not CRLF (in VS Code: click CRLF in the status bar and choose LF)`);
     clean = false;
   }
   if (!clean) return undefined;
@@ -245,6 +252,16 @@ function toCase(slug: string, entry: CaseEntry, script: Script): Case {
     draft: entry.draft,
     script,
   };
+}
+
+/**
+ * The categories to offer as filter chips, in catalogue order. Empty unless the
+ * Cases span two or more categories: one chip would filter nothing.
+ */
+export function filterCategories(cases: readonly { category: CaseCategory }[]): CaseCategory[] {
+  const present = new Set(cases.map((item) => item.category));
+  const categories = (Object.keys(CATEGORY_LABELS) as CaseCategory[]).filter((c) => present.has(c));
+  return categories.length >= 2 ? categories : [];
 }
 
 /** Splits text on backtick pairs so `code` spans can be rendered as code. */

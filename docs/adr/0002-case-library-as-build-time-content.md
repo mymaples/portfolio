@@ -11,5 +11,5 @@ The Case library at `/scripts/` stays inside the static Astro site. Each Case is
 
 - A new Script language (beyond PowerShell and shell) means extending `script-highlight.ts` and its tests. The "markup with tags stripped equals the source" test must keep passing.
 - Adding a Case is adding a folder. There is no CMS and no runtime step.
-- A Script saved with CRLF line endings or a byte order mark fails the build, because the Fingerprint would not match what other tools compute.
+- A Script saved with CRLF line endings or a byte order mark fails the build, for three reasons. With git's `core.autocrlf` the bytes, and so the Fingerprint, would depend on the machine that checked the Script out (`.gitattributes` `-text` plus the build check pin them). A CRLF `.sh` breaks in bash (`$'\r': command not found`). Non-ASCII text without a BOM is misread by Windows PowerShell 5.1.
 - Anyone adding analytics, a hosted highlighter or an "install in one line" button is reopening this decision, not extending it.

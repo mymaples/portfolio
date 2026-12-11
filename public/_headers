@@ -7,3 +7,5 @@
 # The Case library: browsers must not guess a type for its pages or Script downloads.
 /scripts/*
   X-Content-Type-Options: nosniff
+  # Removed at go-live, together with the meta noindex on the Case library pages.
+  X-Robots-Tag: noindex

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CaseCatalogueError,
+  filterCategories,
   resolveCases,
   splitInlineCode,
   type CaseFolder,
@@ -118,6 +119,38 @@ describe("resolveCases", () => {
     expect(problems.some((p) => p.includes("ASCII"))).toBe(true);
   });
 
+  it("rejects a Script file name that is not lower-case words joined by hyphens", () => {
+    const problems = problemsOf([
+      folder({ files: [{ name: "Reset WU.ps1", bytes: encode(SCRIPT_TEXT) }] }),
+    ]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('Script "Reset WU.ps1" must be lower-case words joined by hyphens');
+  });
+
+  it("words an unknown field inside story with its location", () => {
+    const problems = problemsOf([
+      folder({ json: { story: { symptom: "a", trackedDown: "b", result: "c", foo: 1 } } }),
+    ]);
+    expect(problems).toEqual(['Case "windows-update-reset": `story` has unknown field `foo`']);
+  });
+
+  it("accepts a case.json saved with a UTF-8 BOM", () => {
+    const [found] = resolveCases(
+      [folder({ jsonText: "\uFEFF" + JSON.stringify(caseJson()) })],
+      { includeDrafts: false },
+    );
+    expect(found.slug).toBe("windows-update-reset");
+  });
+
+  it("tells the Owner how to fix CRLF and non-ASCII Scripts", () => {
+    const crlf = problemsOf([folder({ files: [{ name: "windows-update-reset.ps1", bytes: encode("a\r\n") }] })]);
+    expect(crlf.join()).toContain("click CRLF in the status bar");
+    const bom = problemsOf([
+      folder({ files: [{ name: "windows-update-reset.ps1", bytes: new Uint8Array([0xef, 0xbb, 0xbf, 97, 10]) }] }),
+    ]);
+    expect(bom.join()).toContain("UTF-8 without BOM");
+  });
+
   it("rejects zero and two Scripts, naming the count", () => {
     const none = problemsOf([folder({ files: [{ name: "notes.txt", bytes: encode("x") }] })]);
     expect(none.join()).toContain("found 0");
@@ -192,6 +225,19 @@ describe("resolveCases", () => {
     } catch (error) {
       expect((error as Error).message).toContain("has 2 problems");
     }
+  });
+});
+
+describe("filterCategories", () => {
+  it("is empty with no Cases or one category", () => {
+    expect(filterCategories([])).toEqual([]);
+    expect(filterCategories([{ category: "network" }, { category: "network" }])).toEqual([]);
+  });
+
+  it("lists present categories in catalogue order when there are two or more", () => {
+    expect(
+      filterCategories([{ category: "login" }, { category: "network" }, { category: "login" }]),
+    ).toEqual(["network", "login"]);
   });
 });
 

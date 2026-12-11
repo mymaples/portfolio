@@ -13,7 +13,8 @@ export const requiredText = z
 /** Words one schema issue for the Owner, e.g. "`tech` item 2 must be text". */
 export function describeIssue(issue: z.core.$ZodIssue): string {
   if (issue.code === "unrecognized_keys") {
-    return `unknown field${issue.keys.length === 1 ? "" : "s"} ${issue.keys.map((k) => `\`${k}\``).join(", ")}`;
+    const unknown = `unknown field${issue.keys.length === 1 ? "" : "s"} ${issue.keys.map((k) => `\`${k}\``).join(", ")}`;
+    return issue.path.length > 0 ? `\`${issue.path.join(".")}\` has ${unknown}` : unknown;
   }
   if (issue.path.length === 0) return issue.message;
 
