@@ -1,0 +1,194 @@
+import { describe, expect, it } from "vitest";
+import {
+  CaseCatalogueError,
+  resolveCases,
+  splitInlineCode,
+  type CaseFolder,
+} from "./case-catalogue";
+import { fingerprint, lineCount } from "./script-highlight";
+
+const encode = (text: string) => new TextEncoder().encode(text);
+const SCRIPT_TEXT = "Write-Output 'hi'\nWrite-Output 'bye'\n";
+
+function caseJson(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    title: "Reset Windows Update",
+    outcome: "Updates install again",
+    summary: "Resets the Windows Update components.",
+    category: "updates",
+    story: { symptom: "Stuck", trackedDown: "Cache", result: "Fixed" },
+    changesSystem: true,
+    needsAdmin: true,
+    platforms: ["Windows 11"],
+    does: ["Stops the `wuauserv` service"],
+    neverDoes: ["Deletes your files"],
+    tips: ["Run `-WhatIf` first"],
+    order: 1,
+    ...overrides,
+  };
+}
+
+function folder(overrides: Partial<CaseFolder> & { json?: Record<string, unknown> } = {}): CaseFolder {
+  const { json, ...rest } = overrides;
+  return {
+    slug: "windows-update-reset",
+    jsonText: JSON.stringify(caseJson(json)),
+    files: [{ name: "windows-update-reset.ps1", bytes: encode(SCRIPT_TEXT) }],
+    ...rest,
+  };
+}
+
+function problemsOf(folders: CaseFolder[], includeDrafts = false): readonly string[] {
+  try {
+    resolveCases(folders, { includeDrafts });
+  } catch (error) {
+    if (error instanceof CaseCatalogueError) return error.problems;
+    throw error;
+  }
+  return [];
+}
+
+describe("resolveCases", () => {
+  it("resolves a valid folder with derived values", () => {
+    const [found, ...others] = resolveCases([folder()], { includeDrafts: false });
+    expect(others).toEqual([]);
+    expect(found.slug).toBe("windows-update-reset");
+    expect(found.categoryLabel).toBe("Windows Update");
+    expect(found.draft).toBe(false);
+    expect(found.tags).toEqual([
+      { label: "Changes system", warn: true },
+      { label: "Needs admin", warn: true },
+      { label: "Windows 11", warn: false },
+      { label: "PowerShell", warn: false },
+    ]);
+    expect(found.script.fileName).toBe("windows-update-reset.ps1");
+    expect(found.script.language).toBe("powershell");
+    expect(found.script.verifyCommands).toEqual([
+      "Get-FileHash .\\windows-update-reset.ps1 -Algorithm SHA256",
+    ]);
+    const bytes = encode(SCRIPT_TEXT);
+    expect(found.script.fingerprint).toBe(fingerprint(bytes, "powershell"));
+    expect(found.script.lines).toBe(lineCount(bytes));
+    expect(found.script.html).toContain("Write-Output");
+  });
+
+  it("derives read-only tags and bash verify commands", () => {
+    const [found] = resolveCases(
+      [
+        folder({
+          json: { changesSystem: false, needsAdmin: false, tips: undefined },
+          files: [{ name: "x.sh", bytes: encode("echo hi\n") }],
+        }),
+      ],
+      { includeDrafts: false },
+    );
+    expect(found.tags.map((t) => [t.label, t.warn])).toEqual([
+      ["Read-only", false],
+      ["No admin needed", false],
+      ["Windows 11", false],
+      ["Bash", false],
+    ]);
+    expect(found.script.verifyCommands).toEqual(["sha256sum x.sh", "shasum -a 256 x.sh"]);
+    expect(found.tips).toEqual([]);
+  });
+
+  it("sorts by order", () => {
+    const cases = resolveCases(
+      [
+        folder({ slug: "b-case", json: { order: 2 } }),
+        folder({ slug: "a-case", json: { order: 1 } }),
+      ],
+      { includeDrafts: false },
+    );
+    expect(cases.map((c) => c.slug)).toEqual(["a-case", "b-case"]);
+  });
+
+  it("rejects a CRLF Script", () => {
+    const problems = problemsOf([
+      folder({ files: [{ name: "windows-update-reset.ps1", bytes: encode("a\r\nb\r\n") }] }),
+    ]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("windows-update-reset.ps1");
+    expect(problems[0]).toContain("LF");
+  });
+
+  it("rejects a Script with a BOM", () => {
+    const bytes = new Uint8Array([0xef, 0xbb, 0xbf, ...encode("a\n")]);
+    const problems = problemsOf([folder({ files: [{ name: "windows-update-reset.ps1", bytes }] })]);
+    expect(problems.some((p) => p.includes("ASCII"))).toBe(true);
+  });
+
+  it("rejects zero and two Scripts, naming the count", () => {
+    const none = problemsOf([folder({ files: [{ name: "notes.txt", bytes: encode("x") }] })]);
+    expect(none.join()).toContain("found 0");
+    const two = problemsOf([
+      folder({
+        files: [
+          { name: "a.ps1", bytes: encode("a\n") },
+          { name: "b.sh", bytes: encode("b\n") },
+        ],
+      }),
+    ]);
+    expect(two.join()).toContain("found 2");
+  });
+
+  it("rejects changesSystem without admin, or without tips", () => {
+    expect(problemsOf([folder({ json: { changesSystem: true, needsAdmin: false } })]).join()).toContain(
+      "needsAdmin",
+    );
+    expect(problemsOf([folder({ json: { tips: [] } })]).join()).toContain("tips");
+  });
+
+  it("fails a non-draft Case with a [To fill in placeholder, but not a draft", () => {
+    const story = { symptom: "s", trackedDown: "t", result: "[To fill in: the result]" };
+    const problems = problemsOf([folder({ json: { story } })]);
+    expect(problems.join()).toContain("To fill in");
+    expect(problemsOf([folder({ json: { story, draft: true } })], true)).toEqual([]);
+  });
+
+  it("reports missing case.json, invalid JSON, schema issues and bad slugs", () => {
+    expect(problemsOf([folder({ jsonText: undefined })]).join()).toContain("case.json");
+    expect(problemsOf([folder({ jsonText: "{" })]).join()).toContain("not valid JSON");
+    expect(problemsOf([folder({ json: { title: "" } })]).join()).toContain("`title`");
+    expect(problemsOf([folder({ slug: "Bad_Slug" })]).join()).toContain("slug");
+  });
+
+  it("reports duplicate order", () => {
+    const problems = problemsOf([folder({ slug: "a-case" }), folder({ slug: "b-case" })]);
+    expect(problems.join()).toContain("Duplicate `order`");
+  });
+
+  it("drops drafts unless includeDrafts", () => {
+    const draft = folder({ json: { draft: true } });
+    expect(resolveCases([draft], { includeDrafts: false })).toEqual([]);
+    expect(resolveCases([draft], { includeDrafts: true }).map((c) => c.slug)).toEqual([
+      "windows-update-reset",
+    ]);
+  });
+
+  it("lists problems from two folders in one error", () => {
+    const folders = [
+      folder({ slug: "a-case", json: { order: 1, title: "" } }),
+      folder({ slug: "b-case", json: { order: 2 }, files: [] }),
+    ];
+    const problems = problemsOf(folders);
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toContain('Case "a-case"');
+    expect(problems[1]).toContain('Case "b-case"');
+    try {
+      resolveCases(folders, { includeDrafts: false });
+    } catch (error) {
+      expect((error as Error).message).toContain("has 2 problems");
+    }
+  });
+});
+
+describe("splitInlineCode", () => {
+  it("splits on backtick pairs", () => {
+    expect(splitInlineCode("Run `-WhatIf` first")).toEqual([
+      { code: false, text: "Run " },
+      { code: true, text: "-WhatIf" },
+      { code: false, text: " first" },
+    ]);
+  });
+});
