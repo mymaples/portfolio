@@ -5,7 +5,7 @@ The Case library at `/scripts/` stays inside the static Astro site. Each Case is
 - Pages are static and make no third-party request: no CDN, font service, analytics or browser-side highlighter. Code is coloured at build time by `src/lib/script-highlight.ts`.
 - We never offer a one-line install (`irm ... | iex`, `curl ... | bash`). A Visitor downloads the Script, reads it and runs it on purpose.
 - A Case with `draft: true` appears in `npm run dev` only. It is never in `npm run build`, so unfinished text cannot reach production. A non-draft Case containing `[To fill in` also fails the build.
-- Scripts are served as `text/plain; charset=utf-8`, so a browser shows them rather than running them. The `script-headers` integration (`src/integrations/script-headers.ts`) adds an exact-path block per Script to `dist/_headers` at build time, because a wildcard rule in `_headers` cannot target Scripts by extension.
+- Scripts are served as `text/plain; charset=utf-8`, so a browser shows them rather than running them. The `script-headers` integration (`src/integrations/script-headers.ts`) adds an exact-path block per Script to `dist/_headers` at build time, because extension globs in `_headers` (such as `/scripts/*.ps1`) are not confirmed to work on Cloudflare Pages.
 
 ## Consequences
 

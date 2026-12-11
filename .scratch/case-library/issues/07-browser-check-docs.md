@@ -14,4 +14,4 @@
 
 ## Comments
 
-**2026-12-11 (agent):** Done. Commits: `Case library: glossary, ADR 0002 and issues`. The full browser-check evidence is in `.superpowers/sdd/plan/task-7-report.md`.
+**2026-12-11 (agent):** Done. Commits: b64b031 (`Case library: glossary, ADR 0002 and issues`). The full browser-check evidence is in `.superpowers/sdd/plan/task-7-report.md`.
