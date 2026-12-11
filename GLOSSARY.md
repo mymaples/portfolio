@@ -28,7 +28,7 @@ _Avoid_: avatar, headshot, profile picture
 
 ## Backdrop
 
-The ambient, purely decorative animated scene behind the Personal background, including the nav at its top. It never carries content.
+The ambient, purely decorative animated scene behind the Personal background, including the nav at its top. It never carries content. Most of the year it shows falling maple leaves; from December to February it shows falling snow (ADR-0003).
 
 _Avoid_: hero animation, background, canvas
 
