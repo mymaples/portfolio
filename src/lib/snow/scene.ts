@@ -4,6 +4,8 @@
  * runs on phones. Like the leaves, it takes no pointer or scroll input and
  * pauses when off-screen or when the tab is hidden.
  */
+import { startSceneLoop } from "../scene-loop";
+import { currentTheme } from "../theme";
 
 /** One depth layer: radius and fall speed ranges (CSS px, px/s), opacity, share of flakes. */
 interface Layer {
@@ -38,6 +40,12 @@ export const SNOW_CONFIG = {
   maxPixelRatio: 2,
 } as const;
 
+/** The scene's size in CSS px. */
+export interface Area {
+  w: number;
+  h: number;
+}
+
 export interface Flake {
   x: number;
   y: number;
@@ -52,15 +60,16 @@ export interface Flake {
   alpha: number;
 }
 
-/** Pure: how many flakes a `w` × `h` Backdrop gets. */
-export function flakeCount(w: number, h: number): number {
+/** Pure: how many flakes a Backdrop of this size gets. */
+export function flakeCount({ w, h }: Area): number {
   return Math.min(SNOW_CONFIG.maxFlakes, Math.max(0, Math.round((w * h) / SNOW_CONFIG.areaPerFlake)));
 }
 
 const between = (rand: () => number, [lo, hi]: readonly [number, number]) => lo + rand() * (hi - lo);
 
-/** A flake somewhere in the `w` × `h` area, in a depth layer picked by share. */
-export function createFlake(rand: () => number, w: number, h: number): Flake {
+/** A flake somewhere in `area`, in a depth layer picked by share. */
+export function createFlake(area: Area, rand: () => number): Flake {
+  const { w, h } = area;
   const pick = rand();
   let acc = 0;
   const layers = SNOW_CONFIG.layers;
@@ -82,7 +91,8 @@ export function createFlake(rand: () => number, w: number, h: number): Flake {
  * its sway. A flake below the bottom goes back above the top at a new x; one
  * past a side comes in from the other.
  */
-export function stepFlake(f: Flake, dt: number, w: number, h: number, rand: () => number): void {
+export function stepFlake(f: Flake, dt: number, area: Area, rand: () => number): void {
+  const { w, h } = area;
   f.phase += f.sway * dt;
   f.y += f.speed * dt;
   f.x += (SNOW_CONFIG.wind + Math.sin(f.phase) * f.drift) * dt;
@@ -106,7 +116,7 @@ type Rgb = [number, number, number];
  * context can't be had, so the caller keeps the fallback. Sets
  * `data-backdrop="ready"` on `container` once the first frame is drawn.
  */
-export function startSnowScene(container: HTMLElement, rand: () => number = Math.random): SnowScene {
+export function startSnowScene(container: HTMLElement): SnowScene {
   const root = document.documentElement;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
@@ -115,12 +125,11 @@ export function startSnowScene(container: HTMLElement, rand: () => number = Math
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
   container.append(canvas);
 
-  let w = 0;
-  let h = 0;
+  const area: Area = { w: 0, h: 0 };
   let flakes: Flake[] = [];
 
   // Colour, eased toward the theme's.
-  const target = () => SNOW_CONFIG.colours[root.dataset.theme === "light" ? "light" : "dark"];
+  const target = () => SNOW_CONFIG.colours[currentTheme(root)];
   const colour = { rgb: [...target().rgb] as Rgb, alpha: target().alpha as number };
   const easeColour = (dt: number) => {
     const t = target();
@@ -130,7 +139,7 @@ export function startSnowScene(container: HTMLElement, rand: () => number = Math
   };
 
   const draw = () => {
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, area.w, area.h);
     const [r, g, b] = colour.rgb.map(Math.round);
     ctx.fillStyle = `rgb(${r} ${g} ${b})`;
     for (const f of flakes) {
@@ -156,76 +165,49 @@ export function startSnowScene(container: HTMLElement, rand: () => number = Math
     canvas.width = Math.round(nw * ratio);
     canvas.height = Math.round(nh * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (w && h) {
+    if (area.w && area.h) {
       for (const f of flakes) {
-        f.x *= nw / w;
-        f.y *= nh / h;
+        f.x *= nw / area.w;
+        f.y *= nh / area.h;
       }
     }
-    w = nw;
-    h = nh;
-    const count = flakeCount(w, h);
+    area.w = nw;
+    area.h = nh;
+    const count = flakeCount(area);
     if (flakes.length > count) flakes.length = count;
-    while (flakes.length < count) flakes.push(createFlake(rand, w, h));
+    while (flakes.length < count) flakes.push(createFlake(area, Math.random));
   };
   const resizeObserver = new ResizeObserver(() => {
     resize();
-    if (!rafId) draw();
+    if (!loop.running) draw();
   });
   resizeObserver.observe(container);
 
   const themeObserver = new MutationObserver(() => {
     // A paused scene still shows the new colour, without moving the flakes.
-    if (!rafId) {
+    if (!loop.running) {
       easeColour(1);
       draw();
     }
   });
   themeObserver.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
-  // Run state: only while on screen and the tab is visible.
-  let rafId = 0;
-  let last = 0;
-  let onScreen = true;
   let firstFrame = true;
-  let disposed = false;
-  const frame = (now: number) => {
-    rafId = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    for (const f of flakes) stepFlake(f, dt, w, h, rand);
+  const frame = (dt: number) => {
+    for (const f of flakes) stepFlake(f, dt, area, Math.random);
     easeColour(dt);
     draw();
   };
-  const syncRun = () => {
-    const run = onScreen && !document.hidden && !disposed;
-    if (run && !rafId) {
-      last = performance.now();
-      rafId = requestAnimationFrame(frame);
-    } else if (!run && rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-  };
-  const intersection = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    syncRun();
-  });
-  intersection.observe(container);
-  document.addEventListener("visibilitychange", syncRun);
 
   const dispose = () => {
-    if (disposed) return;
-    disposed = true;
-    syncRun();
+    loop.dispose();
     themeObserver.disconnect();
     resizeObserver.disconnect();
-    intersection.disconnect();
-    document.removeEventListener("visibilitychange", syncRun);
     canvas.remove();
   };
 
   resize();
-  syncRun();
+  // Run state: only while on screen and the tab is visible.
+  const loop = startSceneLoop(container, frame);
   return { dispose };
 }
