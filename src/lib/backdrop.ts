@@ -28,6 +28,15 @@ export function shouldLoadBackdrop(c: BackdropConditions): boolean {
   );
 }
 
+/**
+ * Pure: whether the winter snow (ADR-0003) may run. It is Canvas 2D, not
+ * WebGL, so it runs on phones too and never looks at `webglSupported`; it
+ * still stays off with reduced motion or Save-Data.
+ */
+export function shouldLoadSnow(c: BackdropConditions): boolean {
+  return !c.prefersReducedMotion && !c.saveData;
+}
+
 /** The browser APIs the conditions are read from; tests pass a fake. */
 export interface BackdropEnvironment {
   innerWidth: number;
@@ -99,16 +108,29 @@ export function mapleScene(clearElement?: Element | null): SceneLoader {
 }
 
 /**
+ * The winter scene: falling snow on a 2D canvas (src/lib/snow/scene.ts). A
+ * separate, small chunk with no Three.js, fetched only when this runs.
+ */
+export function snowScene(): SceneLoader {
+  return async (container) => {
+    const { startSnowScene } = await import("./snow/scene");
+    startSnowScene(container);
+  };
+}
+
+/**
  * Runs the decision for the Backdrop island in `container`, and loads the
- * scene only if it passes. A scene that fails to load leaves the fallback.
- * Returns the state the island settled on.
+ * scene only if it passes. The decision is `shouldLoadBackdrop` (the leaves)
+ * unless another is given, such as `shouldLoadSnow`. A scene that fails to
+ * load leaves the fallback. Returns the state the island settled on.
  */
 export async function runBackdropIsland(
   container: HTMLElement,
   conditions: BackdropConditions,
   loadScene: SceneLoader = noScene,
+  shouldLoad: (c: BackdropConditions) => boolean = shouldLoadBackdrop,
 ): Promise<Exclude<BackdropState, "ready">> {
-  if (!shouldLoadBackdrop(conditions)) {
+  if (!shouldLoad(conditions)) {
     container.dataset.backdrop = "fallback";
     return "fallback";
   }

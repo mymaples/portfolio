@@ -4,6 +4,7 @@ import {
   readBackdropConditions,
   runBackdropIsland,
   shouldLoadBackdrop,
+  shouldLoadSnow,
   supportsWebGL,
   type BackdropConditions,
   type BackdropEnvironment,
@@ -138,5 +139,41 @@ describe("Backdrop island", () => {
 
     expect(state).toBe("fallback");
     expect(el.dataset.backdrop).toBe("fallback");
+  });
+});
+
+describe("should the snow load?", () => {
+  it("loads on a phone, and without WebGL", () => {
+    expect(shouldLoadSnow({ ...allClear, viewportWidth: 375 })).toBe(true);
+    expect(shouldLoadSnow({ ...allClear, webglSupported: false })).toBe(true);
+  });
+
+  it.each<[string, Partial<BackdropConditions>]>([
+    ["with reduced motion", { prefersReducedMotion: true }],
+    ["with Save-Data", { saveData: true }],
+  ])("falls back %s", (_, failing) => {
+    expect(shouldLoadSnow({ ...allClear, ...failing })).toBe(false);
+  });
+
+  it("never probes WebGL", () => {
+    const probe = vi.fn(() => true);
+    const conditions = {
+      ...allClear,
+      get webglSupported() {
+        return probe();
+      },
+    };
+
+    expect(shouldLoadSnow(conditions)).toBe(true);
+    expect(probe).not.toHaveBeenCalled();
+  });
+
+  it("is the island's decision when passed to it", async () => {
+    const el = new Window().document.createElement("div") as unknown as HTMLElement;
+    const loadScene = vi.fn(async () => {});
+
+    const phone = { ...allClear, viewportWidth: 375 };
+    expect(await runBackdropIsland(el, phone, loadScene, shouldLoadSnow)).toBe("loading");
+    expect(loadScene).toHaveBeenCalledWith(el);
   });
 });
