@@ -37,6 +37,15 @@
 }
 
 @layer base {
+  /*
+    Keep room for the scrollbar on every page, even one short enough not to
+    scroll. Otherwise a page that scrolls (Projects) is narrower than one that
+    doesn't (Home), and the centred nav jumps sideways between them.
+  */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   :root,
   [data-theme="dark"] {
     color-scheme: dark;
