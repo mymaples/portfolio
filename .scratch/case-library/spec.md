@@ -16,10 +16,19 @@ does not apply. The library has to be rebuilt in the portfolio's own stack.
 Decisions made with the Owner (2026-12-11):
 - **Audience: freelance clients** (small offices without IT). Each case ends with a way to reach the Owner.
 - **Two projects, library first.** (1) This one: the library, unlinked from the home page and `noindex`.
-  (2) Next: a contact form (`/contact/` + Worker route + Cloudflare Email Routing). Both go live together.
+  (2) Next: a contact form (`/contact/` + Worker route + Cloudflare Email Routing). Both go live together
+  (changed: the library went live first, see below).
 - **Real cases only.** The 4 made-up samples stay in the mockup folder. The library launches with the
-  1 real case (`windows-update-reset`), once its story is written.
+  1 real case (`windows-update-reset`).
 - **Approach A: cases as content**, validated at build time like Projects.
+
+Changed by the Owner later the same day (2026-12-11), after the library was built:
+- **The library goes live before the contact form.** It is linked from the site nav ("Scripts") on every
+  page, home page included. It stays `noindex` until the contact form ships; then both the `noindex` and
+  the "Have a similar problem?" CTA come together.
+- **`windows-update-reset` is published before its story.** `outcome` and `story` became optional, so the
+  card and page leave those parts out instead of showing placeholder text. Writing the story is still
+  the next content task: the 30-second goal below is only met once it is in.
 
 ## Approaches considered
 
@@ -39,7 +48,8 @@ Decisions made with the Owner (2026-12-11):
 
 **Non-goals (this project)**
 - The contact form (next project). Until it exists, the CTA is not rendered.
-- Linking `/scripts/` from the home page or nav, and removing `noindex` (done at go-live, with the form).
+- Removing `noindex` (done with the contact form). The nav link was first a non-goal too; the Owner
+  added it on 2026-12-11 (see Context).
 - Translations. Code signing. A site-wide CSP (follow-up: Astro's CSP support must hash the inline theme script).
 - Fixing the stale `seo.description` ("frontend developer") in `profile.json`. Note it for the Owner.
 
@@ -48,7 +58,8 @@ Decisions made with the Owner (2026-12-11):
 - A one-line install offer (`irm … | iex`, `curl … | bash`).
 - A shown SHA-256 that doesn't match the downloaded file.
 - A made-up case or placeholder text in a production build.
-- Pages where the code dominates and the story is hard to find.
+- Pages where the code dominates and the story is hard to find. (A Case without a story yet opens on
+  "Before you run it", with the full script folded away; the story goes first once written.)
 
 ## Design
 
@@ -60,11 +71,13 @@ Decisions made with the Owner (2026-12-11):
   its story, so a Case without `outcome`/`story` shows the card and page with those parts left out),
   `changesSystem` (bool), `needsAdmin` (bool), `platforms` (string[]), `does[]`, `neverDoes[]`,
   `tips[]` (safety-box paragraphs), `order`, `draft` (bool, optional).
-- **`draft: true`** cases render in `npm run dev` only and are left out of `npm run build`.
-  `windows-update-reset` starts as a draft until the Owner writes its story.
+- **`draft: true`** cases render in `npm run dev` only and are left out of `npm run build`, with a
+  build warning naming each one. `windows-update-reset` started as a draft; it was published before
+  its story on 2026-12-11 (see Context).
 - Validation rules (all collected, one error thrown): required fields, known category, unique
-  slug/order, exactly one script, ASCII + LF, `changesSystem: true` requires `needsAdmin` and at
-  least one tip, no text containing `[To fill in` in a non-draft case.
+  slug/order, exactly one script, script file name in lower-case hyphenated words (like the slug),
+  ASCII + LF, `changesSystem: true` requires `needsAdmin` and at least one tip, no text containing
+  `[To fill in` in a non-draft case.
 
 ### Pure modules (no Astro imports, Vitest-tested, next to their `*.test.ts`)
 - `src/lib/case-catalogue.ts`: takes raw entries `{ slug, json, scriptName, scriptBytes }`, returns
@@ -74,8 +87,11 @@ Decisions made with the Owner (2026-12-11):
   HTML-escaped). Exposes `sha256(bytes)` (upper case for `.ps1`, lower for `.sh`), `lineCount`.
   Test: markup with tags stripped and unescaped equals the source, byte for byte (the check
   `build-pages.py` did).
-- `src/lib/cases.ts`: the only Astro adapter. Reads the folders with `node:fs` at build time and
-  passes bytes to the catalogue (pattern: `src/lib/projects.ts`).
+- `src/lib/cases.ts`: the only Astro adapter. Reads the folders at build time through Vite's
+  `import.meta.glob` (`?raw`), because the Cloudflare build renders pages where `node:fs` cannot read
+  the repo, and passes bytes to the catalogue (pattern: `src/lib/projects.ts`). A Script must be ASCII,
+  so the encoded text equals the bytes on disk; a BOM, CR or non-ASCII byte still reaches the
+  catalogue's checks (see ADR 0002).
 
 ### Pages
 - `src/pages/scripts/index.astro`: library home. Intro, case cards, filter chips **only when cases span
@@ -102,8 +118,10 @@ Decisions made with the Owner (2026-12-11):
 - Client script (in the page's `<script>`, bundled by Astro): filter + copy, ported from
   `scripts_to_web/mockup/assets/js/scripts.js`. `textContent` only, no `innerHTML`. Without JS: all cards
   show, filters hidden, Copy hidden, code selectable.
-- `public/_headers`: `/scripts/*` → `X-Content-Type-Options: nosniff`; script files served as
-  `text/plain; charset=utf-8`.
+- `public/_headers`: `/scripts/*` → `X-Content-Type-Options: nosniff` and `X-Robots-Tag: noindex`
+  (the header twin of the meta tag; it also covers the Script files). Script files are served as
+  `text/plain; charset=utf-8` by an exact-path rule per Script that the `script-headers` integration
+  adds at build time (see ADR 0002).
 - `GLOSSARY.md`: Portfolio is no longer single-page; Visitor adds "potential client"; new terms **Case**,
   **Case library**, **Script**, **Fingerprint** (with _Avoid_ lists, e.g. "Script", not "snippet").
 - `docs/adr/0002-case-library-as-build-time-content.md`: why cases are build-time content, and the
@@ -131,8 +149,8 @@ Decisions made with the Owner (2026-12-11):
 9. One commit per feature, plain-English messages (portfolio convention). No push unless asked.
 
 ## Verification
-- `npm test`, `npm run check`, `npm run build` all pass. With the case still a draft, the production build
-  has the library home and no case pages; temporarily set `draft: false` locally to check a case page.
+- `npm test`, `npm run check`, `npm run build` all pass. The production build has the library home and
+  the `windows-update-reset` page. Setting `draft: true` locally leaves the page out and logs a warning.
 - SHA-256 in `dist/scripts/windows-update-reset/index.html` equals `Get-FileHash` of
   `dist/scripts/windows-update-reset/windows-update-reset.ps1` and of the mockup's copy
   (`6ECCDB8D…4292FB`).
@@ -140,4 +158,4 @@ Decisions made with the Owner (2026-12-11):
   non-same-origin requests; filter chips and Copy work; JS off → all cards, no filters; Tab reaches every
   control with visible focus; nav links from `/scripts/` go back to `/#projects`.
 - `grep` the built `/scripts/` HTML: no `innerHTML`, no external URLs, `noindex` present, no `[To fill in`.
-- Home page unchanged: existing tests pass, no link to `/scripts/` yet.
+- Home page unchanged apart from the nav's "Scripts" link: existing tests pass.

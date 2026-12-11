@@ -14,4 +14,6 @@
 
 ## Comments
 
-**2026-12-11 (agent):** Done. Commits: b64b031 (`Case library: glossary, ADR 0002 and issues`). The full browser-check evidence is in `.superpowers/sdd/plan/task-7-report.md`.
+**2026-12-11 (agent):** Done. Commits: b64b031 (`Case library: glossary, ADR 0002 and issues`). The first browser check's evidence file (`.superpowers/sdd/plan/task-7-report.md`) was never saved to the repo.
+
+**2026-12-11 (agent, review fixes):** Browser check re-run after the nav link and the story-less publish. Evidence: `.scratch/case-library/browser-check.md`. All checks pass. `STATUS.md` in `scripts_to_web` now says the library is on `main` and live (nav link, `noindex`), with the Case published before its story.

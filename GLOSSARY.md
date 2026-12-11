@@ -74,15 +74,25 @@ _Avoid_: stack, tags
 
 ## Case
 
-A real IT problem the Owner solved, told as symptom, how it was tracked down and result, with its Script. A Case is a folder of content: `case.json` and one Script.
+A real IT problem the Owner solved, with its Script. Its story is told as symptom, how it was tracked down and result; a Case may be published before its story is written, and then shows its Script and safety notes only. A Case is a folder of content: `case.json` and one Script.
 
 _Avoid_: ticket, example
 
 ## Case library
 
-The part of the Portfolio at `/scripts/`: every Case, with a page per Case.
+The part of the Portfolio at `/scripts/`: every Case, with a page per Case. Its nav label is "Scripts".
 
 _Avoid_: script library, blog
+
+## Case card
+
+How a single Case is presented in the Case library: its Category, title, outcome (once written), summary and tags, linking to the Case's page.
+
+## Category
+
+The kind of IT problem a Case is about: Network, Printing, Windows Update or Login & accounts. Each Case has exactly one. The Case library offers filter chips by Category once its Cases span two or more.
+
+_Avoid_: topic, type
 
 ## Script
 
