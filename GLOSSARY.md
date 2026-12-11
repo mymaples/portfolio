@@ -40,7 +40,7 @@ _Avoid_: hero animation, background, canvas
 
 ## Backdrop fallback
 
-The static image shown in place of the Backdrop: when the Visitor prefers reduced motion or saves data, when a scene fails to load, and in the moment before first paint. Phones get the scene, not the image. Where a scene is expected, a plain sky stands in while it loads.
+The static image shown in place of the Backdrop: when the Visitor prefers reduced motion or saves data, and when a scene fails to load. Phones get the scene, not the image. Where a scene is expected, a plain sky stands in while it loads.
 
 ## CTA
 

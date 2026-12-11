@@ -5,8 +5,8 @@ import { sceneInitScript } from "../lib/season";
 ---
 
 <!--
-  The Backdrop, behind the Personal background (ADR-0004; ADR-0003 for the snow). Purely decorative,
-  so hidden from assistive tech and from the pointer.
+  The Backdrop, behind the Personal background (ADR-0004; ADR-0003 for the
+  snow). Purely decorative, so hidden from assistive tech and from the pointer.
 
   The fallback images are imported with ?no-inline, so they stay files (never
   data URLs in the HTML). Each is a CSS background picked by <html data-theme>, so only
@@ -15,14 +15,15 @@ import { sceneInitScript } from "../lib/season";
   scene is expected, a plain sky stands in for it from first paint instead.
 
   The island ([data-backdrop]) is where the scene mounts. Its script runs the
-  load decision once the page is usable, and only then imports the scene. The island stays transparent until the scene's first frame
-  (data-backdrop="ready"), then the leaves' canvas fades in over a plain
+  load decision once the page is usable, and only then imports the scene. The island stays
+  transparent until the scene's first frame (data-backdrop="ready"), then the
+  scene's canvas fades in over a plain
   night or day sky, picked by the theme like the fallback (see the <style>
   below for when the sky replaces the fallback image). While the scene runs,
   toggling the theme grows the new sky over the old one as a circle from the
   toggle, live, while the page's colours fade (fade mode in
   src/lib/theme-transition.ts), so the scene never stops; it eases its own
-  lighting or colours.
+  opacity (leaves) or colour (snow).
 
   Both scenes are Canvas 2D (ADR-0004; no Three.js), so they load at any
   width, phones included, and stay off only with reduced motion or Save-Data.

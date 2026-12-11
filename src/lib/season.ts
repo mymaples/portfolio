@@ -12,9 +12,8 @@ const WINTER_MONTHS: readonly number[] = [11, 0, 1];
  * the Backdrop's `data-scene` from the Visitor's local date; `?scene=snow`
  * or `?scene=leaves` in the URL overrides it, so either scene can be
  * previewed at any time of year. It also marks `data-save-data` when the
- * Visitor saves data. CSS uses both to show the plain sky rather than the
- * fallback image while the snow loads, which on a phone it otherwise would.
- * The island then reads the scene with `sceneOf`. Kept as a string because
+ * Visitor saves data. CSS reads only `data-save-data`, to show the fallback image
+ * rather than the plain sky. The island reads the scene with `sceneOf`. Kept as a string because
  * it is inlined verbatim and cannot import anything.
  */
 export const sceneInitScript = `(function(b){try{var p=new URLSearchParams(location.search).get("scene");b.dataset.scene=p==="snow"||p==="leaves"?p:${JSON.stringify(WINTER_MONTHS)}.indexOf(new Date().getMonth())>=0?"snow":"leaves";var c=navigator.connection;if(c&&c.saveData)b.dataset.saveData=""}catch(e){}})(document.currentScript.parentElement)`;

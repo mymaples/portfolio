@@ -9,5 +9,5 @@ Supersedes ADR-0001 in part. The maple leaves (`src/lib/maple/scene.ts`) moved f
 ## Consequences
 
 - Each scene is a dynamic import behind the decision, so neither is downloaded where the Backdrop fallback applies. A test checks that no file in `src` imports `three` and that the scenes are only imported dynamically.
-- The Backdrop fallback now means reduced motion, Save-Data, a scene that fails to load, and the moment before first paint.
+- The Backdrop fallback now means reduced motion, Save-Data, and a scene that fails to load.
 - Adding WebGL (or Three.js) again, for the Backdrop or anything else, needs a new ADR.

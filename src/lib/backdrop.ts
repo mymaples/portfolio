@@ -32,10 +32,10 @@ export function readBackdropConditions(env: BackdropEnvironment): BackdropCondit
 
 /**
  * The island's state, written to `data-backdrop` on its element:
- * - `fallback`: a check failed (or the scene failed or lost its GPU context);
+ * - `fallback`: a check failed, or the scene failed to load;
  *   only the fallback image shows, for good.
- * - `loading`: every check passed; the scene is being fetched. The fallback
- *   stays visible until the scene reports its first frame.
+ * - `loading`: every check passed; the scene is being fetched. Where a scene is
+ *   expected, the plain sky shows from first paint (Backdrop.astro CSS).
  * - `ready`: the scene drew its first frame and now shows over the fallback.
  *   Set by the scene itself, not by `runBackdropIsland`.
  */
