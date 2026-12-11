@@ -5,10 +5,16 @@ import {
   runBackdropIsland,
   shouldLoadBackdrop,
   shouldLoadSnow,
+  snowScene,
+  mapleScene,
   supportsWebGL,
   type BackdropConditions,
   type BackdropEnvironment,
+  type Scene,
 } from "./backdrop";
+
+/** A scene with the leaves' decision that loads with `load`. */
+const leavesLike = (load: Scene["load"]): Scene => ({ shouldLoad: shouldLoadBackdrop, load });
 
 /** A desktop where every check passes. */
 const allClear: BackdropConditions = {
@@ -117,7 +123,7 @@ describe("Backdrop island", () => {
     const el = container();
     const loadScene = vi.fn(async () => {});
 
-    expect(await runBackdropIsland(el, { ...allClear, saveData: true }, loadScene)).toBe("fallback");
+    expect(await runBackdropIsland(el, { ...allClear, saveData: true }, leavesLike(loadScene))).toBe("fallback");
     expect(el.dataset.backdrop).toBe("fallback");
     expect(loadScene).not.toHaveBeenCalled();
   });
@@ -126,16 +132,20 @@ describe("Backdrop island", () => {
     const el = container();
     const loadScene = vi.fn(async () => {});
 
-    expect(await runBackdropIsland(el, allClear, loadScene)).toBe("loading");
+    expect(await runBackdropIsland(el, allClear, leavesLike(loadScene))).toBe("loading");
     expect(el.dataset.backdrop).toBe("loading");
     expect(loadScene).toHaveBeenCalledWith(el);
   });
 
   it("goes back to the fallback if the scene fails to load", async () => {
     const el = container();
-    const state = await runBackdropIsland(el, allClear, async () => {
-      throw new Error("chunk failed");
-    });
+    const state = await runBackdropIsland(
+      el,
+      allClear,
+      leavesLike(async () => {
+        throw new Error("chunk failed");
+      }),
+    );
 
     expect(state).toBe("fallback");
     expect(el.dataset.backdrop).toBe("fallback");
@@ -170,10 +180,17 @@ describe("should the snow load?", () => {
 
   it("is the island's decision when passed to it", async () => {
     const el = new Window().document.createElement("div") as unknown as HTMLElement;
-    const loadScene = vi.fn(async () => {});
+    const load = vi.fn(async () => {});
 
     const phone = { ...allClear, viewportWidth: 375 };
-    expect(await runBackdropIsland(el, phone, loadScene, shouldLoadSnow)).toBe("loading");
-    expect(loadScene).toHaveBeenCalledWith(el);
+    expect(await runBackdropIsland(el, phone, { shouldLoad: shouldLoadSnow, load })).toBe("loading");
+    expect(load).toHaveBeenCalledWith(el);
+  });
+});
+
+describe("the two scenes", () => {
+  it("decide like the leaves and the snow", () => {
+    expect(mapleScene().shouldLoad).toBe(shouldLoadBackdrop);
+    expect(snowScene().shouldLoad).toBe(shouldLoadSnow);
   });
 });

@@ -86,57 +86,64 @@ export function readBackdropConditions(env: BackdropEnvironment): BackdropCondit
  */
 export type BackdropState = "fallback" | "loading" | "ready";
 
-/**
- * Loads and starts the animated scene in `container`. Must import Three.js
- * dynamically, so it is fetched only after the decision passes.
- */
-export type SceneLoader = (container: HTMLElement) => Promise<void>;
+/** A scene the island can show: when it may load, and how. */
+export interface Scene {
+  /** The decision, run before anything is fetched. */
+  shouldLoad(c: BackdropConditions): boolean;
+  /**
+   * Loads and starts the scene in `container`. Must import the scene's code
+   * dynamically, so it is fetched only after the decision passes.
+   */
+  load(container: HTMLElement): Promise<void>;
+}
 
-/** Loads nothing: the island's default, for tests. */
-export const noScene: SceneLoader = async () => {};
-
 /**
- * The real scene: sugar maple leaves (src/lib/maple/scene.ts). Three.js and
- * the scene are a separate chunk, fetched only when this runs. Leaves are
- * steered clear of `clearElement` (the name and headline).
+ * The leaves: sugar maple leaves (src/lib/maple/scene.ts), under ADR-0001.
+ * Three.js and the scene are a separate chunk, fetched only when this
+ * loads. Leaves are steered clear of `clearElement` (the name and headline).
  */
-export function mapleScene(clearElement?: Element | null): SceneLoader {
-  return async (container) => {
-    const { startMapleScene } = await import("./maple/scene");
-    startMapleScene(container, { clearElement });
+export function mapleScene(clearElement?: Element | null): Scene {
+  return {
+    shouldLoad: shouldLoadBackdrop,
+    async load(container) {
+      const { startMapleScene } = await import("./maple/scene");
+      startMapleScene(container, { clearElement });
+    },
   };
 }
 
 /**
- * The winter scene: falling snow on a 2D canvas (src/lib/snow/scene.ts). A
- * separate, small chunk with no Three.js, fetched only when this runs.
+ * The snow: falling snow on a 2D canvas (src/lib/snow/scene.ts), under
+ * ADR-0003. A separate, small chunk with no Three.js, fetched only when
+ * this loads.
  */
-export function snowScene(): SceneLoader {
-  return async (container) => {
-    const { startSnowScene } = await import("./snow/scene");
-    startSnowScene(container);
+export function snowScene(): Scene {
+  return {
+    shouldLoad: shouldLoadSnow,
+    async load(container) {
+      const { startSnowScene } = await import("./snow/scene");
+      startSnowScene(container);
+    },
   };
 }
 
 /**
- * Runs the decision for the Backdrop island in `container`, and loads the
- * scene only if it passes. The decision is `shouldLoadBackdrop` (the leaves)
- * unless another is given, such as `shouldLoadSnow`. A scene that fails to
- * load leaves the fallback. Returns the state the island settled on.
+ * Runs `scene`'s decision for the Backdrop island in `container`, and loads
+ * the scene only if it passes. A scene that fails to load leaves the
+ * fallback. Returns the state the island settled on.
  */
 export async function runBackdropIsland(
   container: HTMLElement,
   conditions: BackdropConditions,
-  loadScene: SceneLoader = noScene,
-  shouldLoad: (c: BackdropConditions) => boolean = shouldLoadBackdrop,
+  scene: Scene,
 ): Promise<Exclude<BackdropState, "ready">> {
-  if (!shouldLoad(conditions)) {
+  if (!scene.shouldLoad(conditions)) {
     container.dataset.backdrop = "fallback";
     return "fallback";
   }
   container.dataset.backdrop = "loading";
   try {
-    await loadScene(container);
+    await scene.load(container);
     return "loading";
   } catch {
     container.dataset.backdrop = "fallback";

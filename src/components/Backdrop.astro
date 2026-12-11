@@ -1,6 +1,7 @@
 ---
 import darkFallback from "../assets/backdrop/fallback-dark.webp?no-inline";
 import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
+import { sceneInitScript } from "../lib/season";
 ---
 
 <!--
@@ -22,15 +23,15 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
   grows the new sky over the old one inside the same circle as the rest of
   the page (src/lib/theme-transition.ts), and eases the scene's lighting;
   the leaves keep their colours. The island (data-reveal-live) stays live
-  through the switch, so the scene never stops; the layers over it are
-  marked data-reveal-above.
+  through the switch, so the scene never stops; everything painted over it
+  gets the circle on its own (nameRevealLayers).
 
-  In winter (December to February, src/lib/season.ts; ADR-0003) the island
-  loads falling snow on a 2D canvas instead of the leaves. It has no
-  Three.js, so it also runs on phones, but still not with reduced motion or
-  Save-Data. The script marks the Backdrop data-season="winter", so phones
-  show the plain sky rather than the leaf fallback while the snow loads.
-  Add ?season=winter or ?season=autumn to the URL to preview either scene.
+  In Winter (December to February; ADR-0003) the island loads falling snow
+  on a 2D canvas instead of the leaves. It has no Three.js, so it also runs
+  on phones, but still not with reduced motion or Save-Data. The inline
+  script at the end picks the scene before first paint (data-scene), so
+  phones show the plain sky rather than the fallback image while the snow
+  loads. Add ?scene=snow or ?scene=leaves to the URL to preview either.
 -->
 <div
   aria-hidden="true"
@@ -64,7 +65,8 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
   >
   </div>
   <!-- Fades into the page colour, so the next section starts without a seam. -->
-  <div data-reveal-above class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-page"></div>
+  <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-page"></div>
+  <script is:inline set:html={sceneInitScript} />
 </div>
 
 <style>
@@ -87,12 +89,16 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
       display: block;
     }
   }
-  /* The snow runs at any width, so in winter phones get the sky as well. */
+  /*
+    The snow runs at any width, so phones get the sky as well. Not with
+    Save-Data, where the snow never loads: the fallback image shows from the
+    start rather than replacing a sky.
+  */
   @media (prefers-reduced-motion: no-preference) {
-    .backdrop[data-season="winter"]:not(:has([data-backdrop="fallback"])) [data-backdrop-fallback] {
+    .backdrop[data-scene="snow"]:not([data-save-data]):not(:has([data-backdrop="fallback"])) [data-backdrop-fallback] {
       display: none;
     }
-    .backdrop[data-season="winter"]:not(:has([data-backdrop="fallback"])) [data-backdrop-sky] {
+    .backdrop[data-scene="snow"]:not([data-save-data]):not(:has([data-backdrop="fallback"])) [data-backdrop-sky] {
       display: block;
     }
   }
@@ -109,25 +115,20 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
     mapleScene,
     readBackdropConditions,
     runBackdropIsland,
-    shouldLoadSnow,
     snowScene,
     whenPageIsUsable,
     type BackdropEnvironment,
+    type Scene,
   } from "../lib/backdrop";
-  import { backdropSeason } from "../lib/season";
+  import { sceneOf, type SceneName } from "../lib/season";
 
   const island = document.querySelector<HTMLElement>("[data-backdrop]");
-  if (island) {
+  const backdrop = island?.closest<HTMLElement>(".backdrop");
+  if (island && backdrop) {
     const env = window as unknown as BackdropEnvironment;
-    if (backdropSeason(new Date(), location.search) === "winter") {
-      const backdrop = island.closest<HTMLElement>(".backdrop");
-      if (backdrop) backdrop.dataset.season = "winter";
-      whenPageIsUsable(
-        () => void runBackdropIsland(island, readBackdropConditions(env), snowScene(), shouldLoadSnow),
-      );
-    } else {
-      const clear = island.closest("section")?.querySelector("[data-backdrop-clear]");
-      whenPageIsUsable(() => void runBackdropIsland(island, readBackdropConditions(env), mapleScene(clear)));
-    }
+    const clear = island.closest("section")?.querySelector("[data-backdrop-clear]");
+    const scenes: Record<SceneName, () => Scene> = { leaves: () => mapleScene(clear), snow: snowScene };
+    const scene = scenes[sceneOf(backdrop)]();
+    whenPageIsUsable(() => void runBackdropIsland(island, readBackdropConditions(env), scene));
   }
 </script>
