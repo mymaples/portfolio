@@ -26,6 +26,14 @@
   --color-accent: var(--theme-accent);
   --color-on-accent: var(--theme-on-accent);
   --color-glass: var(--theme-glass);
+  --color-code: var(--theme-code-bg);
+  --color-code-fg: var(--theme-code-fg);
+  --color-code-com: var(--theme-code-com);
+  --color-code-str: var(--theme-code-str);
+  --color-code-kw: var(--theme-code-kw);
+  --color-code-var: var(--theme-code-var);
+  --color-code-fn: var(--theme-code-fn);
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, Menlo, monospace;
 }
 
 @layer base {
@@ -48,6 +56,13 @@
     --theme-accent: #f07a3c; /* maple: primary Actions, ambient glow */
     --theme-on-accent: var(--color-neutral-950); /* text on the accent */
     --theme-glass: color-mix(in oklab, var(--color-neutral-900) 40%, transparent); /* frosted Project cards */
+    --theme-code-bg: #171717; /* code block background */
+    --theme-code-fg: #e5e5e5; /* code text */
+    --theme-code-com: #a3a3a3; /* code comments */
+    --theme-code-str: #9fd67a; /* code strings */
+    --theme-code-kw: #f59a6b; /* code keywords and cmdlets */
+    --theme-code-var: #c9a6f7; /* code variables */
+    --theme-code-fn: #7fc3f0; /* code function names */
   }
 
   [data-theme="light"] {
@@ -63,6 +78,13 @@
     --theme-accent: #b4321c;
     --theme-on-accent: var(--color-white);
     --theme-glass: color-mix(in oklab, var(--color-white) 40%, transparent);
+    --theme-code-bg: #f5f5f5;
+    --theme-code-fg: #332a1e;
+    --theme-code-com: #6d6051;
+    --theme-code-str: #3d6a1f;
+    --theme-code-kw: #9a3b12;
+    --theme-code-var: #6b3d99;
+    --theme-code-fn: #1d5a87;
   }
 
   /* In-page links land below the fixed nav instead of under it. */
@@ -109,11 +131,19 @@
 @property --theme-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-on-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-glass { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-code-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-code-fg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-code-com { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-code-str { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-code-kw { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-code-var { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-code-fn { syntax: "<color>"; inherits: true; initial-value: transparent; }
 
 [data-theme-switching="fade"],
 [data-theme-switching="reveal"] :is(#about, [data-site-nav]) {
   transition-property: --theme-page, --theme-surface, --theme-raised, --theme-fg, --theme-fg-soft,
-    --theme-fg-muted, --theme-line, --theme-line-strong, --theme-accent, --theme-on-accent, --theme-glass;
+    --theme-fg-muted, --theme-line, --theme-line-strong, --theme-accent, --theme-on-accent, --theme-glass,
+    --theme-code-bg, --theme-code-fg, --theme-code-com, --theme-code-str, --theme-code-kw, --theme-code-var, --theme-code-fn;
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
