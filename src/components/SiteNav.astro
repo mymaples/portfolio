@@ -2,7 +2,9 @@
 import { currentState, navLinks } from "../lib/site-nav";
 
 // aria-current marks where the Visitor is: "page" on the link to this page,
-// "true" on Scripts while reading a Case. CSS highlights both the same way.
+// "true" on Scripts while reading a Case. CSS shows both in the brighter text
+// colour, with no background; the background shows only on hover, or after a
+// click until the cursor leaves (data-pressed, lib/nav-press.ts).
 const ARIA_CURRENT = { page: "page", section: "true" } as const;
 const links = navLinks().map((link) => {
   const state = currentState(link.href, Astro.url.pathname);
@@ -32,7 +34,7 @@ const links = navLinks().map((link) => {
               <a
                 href={link.href}
                 aria-current={link.current}
-                class="inline-flex min-h-11 items-center rounded-md px-1.5 text-sm font-medium sm:px-3 sm:text-base text-fg-soft hover:bg-raised/70 hover:text-fg aria-[current]:bg-raised/70 aria-[current]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+                class="inline-flex min-h-11 items-center rounded-md px-1.5 text-sm font-medium sm:px-3 sm:text-base text-fg-soft hover:bg-raised/70 hover:text-fg data-[pressed]:bg-raised/70 data-[pressed]:text-fg aria-[current]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
               >
                 {link.label}
               </a>
@@ -49,7 +51,7 @@ const links = navLinks().map((link) => {
     <button
       type="button"
       data-theme-toggle
-      class="-mr-2 inline-flex size-11 justify-self-end shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+      class="-mr-2 inline-flex size-11 justify-self-end shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-raised/70 hover:text-fg data-[pressed]:bg-raised/70 data-[pressed]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
     >
       <span class="sr-only light:hidden">Switch to light theme</span>
       <span class="sr-only dark:hidden">Switch to dark theme</span>
@@ -84,7 +86,11 @@ const links = navLinks().map((link) => {
 </header>
 
 <script>
+  import { initNavPress } from "../lib/nav-press";
   import { switchThemeFrom } from "../lib/theme-transition";
+
+  const nav = document.querySelector("[data-site-nav]");
+  if (nav) initNavPress(nav);
 
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", (event) => {
     switchThemeFrom(event.currentTarget as Element);
