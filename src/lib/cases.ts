@@ -16,13 +16,17 @@ const FILES = import.meta.glob<string>("../content/cases/*/*", {
   eager: true,
 });
 
+let cases: Case[] | undefined;
+
 /**
  * The Cases to show in the Case library, read at build time.
- * Drafts appear in `npm run dev` only. Invalid Cases throw a
- * `CaseCatalogueError`, which fails the build.
+ * Drafts appear in `npm run dev` only; a build that leaves one out logs a
+ * warning. Invalid Cases throw a `CaseCatalogueError`, which fails the build.
+ * Resolved once, so the three routes that ask share one result and one warning.
  */
 export function getCases(): Case[] {
-  return resolveCases(readFolders(), { includeDrafts: import.meta.env.DEV });
+  cases ??= resolveCases(readFolders(), { includeDrafts: import.meta.env.DEV });
+  return cases;
 }
 
 function readFolders(): CaseFolder[] {

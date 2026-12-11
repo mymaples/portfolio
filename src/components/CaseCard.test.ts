@@ -11,7 +11,11 @@ const sample: Case = {
   categoryLabel: "Printing",
   outcome: "Weekly downtime cut from an hour to under a minute",
   summary: "Jobs sat in the queue as \"Deleting\" and nothing could clear them.",
-  story: { symptom: "Stuck jobs.", trackedDown: "The spooler.", result: "Fixed." },
+  steps: [
+    { heading: "Symptom", text: "Stuck jobs.", result: false },
+    { heading: "How I tracked it down", text: "The spooler.", result: false },
+    { heading: "Result", text: "Fixed.", result: true },
+  ],
   tags: [
     { label: "Changes system", warn: true },
     { label: "Needs admin", warn: true },
@@ -29,6 +33,7 @@ const sample: Case = {
     lines: 1,
     fingerprint: "ABC",
     verifyCommands: [],
+    verifyHint: "",
     bytes: new Uint8Array(),
   },
 };

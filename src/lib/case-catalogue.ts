@@ -11,8 +11,10 @@ import { describeIssue, joinNames, problemsMessage, requiredText } from "./catal
 import {
   fingerprint,
   highlight,
+  languageLabel,
   languageOf,
   lineCount,
+  verifyDownload,
   type ScriptLanguage,
 } from "./script-highlight";
 
@@ -20,7 +22,10 @@ const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SCRIPT_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(ps1|sh)$/;
 const PLACEHOLDER = "[To fill in";
 
-export type CaseCategory = "network" | "printing" | "updates" | "login";
+/** Every Category, in the order the filter chips show them. */
+const CATEGORIES = ["network", "printing", "updates", "login"] as const;
+
+export type CaseCategory = (typeof CATEGORIES)[number];
 
 export const CATEGORY_LABELS: Record<CaseCategory, string> = {
   network: "Network",
@@ -48,7 +53,16 @@ export interface Script {
   lines: number;
   fingerprint: string;
   verifyCommands: string[];
+  /** What to compare the commands' result with, e.g. "must match … exactly". */
+  verifyHint: string;
   bytes: Uint8Array;
+}
+
+/** One step of a Case's story; the result step is highlighted. */
+export interface StoryStep {
+  heading: string;
+  text: string;
+  result: boolean;
 }
 
 export interface Case {
@@ -59,8 +73,8 @@ export interface Case {
   /** Left out until the Owner writes the story; the card then skips the outcome line. */
   outcome?: string;
   summary: string;
-  /** Left out until the Owner writes it; the Case page then skips the story steps. */
-  story?: { symptom: string; trackedDown: string; result: string };
+  /** Symptom, how it was tracked down, result. Empty until the Owner writes the story; the Case page then starts at "Before you run it". */
+  steps: StoryStep[];
   tags: CaseTag[];
   does: string[];
   neverDoes: string[];
@@ -83,11 +97,9 @@ const caseSchema = z.strictObject(
     title: requiredText,
     outcome: requiredText.optional(),
     summary: requiredText,
-    category: z.enum(["network", "printing", "updates", "login"], {
+    category: z.enum(CATEGORIES, {
       error: (issue) =>
-        issue.input === undefined
-          ? "is required"
-          : "must be one of network, printing, updates, login",
+        issue.input === undefined ? "is required" : `must be one of ${CATEGORIES.join(", ")}`,
     }),
     story: z.strictObject(
       { symptom: requiredText, trackedDown: requiredText, result: requiredText },
@@ -119,15 +131,17 @@ export class CaseCatalogueError extends Error {
 
 /**
  * Checks every folder and returns the Cases to display, ordered by `order`.
- * Drafts are validated too, then dropped unless `includeDrafts`. Throws a
- * `CaseCatalogueError` naming each problem if anything is invalid.
+ * Drafts are validated too, then left out unless `includeDrafts`, with one
+ * `warn` naming them. Throws a `CaseCatalogueError` naming each problem if
+ * anything is invalid.
  */
 export function resolveCases(
   folders: readonly CaseFolder[],
-  { includeDrafts }: { includeDrafts: boolean },
+  { includeDrafts, warn = console.warn }: { includeDrafts: boolean; warn?: (message: string) => void },
 ): Case[] {
   const problems: string[] = [];
-  const valid: { entry: CaseEntry; folder: CaseFolder; name: string; script: Script | undefined }[] = [];
+  // `script` is undefined only when its folder added a problem, so after the throw below every one is set.
+  const parsed: { entry: CaseEntry; folder: CaseFolder; name: string; script: Script | undefined }[] = [];
 
   for (const folder of folders) {
     const name = `Case "${folder.slug}"`;
@@ -148,12 +162,12 @@ export function resolveCases(
       if (!entry.draft && allStrings(entry).some((text) => text.includes(PLACEHOLDER))) {
         problems.push(`${name}: still contains "${PLACEHOLDER}" placeholder text; finish it or set \`draft\` to true`);
       }
-      valid.push({ entry, folder, name, script });
+      parsed.push({ entry, folder, name, script });
     }
   }
 
   const byOrder = new Map<number, string[]>();
-  for (const { entry, name } of valid) {
+  for (const { entry, name } of parsed) {
     byOrder.set(entry.order, [...(byOrder.get(entry.order) ?? []), name]);
   }
   for (const [order, names] of byOrder) {
@@ -162,10 +176,15 @@ export function resolveCases(
 
   if (problems.length > 0) throw new CaseCatalogueError(problems);
 
-  return valid
+  const leftOut = includeDrafts ? [] : parsed.filter(({ entry }) => entry.draft).map(({ name }) => name);
+  if (leftOut.length > 0) {
+    warn(`Case library: left out ${joinNames(leftOut)}, marked \`draft\` (shown in \`npm run dev\` only)`);
+  }
+
+  return parsed
     .filter(({ entry }) => includeDrafts || !entry.draft)
     .sort((a, b) => a.entry.order - b.entry.order)
-    .map(({ entry, folder, script }) => toCase(folder.slug, entry, script as Script));
+    .map(({ entry, folder, script }) => toCase(folder.slug, entry, script!));
 }
 
 function parseEntry(folder: CaseFolder, name: string, problems: string[]): CaseEntry | undefined {
@@ -215,16 +234,15 @@ function checkScript(folder: CaseFolder, name: string, problems: string[]): Scri
   }
   if (!clean) return undefined;
 
+  const verify = verifyDownload(fileName, language);
   return {
     fileName,
     language,
     html: highlight(new TextDecoder().decode(bytes), language),
     lines: lineCount(bytes),
     fingerprint: fingerprint(bytes, language),
-    verifyCommands:
-      language === "powershell"
-        ? [`Get-FileHash .\\${fileName} -Algorithm SHA256`]
-        : [`sha256sum ${fileName}`, `shasum -a 256 ${fileName}`],
+    verifyCommands: verify.commands,
+    verifyHint: verify.hint,
     bytes,
   };
 }
@@ -237,7 +255,13 @@ function toCase(slug: string, entry: CaseEntry, script: Script): Case {
     categoryLabel: CATEGORY_LABELS[entry.category],
     outcome: entry.outcome,
     summary: entry.summary,
-    story: entry.story,
+    steps: entry.story
+      ? [
+          { heading: "Symptom", text: entry.story.symptom, result: false },
+          { heading: "How I tracked it down", text: entry.story.trackedDown, result: false },
+          { heading: "Result", text: entry.story.result, result: true },
+        ]
+      : [],
     tags: [
       entry.changesSystem
         ? { label: "Changes system", warn: true }
@@ -246,7 +270,7 @@ function toCase(slug: string, entry: CaseEntry, script: Script): Case {
         ? { label: "Needs admin", warn: true }
         : { label: "No admin needed", warn: false },
       ...entry.platforms.map((label) => ({ label, warn: false })),
-      { label: script.language === "powershell" ? "PowerShell" : "Bash", warn: false },
+      { label: languageLabel(script.language), warn: false },
     ],
     does: entry.does,
     neverDoes: entry.neverDoes,
@@ -257,21 +281,13 @@ function toCase(slug: string, entry: CaseEntry, script: Script): Case {
 }
 
 /**
- * The categories to offer as filter chips, in catalogue order. Empty unless the
- * Cases span two or more categories: one chip would filter nothing.
+ * The categories to offer as filter chips, in `CATEGORIES` order. Empty unless
+ * the Cases span two or more categories: one chip would filter nothing.
  */
 export function filterCategories(cases: readonly { category: CaseCategory }[]): CaseCategory[] {
   const present = new Set(cases.map((item) => item.category));
-  const categories = (Object.keys(CATEGORY_LABELS) as CaseCategory[]).filter((c) => present.has(c));
+  const categories = CATEGORIES.filter((category) => present.has(category));
   return categories.length >= 2 ? categories : [];
-}
-
-/** Splits text on backtick pairs so `code` spans can be rendered as code. */
-export function splitInlineCode(text: string): { code: boolean; text: string }[] {
-  return text
-    .split("`")
-    .map((part, index) => ({ code: index % 2 === 1, text: part }))
-    .filter((part) => part.text !== "");
 }
 
 function allStrings(value: unknown): string[] {

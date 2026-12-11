@@ -183,3 +183,8 @@
 ::view-transition-old(site-nav) {
   display: none;
 }
+
+/* The frosted panel of the Case library: Case cards and the Case page's sections. */
+@utility glass-panel {
+  @apply rounded-[30px] border border-fg/8 bg-glass shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.08)] backdrop-blur-md backdrop-saturate-130;
+}

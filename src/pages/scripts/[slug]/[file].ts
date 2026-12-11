@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCases } from "../../../lib/cases";
+import { SCRIPT_CONTENT_TYPE } from "../../../lib/script-headers";
 
 /**
  * Writes each Case's Script, byte for byte, next to its page
@@ -13,5 +14,5 @@ export const getStaticPaths = (() =>
 
 export const GET: APIRoute<{ bytes: Uint8Array }> = ({ props }) =>
   new Response(props.bytes as Uint8Array<ArrayBuffer>, {
-    headers: { "Content-Type": "text/plain; charset=utf-8" },
+    headers: { "Content-Type": SCRIPT_CONTENT_TYPE },
   });

@@ -3,7 +3,6 @@ import {
   CaseCatalogueError,
   filterCategories,
   resolveCases,
-  splitInlineCode,
   type CaseFolder,
 } from "./case-catalogue";
 import { fingerprint, lineCount } from "./script-highlight";
@@ -67,6 +66,12 @@ describe("resolveCases", () => {
     expect(found.script.verifyCommands).toEqual([
       "Get-FileHash .\\windows-update-reset.ps1 -Algorithm SHA256",
     ]);
+    expect(found.script.verifyHint).toBe("The result must match the fingerprint above exactly.");
+    expect(found.steps).toEqual([
+      { heading: "Symptom", text: "Stuck", result: false },
+      { heading: "How I tracked it down", text: "Cache", result: false },
+      { heading: "Result", text: "Fixed", result: true },
+    ]);
     const bytes = encode(SCRIPT_TEXT);
     expect(found.script.fingerprint).toBe(fingerprint(bytes, "powershell"));
     expect(found.script.lines).toBe(lineCount(bytes));
@@ -90,6 +95,7 @@ describe("resolveCases", () => {
       ["Bash", false],
     ]);
     expect(found.script.verifyCommands).toEqual(["sha256sum x.sh", "shasum -a 256 x.sh"]);
+    expect(found.script.verifyHint).toContain("upper or lower case doesn’t matter");
     expect(found.tips).toEqual([]);
   });
 
@@ -186,7 +192,7 @@ describe("resolveCases", () => {
     const [found] = resolveCases([folder({ jsonText: JSON.stringify(json) })], { includeDrafts: false });
 
     expect(found.outcome).toBeUndefined();
-    expect(found.story).toBeUndefined();
+    expect(found.steps).toEqual([]);
   });
 
   it("still needs all three story steps once a story is given", () => {
@@ -217,12 +223,21 @@ describe("resolveCases", () => {
     expect(problems.some((p) => p.includes("Duplicate `order`"))).toBe(true);
   });
 
-  it("drops drafts unless includeDrafts", () => {
+  it("leaves drafts out unless includeDrafts, with a warning naming them", () => {
+    const warnings: string[] = [];
+    const warn = (message: string) => warnings.push(message);
     const draft = folder({ json: { draft: true } });
-    expect(resolveCases([draft], { includeDrafts: false })).toEqual([]);
-    expect(resolveCases([draft], { includeDrafts: true }).map((c) => c.slug)).toEqual([
+
+    expect(resolveCases([draft], { includeDrafts: false, warn })).toEqual([]);
+    expect(warnings).toEqual([
+      'Case library: left out Case "windows-update-reset", marked `draft` (shown in `npm run dev` only)',
+    ]);
+
+    warnings.length = 0;
+    expect(resolveCases([draft], { includeDrafts: true, warn }).map((c) => c.slug)).toEqual([
       "windows-update-reset",
     ]);
+    expect(warnings).toEqual([]);
   });
 
   it("lists problems from two folders in one error", () => {
@@ -252,15 +267,5 @@ describe("filterCategories", () => {
     expect(
       filterCategories([{ category: "login" }, { category: "network" }, { category: "login" }]),
     ).toEqual(["network", "login"]);
-  });
-});
-
-describe("splitInlineCode", () => {
-  it("splits on backtick pairs", () => {
-    expect(splitInlineCode("Run `-WhatIf` first")).toEqual([
-      { code: false, text: "Run " },
-      { code: true, text: "-WhatIf" },
-      { code: false, text: " first" },
-    ]);
   });
 });

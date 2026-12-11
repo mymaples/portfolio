@@ -17,7 +17,7 @@ const { item } = Astro.props;
 <li data-category={item.category}>
   <a
     href={`/scripts/${item.slug}/`}
-    class="group flex h-full flex-col rounded-[30px] border border-fg/8 bg-glass p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.08)] backdrop-blur-md backdrop-saturate-130 transition-colors duration-200 hover:border-fg/20 motion-reduce:transition-none"
+    class="group glass-panel flex h-full flex-col p-6 transition-colors duration-200 hover:border-fg/20 motion-reduce:transition-none"
   >
     <span class="text-xs font-semibold tracking-wider text-fg-muted uppercase">{item.categoryLabel}</span>
     <h2 class="mt-2 text-xl font-semibold tracking-tight text-pretty">{item.title}</h2>
