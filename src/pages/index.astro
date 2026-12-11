@@ -6,7 +6,7 @@ import { profile } from "../lib/profile";
 const title = `${profile.name} — ${profile.headline}`;
 ---
 
-<BaseLayout title={title} description={profile.seo.description} imageAlt={title} scrollbarSpace={false}>
+<BaseLayout title={title} description={profile.seo.description} imageAlt={title}>
   <main>
     <PersonalBackground profile={profile} />
   </main>

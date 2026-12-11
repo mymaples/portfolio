@@ -8,7 +8,7 @@ beforeAll(async () => {
   container = await AstroContainer.create({ astroConfig: { site: "https://mymaples.com" } as never });
 });
 
-async function render(props: { noindex?: boolean; scrollbarSpace?: boolean }) {
+async function render(props: { noindex?: boolean }) {
   return container.renderToString(BaseLayout, {
     props: { title: "T", description: "D", imageAlt: "A", ...props },
     request: new Request("https://mymaples.com/scripts/"),
@@ -33,17 +33,5 @@ describe("Base layout", () => {
     const page = await renderHead({});
 
     expect(page.querySelector('meta[name="robots"]')).toBeNull();
-  });
-
-  it("keeps space for the scrollbar by default", async () => {
-    const html = await render({});
-
-    expect(html).toMatch(/<html(?![^>]*data-no-scrollbar-space)[^>]*>/);
-  });
-
-  it("marks <html> when the page keeps no space for the scrollbar", async () => {
-    const html = await render({ scrollbarSpace: false });
-
-    expect(html).toMatch(/<html[^>]*data-no-scrollbar-space[^>]*>/);
   });
 });
