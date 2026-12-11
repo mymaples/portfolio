@@ -21,7 +21,9 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
   below for when the sky replaces the fallback image). Toggling the theme
   grows the new sky over the old one inside the same circle as the rest of
   the page (src/lib/theme-transition.ts), and eases the scene's lighting;
-  the leaves keep their colours.
+  the leaves keep their colours. The island (data-reveal-live) stays live
+  through the switch, so the scene never stops; the layers over it are
+  marked data-reveal-above.
 
   In winter (December to February, src/lib/season.ts; ADR-0003) the island
   loads falling snow on a 2D canvas instead of the leaves. It has no
@@ -57,11 +59,12 @@ import lightFallback from "../assets/backdrop/fallback-light.webp?no-inline";
   </div>
   <div
     data-backdrop="pending"
+    data-reveal-live
     class="absolute inset-0 opacity-0 transition-opacity duration-1000 data-[backdrop=ready]:opacity-100"
   >
   </div>
   <!-- Fades into the page colour, so the next section starts without a seam. -->
-  <div class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-page"></div>
+  <div data-reveal-above class="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-transparent to-page"></div>
 </div>
 
 <style>

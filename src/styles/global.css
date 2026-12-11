@@ -118,9 +118,9 @@
   - reveal: a View Transition. The new page grows over a snapshot of the old
     one as a circle from the toggle, the same on every page: the Personal
     background and its site nav switch inside the circle like the rest. The
-    new page is live, so the Backdrop's leaves keep falling inside the
-    circle; outside it, the old snapshot holds them still until the circle
-    passes.
+    new page is live. The Backdrop's scene is lifted out of the snapshot
+    and shown live everywhere, so the leaves or snow never stop; the layers
+    over it get the circle in their own boxes (nameRevealLayers).
   - fade: no View Transitions. Only the sky grows as a circle, and every
     colour on the page fades to the new theme.
 
@@ -153,11 +153,20 @@
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* The page: the new one is clipped to the growing circle (by script) over the old. */
-::view-transition-old(root),
-::view-transition-new(root) {
+/*
+  The page, and each layer above the live scene: the new one is clipped to
+  the growing circle (by script) over the old. Nothing moves or crossfades.
+*/
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* The live scene: only the new, live one, never a still snapshot. */
+::view-transition-old(reveal-live) {
+  display: none;
 }
 
 /* The frosted panel of the Case library: Case cards and the Case page's sections. */

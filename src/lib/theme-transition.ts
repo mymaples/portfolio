@@ -62,6 +62,43 @@ function growSky(next: Theme, origin: Element): () => void {
   };
 }
 
+/** A layer lifted out of the page snapshot, and the View Transition name it got. */
+export interface RevealLayer {
+  element: Element;
+  name: string;
+}
+
+/**
+ * For reveal mode on a page with a live scene (the Backdrop's canvas,
+ * `[data-reveal-live]`). A View Transition shows the old page as a still
+ * snapshot outside the circle, which would hold the scene still. So the
+ * scene gets its own View Transition name and is shown live, uncut, for the
+ * whole switch (see global.css). Everything painted over it
+ * (`[data-reveal-above]`: the nav, the text, the Backdrop's bottom fade) is
+ * named too, so it stays above the scene; the script then grows the circle
+ * over each of those. Returns the layers above and a `clear` that removes
+ * every name. On a page without a live scene it names nothing.
+ */
+export function nameRevealLayers(doc: Pick<Document, "querySelector" | "querySelectorAll">): {
+  above: RevealLayer[];
+  clear: () => void;
+} {
+  const live = doc.querySelector<HTMLElement>("[data-reveal-live]");
+  if (!live) return { above: [], clear: () => {} };
+  const above = [...doc.querySelectorAll<HTMLElement>("[data-reveal-above]")].map((element, i) => ({
+    element,
+    name: `reveal-above-${i}`,
+  }));
+  const named = [{ element: live, name: "reveal-live" }, ...above];
+  for (const { element, name } of named) element.style.setProperty("view-transition-name", name);
+  return {
+    above,
+    clear: () => {
+      for (const { element } of named) element.style.removeProperty("view-transition-name");
+    },
+  };
+}
+
 let finishSwitch: (() => void) | undefined;
 
 /**
@@ -88,12 +125,14 @@ export function switchThemeFrom(origin: Element): Theme {
   root.setAttribute(THEME_SWITCHING_ATTR, mode);
 
   let stopSky: () => void = () => {};
+  let clearLayers: () => void = () => {};
   let transition: ViewTransition | undefined;
   let timer: number | undefined;
   finishSwitch = () => {
     window.clearTimeout(timer);
     transition?.skipTransition();
     stopSky();
+    clearLayers();
     root.removeAttribute(THEME_SWITCHING_ATTR);
     finishSwitch = undefined;
   };
@@ -108,6 +147,9 @@ export function switchThemeFrom(origin: Element): Theme {
 
   // The update callback runs a frame later; the theme it will apply.
   const next: Theme = currentTheme(root) === "dark" ? "light" : "dark";
+  // Named before the old page is captured.
+  const layers = nameRevealLayers(document);
+  clearLayers = layers.clear;
   transition = document.startViewTransition(() => {
     toggleTheme(root, storage);
   });
@@ -115,11 +157,15 @@ export function switchThemeFrom(origin: Element): Theme {
     .then(() => {
       if (finishSwitch !== finish) return;
       const viewport = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-      root.animate(circleFrom(origin, viewport), {
-        duration: DURATION_MS,
-        easing: EASING,
-        pseudoElement: "::view-transition-new(root)",
-      });
+      const timing = { duration: DURATION_MS, easing: EASING };
+      root.animate(circleFrom(origin, viewport), { ...timing, pseudoElement: "::view-transition-new(root)" });
+      // The same circle over each layer above the live scene, in its own box.
+      for (const { element, name } of layers.above) {
+        root.animate(circleFrom(origin, element.getBoundingClientRect()), {
+          ...timing,
+          pseudoElement: `::view-transition-new(${name})`,
+        });
+      }
     })
     .catch(() => {
       // Skipped (e.g. a second click): the theme still changed.

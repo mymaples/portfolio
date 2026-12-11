@@ -19,7 +19,8 @@ const links = navLinks().map((link) => {
   background (PersonalBackground.astro), over the Backdrop; on other pages it
   is the first thing on the page. No background of its own.
 -->
-<header data-site-nav class="relative z-10">
+<!-- data-reveal-above: over the Backdrop's live scene during a theme switch (src/lib/theme-transition.ts). -->
+<header data-site-nav data-reveal-above class="relative z-10">
   <!--
     From sm up, three columns: an empty left one balances the theme toggle on
     the right, so the links sit in the centre of the page. Below sm there is no
