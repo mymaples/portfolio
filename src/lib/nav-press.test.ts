@@ -1,7 +1,12 @@
 import { Window } from "happy-dom";
 import { describe, expect, it } from "vitest";
-import { initNavPress } from "./nav-press";
+import { NAV_PRESS_STORAGE_KEY, initNavPress, navPressInitScript } from "./nav-press";
 
+/**
+ * A page with the site nav. `stored` is the href a click on the previous page
+ * saved, if any. Nothing runs until the test calls `runInline` (the inline
+ * script, before first paint) and `init` (the module script, after parsing).
+ */
 function page(stored: string | null = null) {
   const window = new Window();
   const { document } = window;
@@ -11,53 +16,124 @@ function page(stored: string | null = null) {
       <button data-theme-toggle>Theme</button>
     </header>
     <main>Body</main>`;
-  if (stored !== null) window.sessionStorage.setItem("site-nav:pressed", stored);
-  const nav = document.querySelector("[data-site-nav]")!;
-  initNavPress(nav as unknown as Element, window.sessionStorage as unknown as Storage);
+  const storage = window.sessionStorage as unknown as Storage;
+  if (stored !== null) storage.setItem(NAV_PRESS_STORAGE_KEY, stored);
   const $ = (s: string) => document.querySelector(s)!;
-  return { window, document, $ };
+  const pressed = (s: string) => $(s).hasAttribute("data-pressed");
+  const runInline = (sessionStorage: Pick<Storage, "getItem"> = storage) =>
+    new Function("document", "sessionStorage", navPressInitScript)(document, sessionStorage);
+  const init = () => initNavPress($("[data-site-nav]") as unknown as Element, storage);
+  return { window, document, storage, $, pressed, runInline, init };
 }
 
 const move = (w: Window, target: { dispatchEvent(e: unknown): boolean }) =>
   target.dispatchEvent(new w.PointerEvent("pointermove", { bubbles: true }));
 
+const click = (w: Window, target: { dispatchEvent(e: unknown): boolean }, init: Record<string, boolean> = {}) =>
+  target.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true, ...init }));
+
 describe("Nav press highlight", () => {
   it("keeps the clicked link highlighted on the page it loads", () => {
-    const { $ } = page("/projects/");
-    expect($('a[href="/projects/"]').hasAttribute("data-pressed")).toBe(true);
-    expect($('a[href="/"]').hasAttribute("data-pressed")).toBe(false);
+    const { init, pressed } = page("/projects/");
+    init();
+    expect(pressed('a[href="/projects/"]')).toBe(true);
+    expect(pressed('a[href="/"]')).toBe(false);
   });
 
   it("keeps it while the cursor moves over the link", () => {
-    const { window, $ } = page("/projects/");
+    const { window, init, $, pressed } = page("/projects/");
+    init();
     move(window, $('a[href="/projects/"]'));
-    expect($('a[href="/projects/"]').hasAttribute("data-pressed")).toBe(true);
+    expect(pressed('a[href="/projects/"]')).toBe(true);
   });
 
   it("clears it when the cursor leaves the link", () => {
-    const { window, $ } = page("/projects/");
+    const { window, init, $, pressed } = page("/projects/");
+    init();
     $('a[href="/projects/"]').dispatchEvent(new window.PointerEvent("pointerleave"));
-    expect($('a[href="/projects/"]').hasAttribute("data-pressed")).toBe(false);
+    expect(pressed('a[href="/projects/"]')).toBe(false);
   });
 
   it("clears it when the cursor first shows up elsewhere", () => {
-    const { window, $ } = page("/projects/");
+    const { window, init, $, pressed } = page("/projects/");
+    init();
     move(window, $("main"));
-    expect($('a[href="/projects/"]').hasAttribute("data-pressed")).toBe(false);
+    expect(pressed('a[href="/projects/"]')).toBe(false);
   });
 
   it("remembers a clicked link for the next page, once", () => {
-    const { window, $ } = page();
-    ($('a[href="/"]') as unknown as HTMLElement).click();
-    expect(window.sessionStorage.getItem("site-nav:pressed")).toBe("/");
+    const { window, storage, init, $ } = page();
+    init();
+    click(window, $('a[href="/"]'));
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBe("/");
+  });
+
+  it("remembers nothing when a modifier key opens the link elsewhere", () => {
+    const { window, storage, init, $ } = page();
+    init();
+    for (const key of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
+      click(window, $('a[href="/"]'), { [key]: true });
+      expect(storage.getItem(NAV_PRESS_STORAGE_KEY), key).toBeNull();
+    }
+  });
+
+  it("remembers nothing when the click was cancelled", () => {
+    const { window, document, storage, init, $ } = page();
+    init();
+    document.addEventListener("click", (event) => event.preventDefault(), { capture: true });
+    click(window, $('a[href="/"]'));
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBeNull();
   });
 
   it("keeps the theme toggle highlighted after a click until the cursor leaves", () => {
-    const { window, $ } = page();
-    const toggle = $("[data-theme-toggle]") as unknown as HTMLElement;
-    toggle.click();
-    expect(toggle.hasAttribute("data-pressed")).toBe(true);
-    toggle.dispatchEvent(new window.PointerEvent("pointerleave") as unknown as Event);
-    expect(toggle.hasAttribute("data-pressed")).toBe(false);
+    const { window, init, $, pressed } = page();
+    init();
+    click(window, $("[data-theme-toggle]"));
+    expect(pressed("[data-theme-toggle]")).toBe(true);
+    $("[data-theme-toggle]").dispatchEvent(new window.PointerEvent("pointerleave"));
+    expect(pressed("[data-theme-toggle]")).toBe(false);
+  });
+});
+
+describe("Nav press inline script", () => {
+  it("marks the clicked link before the module script runs", () => {
+    const { runInline, pressed } = page("/projects/");
+    runInline();
+    expect(pressed('a[href="/projects/"]')).toBe(true);
+    expect(pressed('a[href="/"]')).toBe(false);
+  });
+
+  it("leaves the mark in storage for initNavPress", () => {
+    const { runInline, storage } = page("/projects/");
+    runInline();
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBe("/projects/");
+  });
+
+  it("marks nothing when no link was clicked", () => {
+    const { runInline, document } = page();
+    runInline();
+    expect(document.querySelectorAll("[data-pressed]").length).toBe(0);
+  });
+
+  it("does not throw when storage is blocked", () => {
+    const { runInline, document } = page();
+    const blocked = {
+      getItem: () => {
+        throw new Error("SecurityError");
+      },
+    };
+    expect(() => runInline(blocked)).not.toThrow();
+    expect(document.querySelectorAll("[data-pressed]").length).toBe(0);
+  });
+
+  it("hands the mark to initNavPress, which clears it when the cursor leaves", () => {
+    const { window, runInline, init, storage, $, pressed } = page("/projects/");
+    runInline();
+    expect(pressed('a[href="/projects/"]')).toBe(true);
+    init();
+    expect(pressed('a[href="/projects/"]')).toBe(true);
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBeNull();
+    $('a[href="/projects/"]').dispatchEvent(new window.PointerEvent("pointerleave"));
+    expect(pressed('a[href="/projects/"]')).toBe(false);
   });
 });

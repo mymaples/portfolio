@@ -1,4 +1,5 @@
 ---
+import { navPressInitScript } from "../lib/nav-press";
 import { currentState, navLinks } from "../lib/site-nav";
 
 // aria-current marks where the Visitor is: "page" on the link to this page,
@@ -84,6 +85,8 @@ const links = navLinks().map((link) => {
     </button>
   </div>
 </header>
+<!-- Marks the clicked link before first paint (lib/nav-press.ts). -->
+<script is:inline set:html={navPressInitScript} />
 
 <script>
   import { initNavPress } from "../lib/nav-press";
