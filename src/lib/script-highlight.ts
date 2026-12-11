@@ -1,9 +1,10 @@
 /**
  * Script highlighter: turns a Case's Script (PowerShell or Bash) into HTML
  * with `<span class="t-com|t-str|t-kw|t-var|t-fn">` tokens, and works out the
- * facts shown beside it (Fingerprint, line count). Ported from the mockup's
- * build tool (`scripts_to_web/tools/build-pages.py`) so the output is
- * identical to the approved mockup.
+ * facts shown beside it (Fingerprint, line count, how to check a download).
+ * The highlighters are ported from the mockup's build tool
+ * (`scripts_to_web/tools/build-pages.py`) so the output is identical to the
+ * approved mockup. Everything that differs by language is in `LANGUAGES`.
  *
  * Pure module for build time only: no Astro runtime imports, and never
  * shipped to the browser. When a Bash Script uses a command not coloured yet,
@@ -13,19 +14,79 @@ import { createHash } from "node:crypto";
 
 export type ScriptLanguage = "powershell" | "bash";
 
+interface Language {
+  extension: string;
+  /** The tag shown on the Case card and page. */
+  label: string;
+  highlight: (source: string) => string;
+  /** Get-FileHash prints upper case; sha256sum and shasum print lower case. */
+  upperCaseFingerprint: boolean;
+  verifyCommands: (fileName: string) => string[];
+  /** Follows "run this in the same folder" under "How to check your download". */
+  verifyHint: string;
+}
+
+const LANGUAGES: Record<ScriptLanguage, Language> = {
+  powershell: {
+    extension: ".ps1",
+    label: "PowerShell",
+    highlight: highlightPowerShell,
+    upperCaseFingerprint: true,
+    verifyCommands: (fileName) => [`Get-FileHash .\\${fileName} -Algorithm SHA256`],
+    verifyHint: "The result must match the fingerprint above exactly.",
+  },
+  bash: {
+    extension: ".sh",
+    label: "Bash",
+    highlight: highlightBash,
+    upperCaseFingerprint: false,
+    verifyCommands: (fileName) => [`sha256sum ${fileName}`, `shasum -a 256 ${fileName}`],
+    verifyHint: "The result must match the fingerprint above; upper or lower case doesn’t matter.",
+  },
+};
+
 export function languageOf(fileName: string): ScriptLanguage | undefined {
-  if (fileName.endsWith(".ps1")) return "powershell";
-  if (fileName.endsWith(".sh")) return "bash";
-  return undefined;
+  return (Object.keys(LANGUAGES) as ScriptLanguage[]).find((language) =>
+    fileName.endsWith(LANGUAGES[language].extension),
+  );
+}
+
+/** The tag text for a Script's language, e.g. "PowerShell". */
+export function languageLabel(language: ScriptLanguage): string {
+  return LANGUAGES[language].label;
+}
+
+/** The commands a Visitor runs to check a download, and what to compare. */
+export function verifyDownload(fileName: string, language: ScriptLanguage): { commands: string[]; hint: string } {
+  return { commands: LANGUAGES[language].verifyCommands(fileName), hint: LANGUAGES[language].verifyHint };
 }
 
 /** Escapes `&`, `<` and `>` only, like Python's `html.escape(quote=False)`. */
-function plain(text: string): string {
+function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function span(cls: string, text: string): string {
-  return `<span class="t-${cls}">${plain(text)}</span>`;
+  return `<span class="t-${cls}">${escapeHtml(text)}</span>`;
+}
+
+/**
+ * Runs a language's token pattern over the source. `classify` names the
+ * colour class for a token, or undefined to leave it uncoloured.
+ */
+function colourTokens(
+  source: string,
+  pattern: RegExp,
+  classify: (kind: string, text: string) => string | undefined,
+): string {
+  let out = "";
+  for (const match of source.matchAll(pattern)) {
+    const text = match[0];
+    const kind = Object.entries(match.groups!).find(([, value]) => value !== undefined)![0];
+    const cls = classify(kind, text);
+    out += cls === undefined ? escapeHtml(text) : span(cls, text);
+  }
+  return out;
 }
 
 // --- PowerShell ---------------------------------------------------------------
@@ -46,21 +107,17 @@ const PS_TOK = new RegExp(
   "gs",
 );
 
-function highlightPowerShell(src: string): string {
-  let out = "";
-  for (const m of src.matchAll(PS_TOK)) {
-    const text = m[0];
-    const kind = Object.entries(m.groups!).find(([, v]) => v !== undefined)![0];
-    if (kind === "bcom" || kind === "com") out += span("com", text);
-    else if (kind === "str") out += span("str", text);
-    else if (kind === "var" || kind === "num") out += span("var", text);
-    else if (kind === "type") out += span("fn", text);
-    else if (kind === "op") out += PS_OPS.has(text) ? span("kw", text) : plain(text);
-    else if (kind === "word" && PS_KW.has(text)) out += span("kw", text);
-    else if (kind === "word" && text.includes("-")) out += span("fn", text); // Verb-Noun cmdlet
-    else out += plain(text);
-  }
-  return out;
+function highlightPowerShell(source: string): string {
+  return colourTokens(source, PS_TOK, (kind, text) => {
+    if (kind === "bcom" || kind === "com") return "com";
+    if (kind === "str") return "str";
+    if (kind === "var" || kind === "num") return "var";
+    if (kind === "type") return "fn";
+    if (kind === "op") return PS_OPS.has(text) ? "kw" : undefined;
+    if (kind === "word" && PS_KW.has(text)) return "kw";
+    if (kind === "word" && text.includes("-")) return "fn"; // Verb-Noun cmdlet
+    return undefined;
+  });
 }
 
 // --- Bash ---------------------------------------------------------------------
@@ -85,29 +142,25 @@ const SH_TOK = new RegExp(
   "gm",
 );
 
-function highlightBash(src: string): string {
-  let out = "";
-  for (const m of src.matchAll(SH_TOK)) {
-    const text = m[0];
-    const kind = Object.entries(m.groups!).find(([, v]) => v !== undefined)![0];
-    if (kind === "com") out += span("com", text);
-    else if (kind === "str") out += span("str", text);
-    else if (kind === "var" || kind === "num") out += span("var", text);
-    else if (kind === "word" && SH_KW.has(text)) out += span("kw", text);
-    else if (kind === "word" && SH_FN.has(text)) out += span("fn", text);
-    else out += plain(text);
-  }
-  return out;
+function highlightBash(source: string): string {
+  return colourTokens(source, SH_TOK, (kind, text) => {
+    if (kind === "com") return "com";
+    if (kind === "str") return "str";
+    if (kind === "var" || kind === "num") return "var";
+    if (kind === "word" && SH_KW.has(text)) return "kw";
+    if (kind === "word" && SH_FN.has(text)) return "fn";
+    return undefined;
+  });
 }
 
 export function highlight(source: string, language: ScriptLanguage): string {
-  return language === "powershell" ? highlightPowerShell(source) : highlightBash(source);
+  return LANGUAGES[language].highlight(source);
 }
 
 /** SHA-256 hex of the Script's bytes: upper case for PowerShell (Get-FileHash), lower for Bash (sha256sum). */
 export function fingerprint(bytes: Uint8Array, language: ScriptLanguage): string {
   const hex = createHash("sha256").update(bytes).digest("hex");
-  return language === "powershell" ? hex.toUpperCase() : hex;
+  return LANGUAGES[language].upperCaseFingerprint ? hex.toUpperCase() : hex;
 }
 
 export function lineCount(bytes: Uint8Array): number {
