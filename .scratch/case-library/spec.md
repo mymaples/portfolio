@@ -55,7 +55,9 @@ Decisions made with the Owner (2026-12-11):
 ### Content: `src/content/cases/<slug>/`
 - `case.json` + exactly one `.ps1` or `.sh` file (ASCII, LF only).
 - `case.json` fields: `title`, `category` (`network` | `printing` | `updates` | `login`), `outcome`
-  (one line for the card), `summary` (card text), `story` `{ symptom, trackedDown, result }`,
+  (one line for the card; optional), `summary` (card text), `story` `{ symptom, trackedDown, result }`
+  (optional; all three steps once given. 2026-12-11: the Owner chose to publish the first Case before
+  its story, so a Case without `outcome`/`story` shows the card and page with those parts left out),
   `changesSystem` (bool), `needsAdmin` (bool), `platforms` (string[]), `does[]`, `neverDoes[]`,
   `tips[]` (safety-box paragraphs), `order`, `draft` (bool, optional).
 - **`draft: true`** cases render in `npm run dev` only and are left out of `npm run build`.
