@@ -13,7 +13,7 @@ const address = project.actions[0]!.href.replace(/^https?:\/\//, "").replace(/\/
 ---
 
 <!--
-  A frosted-glass card. The screenshot sits in a small browser window that
+  A transparent, outlined card. The screenshot sits in a small browser window that
   lifts off the card on hover or keyboard focus; with a mouse or pen the card
   also tilts toward the pointer (src/lib/card-tilt.ts). Nothing depends on
   hover: the Actions are always-visible links. The first Action is primary.
@@ -87,16 +87,14 @@ const address = project.actions[0]!.href.replace(/^https?:\/\//, "").replace(/\/
   .card[data-tilting] {
     transition: transform 0.1s linear;
   }
-  /* The glass is a layer behind the content: a backdrop-filter on the card itself would flatten the 3D. */
+  /* The outline is a layer behind the content; the card has no fill, so the page shows through. */
   .card::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--color-glass);
-    -webkit-backdrop-filter: blur(12px) saturate(1.3);
-    backdrop-filter: blur(12px) saturate(1.3);
+    background: transparent;
     border: 1px solid color-mix(in oklab, var(--color-fg) 8%, transparent);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.06),
