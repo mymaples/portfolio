@@ -8,9 +8,11 @@ interface Props {
   description: string;
   /** Alt text for the social preview image. */
   imageAlt: string;
+  /** Ask search engines not to index the page. */
+  noindex?: boolean;
 }
 
-const { title, description, imageAlt } = Astro.props;
+const { title, description, imageAlt, noindex = false } = Astro.props;
 const meta = pageMeta({ site: Astro.site, pathname: Astro.url.pathname, title, description, imageAlt });
 ---
 
@@ -22,6 +24,7 @@ const meta = pageMeta({ site: Astro.site, pathname: Astro.url.pathname, title, d
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{meta.title}</title>
     <link rel="canonical" href={meta.canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     {meta.tags.map((tag) => <meta {...tag} />)}
     <script is:inline set:html={themeInitScript} />
   </head>

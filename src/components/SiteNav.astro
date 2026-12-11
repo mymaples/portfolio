@@ -1,8 +1,15 @@
 ---
+interface Props {
+  /** False on pages other than the home page: links go back to the home page's sections and the nav starts solid. */
+  home?: boolean;
+}
+
+const { home = true } = Astro.props;
+const prefix = home ? "" : "/";
 const sectionLinks = [
-  { label: "About", href: "#about" },
-  { label: "Projects", href: "#projects" },
-  { label: "Interests", href: "#interests" },
+  { label: "About", href: `${prefix}#about` },
+  { label: "Projects", href: `${prefix}#projects` },
+  { label: "Interests", href: `${prefix}#interests` },
 ];
 ---
 
@@ -14,7 +21,7 @@ const sectionLinks = [
 -->
 <header
   data-site-nav
-  data-solid="false"
+  data-solid={home ? "false" : "true"}
   class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-200 motion-reduce:transition-none data-[solid=true]:border-line data-[solid=true]:bg-page/90 data-[solid=true]:backdrop-blur"
 >
   <!--

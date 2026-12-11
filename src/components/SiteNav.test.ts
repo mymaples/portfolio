@@ -8,8 +8,8 @@ beforeAll(async () => {
   container = await AstroContainer.create();
 });
 
-async function render() {
-  const html = await container.renderToString(SiteNav);
+async function render(props?: { home?: boolean }) {
+  const html = await container.renderToString(SiteNav, { props });
   const { document } = new Window();
   document.body.innerHTML = html;
   return document;
@@ -62,5 +62,13 @@ describe("Site nav", () => {
     expect(moon?.getAttribute("class")).toContain("dark:hidden");
     expect(sun?.getAttribute("aria-hidden")).toBe("true");
     expect(moon?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("off the home page, links back to the home page sections and starts solid", async () => {
+    const page = await render({ home: false });
+
+    const hrefs = [...page.querySelectorAll('nav[aria-label="Sections"] a')].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["/#about", "/#projects", "/#interests"]);
+    expect(page.querySelector("[data-site-nav]")?.getAttribute("data-solid")).toBe("true");
   });
 });
