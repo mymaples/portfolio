@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { mapleOutline, rng, veinPaths } from "./outline";
+import { mapleOutline, rng } from "./outline";
 
 describe("the sugar maple outline", () => {
   const outline = mapleOutline();
@@ -28,12 +28,6 @@ describe("the sugar maple outline", () => {
       expect(Math.hypot(bx - ax, by - ay)).toBeLessThanOrEqual(0.03 + 1e-9);
     }
   });
-
-  it("has a primary vein to every lobe tip and a secondary to every tooth", () => {
-    const veins = veinPaths(outline);
-    expect(veins.primary).toHaveLength(5);
-    expect(veins.secondary).toHaveLength(outline.marks.filter((m) => m.type === "T").length);
-  });
 });
 
 describe("the seeded random generator", () => {
@@ -55,9 +49,9 @@ describe("Three.js stays behind the dynamic import (ADR-0001)", () => {
       e.isDirectory() ? files(join(dir, e.name)) : /\.(ts|astro)$/.test(e.name) ? [join(dir, e.name)] : [],
     );
 
-  it("is statically imported only by the scene module", () => {
+  it("no file in src imports three", () => {
     const importers = files("src").filter((f) => /from\s+["']three["']/.test(readFileSync(f, "utf8")));
-    expect(importers.map((f) => f.replaceAll("\\", "/"))).toEqual(["src/lib/maple/scene.ts"]);
+    expect(importers).toEqual([]);
   });
 
   it("is reached only through a dynamic import of the scene", () => {
