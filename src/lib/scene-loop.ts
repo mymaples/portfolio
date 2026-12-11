@@ -1,5 +1,5 @@
 /**
- * The animation loop the Backdrop's scenes share (ADR-0001, ADR-0003): it
+ * The animation loop the Backdrop's scenes share (ADR-0003, ADR-0004): it
  * runs only while the scene is on screen and the tab is visible.
  */
 

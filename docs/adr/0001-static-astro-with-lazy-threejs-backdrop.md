@@ -1,3 +1,5 @@
+Superseded in part by ADR-0004: the Backdrop no longer uses Three.js.
+
 # Static Astro site, with Three.js only as a lazy Backdrop island
 
 The Portfolio is a fully static Astro + TypeScript + Tailwind site, deployed to Cloudflare Pages at `https://mymaples.com`, with content kept as Zod-validated data. Most pages like this would ship no 3D at all. We still chose Three.js for the Backdrop, the ambient scene behind the Personal background and the nav, because visual impact matters to a frontend developer's portfolio. To protect the PRD's performance goals, Three.js is allowed only under these rules:

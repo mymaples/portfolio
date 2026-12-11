@@ -1,8 +1,8 @@
 /**
- * The sugar maple (Acer saccharum) leaf outline and its veins, generated in
- * code: the Backdrop ships no 3D model file. Ported from the Maple Backdrop
- * prototype (playground/maple-backdrop.html). Pure and Three.js-free, so it
- * can be tested and is only bundled with the scene.
+ * The sugar maple (Acer saccharum) leaf outline, generated in code: the
+ * Backdrop ships no model file. Ported from the Maple Backdrop
+ * prototype (playground/maple-backdrop.html). Pure, so it can be tested,
+ * and only bundled with the scene.
  */
 
 export type Point = [x: number, y: number];
@@ -18,18 +18,6 @@ export interface LeafOutline {
   /** The closed outline, petiole at (0, 0), tip of the terminal lobe at (0, 1). */
   pts: Point[];
   marks: OutlineMark[];
-}
-
-/** A seeded random generator (mulberry32) returning values in [0, 1). */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** One side profile point: distance along the vein, half-width, and `T` for a sharp tooth. */
@@ -179,33 +167,4 @@ function densify(pts: Point[], maxLen: number): Point[] {
     for (let j = 0; j < n; j++) out.push([a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n]);
   }
   return out;
-}
-
-export interface VeinSegment {
-  from: { x: number; y: number };
-  to: { x: number; y: number };
-}
-
-/**
- * Palmate veins: a primary vein from the petiole to each lobe tip, and a
- * secondary from the nearest primary to each large tooth.
- */
-export function veinPaths(outline: LeafOutline): { primary: VeinSegment[]; secondary: VeinSegment[] } {
-  const tips = outline.marks.filter((m) => m.type === "P");
-  const nearestOnPrimary = (m: OutlineMark) => {
-    let best = { x: 0, y: 0, d: Infinity };
-    for (const t of tips) {
-      const len2 = t.x * t.x + t.y * t.y;
-      const k = Math.max(0.15, Math.min(0.9, (m.x * t.x + m.y * t.y) / len2 - 0.14));
-      const px = t.x * k;
-      const py = t.y * k;
-      const d = Math.hypot(m.x - px, m.y - py);
-      if (d < best.d) best = { x: px, y: py, d };
-    }
-    return { x: best.x, y: best.y };
-  };
-  return {
-    primary: tips.map((t) => ({ from: { x: 0, y: 0 }, to: t })),
-    secondary: outline.marks.filter((m) => m.type === "T").map((m) => ({ from: nearestOnPrimary(m), to: m })),
-  };
 }
