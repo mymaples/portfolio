@@ -1,8 +1,8 @@
 ---
 /**
  * The frame shared by the pages off the home page that list things (Projects,
- * the Case library): the site nav, a link back to the portfolio, the
- * page's heading, then the page's own content.
+ * the Case library): the site nav (whose Home link leads back to the
+ * portfolio), the page's heading, then the page's own content.
  */
 import BaseLayout from "./BaseLayout.astro";
 import SiteNav from "../components/SiteNav.astro";
@@ -22,13 +22,7 @@ const { heading, title, description, noindex = false } = Astro.props;
 <BaseLayout title={title} description={description} imageAlt={title} noindex={noindex}>
   <SiteNav />
   <main class="mx-auto max-w-5xl px-6 pt-12 pb-24">
-    <a
-      href="/"
-      class="inline-flex min-h-11 items-center rounded-md text-fg-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-    >
-      ← Back to portfolio
-    </a>
-    <h1 class="mt-4 text-4xl font-bold tracking-tight text-balance sm:text-5xl">{heading}</h1>
+    <h1 class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">{heading}</h1>
     <slot />
   </main>
 </BaseLayout>

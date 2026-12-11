@@ -53,7 +53,7 @@ describe("Personal background", () => {
 
     const personalBackground = page.querySelector(SECTION);
     const first = personalBackground?.querySelector(":scope > [data-site-nav]");
-    expect(first?.querySelector('nav[aria-label="Site"] a')?.getAttribute("href")).toBe("/projects/");
+    expect(first?.querySelector('nav[aria-label="Site"] a')?.getAttribute("href")).toBe("/");
     expect(first?.querySelector("button[data-theme-toggle]")).not.toBeNull();
   });
 

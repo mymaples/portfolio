@@ -16,7 +16,7 @@ Anyone reading the Portfolio: a recruiter, a hiring manager, a fellow developer 
 
 ## Personal background
 
-The home page's content: who the Owner is, ending in the CTA. It has no nav link: every page off the home page (Projects, the Case library and each Case) has a "Back to portfolio" link instead.
+The home page's content: who the Owner is, ending in the CTA. The nav's "Home" link leads to it from every page.
 
 _Avoid_: hero, intro, about section
 

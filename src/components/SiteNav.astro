@@ -1,7 +1,13 @@
 ---
-import { navLinks } from "../lib/site-nav";
+import { currentState, navLinks } from "../lib/site-nav";
 
-const links = navLinks();
+// aria-current marks where the Visitor is: "page" on the link to this page,
+// "true" on Scripts while reading a Case. CSS highlights both the same way.
+const ARIA_CURRENT = { page: "page", section: "true" } as const;
+const links = navLinks().map((link) => {
+  const state = currentState(link.href, Astro.url.pathname);
+  return { ...link, current: state && ARIA_CURRENT[state] };
+});
 ---
 
 <!--
@@ -25,7 +31,8 @@ const links = navLinks();
             <li>
               <a
                 href={link.href}
-                class="inline-flex min-h-11 items-center rounded-md px-1.5 text-sm font-medium sm:px-3 sm:text-base text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+                aria-current={link.current}
+                class="inline-flex min-h-11 items-center rounded-md px-1.5 text-sm font-medium sm:px-3 sm:text-base text-fg-soft hover:bg-raised/70 hover:text-fg aria-[current]:bg-raised/70 aria-[current]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
               >
                 {link.label}
               </a>

@@ -1,10 +1,10 @@
 # Project: mymaples-portfolio
 
-_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page, the removal of Interests and the removal of the About nav link updated 2026-12-11._
+_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page, the removal of Interests, the removal of the About nav link and the nav's Home link updated 2026-12-11._
 
 ## Overview
 
-This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/` and the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships). The home page is the Personal background; the nav has no link to it. Behind it sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/` and the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships). The home page is the Personal background; the nav's Home link leads to it. Behind it sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 
@@ -45,7 +45,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 - `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`) and the theme script
-- `src/layouts/PageLayout.astro` – the frame of the Projects and Case library pages: site nav, back link, heading
+- `src/layouts/PageLayout.astro` – the frame of the Projects and Case library pages: site nav, heading
 - `src/components/` – Nav, PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
 - `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`)

@@ -8,15 +8,24 @@ beforeAll(async () => {
   container = await AstroContainer.create();
 });
 
-async function render() {
-  const html = await container.renderToString(SiteNav);
+async function render(path = "/") {
+  const html = await container.renderToString(SiteNav, {
+    request: new Request(`https://example.com${path}`),
+  });
   const { document } = new Window();
   document.body.innerHTML = html;
   return document;
 }
 
+function currentMarks(page: Awaited<ReturnType<typeof render>>) {
+  return [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => [
+    a.textContent?.trim(),
+    a.getAttribute("aria-current"),
+  ]);
+}
+
 describe("Site nav", () => {
-  it("links to Projects and Scripts, in that order", async () => {
+  it("links to Home, Projects and Scripts, in that order", async () => {
     const page = await render();
 
     const links = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => ({
@@ -24,8 +33,25 @@ describe("Site nav", () => {
       href: a.getAttribute("href"),
     }));
     expect(links).toEqual([
+      { text: "Home", href: "/" },
       { text: "Projects", href: "/projects/" },
       { text: "Scripts", href: "/scripts/" },
+    ]);
+  });
+
+  it("marks Home as the current page on the home page", async () => {
+    expect(currentMarks(await render("/"))).toEqual([
+      ["Home", "page"],
+      ["Projects", null],
+      ["Scripts", null],
+    ]);
+  });
+
+  it("marks Scripts as the current section on a Case page", async () => {
+    expect(currentMarks(await render("/scripts/windows-update-reset/"))).toEqual([
+      ["Home", null],
+      ["Projects", null],
+      ["Scripts", "true"],
     ]);
   });
 

@@ -31,21 +31,13 @@ const button =
   <SiteNav />
   <main class="mx-auto max-w-3xl px-6 pt-12 pb-24">
     <article aria-labelledby="case-title">
-      <!-- The nav has no link home, so a Case page links to both places it came from. -->
-      <div class="flex flex-wrap gap-x-6">
-        <a
-          href="/scripts/"
-          class="inline-flex min-h-11 items-center rounded-md text-fg-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-        >
-          ← All cases
-        </a>
-        <a
-          href="/"
-          class="inline-flex min-h-11 items-center rounded-md text-fg-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-        >
-          Back to portfolio
-        </a>
-      </div>
+      <!-- The nav's Home link leads home; this leads up one level, to the Case library. -->
+      <a
+        href="/scripts/"
+        class="inline-flex min-h-11 items-center rounded-md text-fg-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+      >
+        ← All cases
+      </a>
       <h1 id="case-title" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{item.title}</h1>
       <div class="mt-4">
         <CaseTags tags={item.tags} />
