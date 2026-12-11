@@ -10,6 +10,8 @@ From December to February (the Visitor's local date, `src/lib/season.ts`), the B
 
 ## Consequences
 
-- `?season=winter` or `?season=autumn` in the URL forces either scene, so both can be checked at any time of year.
-- Phones in winter show the plain sky and snow, not the leaf fallback image. Reduced motion and Save-Data still get the leaf fallback image all year; a winter fallback image would be a separate change.
+- `?scene=snow` or `?scene=leaves` in the URL forces either scene, so both can be checked at any time of year.
+- The scene is picked by an inline script before first paint (`sceneInitScript`), so phones in Winter show the plain sky and then the snow, never the fallback image. Reduced motion and Save-Data still get the fallback image all year; a winter fallback image would be a separate change.
+- Both scenes share one animation loop (`src/lib/scene-loop.ts`), so pausing works the same for both.
+- A theme switch keeps the scene live outside the growing circle: the scene is its own View Transition layer, and everything painted after it is lifted above it (`nameRevealLayers` in `src/lib/theme-transition.ts`). Anything placed over the Backdrop must come after it in the document, or it would be drawn under the scene during a switch.
 - Moving the snow to Three.js or WebGL would put it under ADR-0001, which keeps WebGL off phones.

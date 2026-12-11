@@ -28,13 +28,19 @@ _Avoid_: avatar, headshot, profile picture
 
 ## Backdrop
 
-The ambient, purely decorative animated scene behind the Personal background, including the nav at its top. It never carries content. Most of the year it shows falling maple leaves; from December to February it shows falling snow (ADR-0003).
+The ambient, purely decorative animated scene behind the Personal background, including the nav at its top. It never carries content. Most of the year it shows falling maple leaves; in Winter it shows falling snow (ADR-0003).
+
+## Winter
+
+December, January and February, by the Visitor's local date: when the Backdrop shows snow instead of leaves.
+
+_Avoid_: season (for the rest of the year, say "the leaves")
 
 _Avoid_: hero animation, background, canvas
 
 ## Backdrop fallback
 
-The static image shown in place of the Backdrop: on small screens, when the Visitor prefers reduced motion or saves data, when the device can't render the Backdrop, and while the Backdrop loads.
+The static image shown in place of the Backdrop: on small screens, when the Visitor prefers reduced motion or saves data, when the device can't render the Backdrop, and while the Backdrop loads. In Winter, small screens get the snow instead, and while the snow loads a plain sky stands in for it; reduced motion and Save-Data still get the image.
 
 ## CTA
 
