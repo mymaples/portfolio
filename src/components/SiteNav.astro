@@ -1,18 +1,13 @@
 ---
+import { navLinks } from "../lib/site-nav";
+
 interface Props {
   /** False on pages other than the home page: links go back to the home page's sections and the nav starts solid. */
   home?: boolean;
 }
 
 const { home = true } = Astro.props;
-const prefix = home ? "" : "/";
-const sectionLinks = [
-  { label: "About", href: `${prefix}#about` },
-  { label: "Projects", href: `${prefix}#projects` },
-  { label: "Interests", href: `${prefix}#interests` },
-  // A page of its own, not a home page section, so the same link everywhere.
-  { label: "Scripts", href: "/scripts/" },
-];
+const sectionLinks = navLinks({ home });
 ---
 
 <!--
