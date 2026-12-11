@@ -19,12 +19,11 @@ import { sceneInitScript } from "../lib/season";
   Three.js). The island stays transparent until the scene's first frame
   (data-backdrop="ready"), then the leaves' canvas fades in over a plain
   night or day sky, picked by the theme like the fallback (see the <style>
-  below for when the sky replaces the fallback image). Toggling the theme
-  grows the new sky over the old one inside the same circle as the rest of
-  the page (src/lib/theme-transition.ts), and eases the scene's lighting;
-  the leaves keep their colours. The island (data-reveal-live) stays live
-  through the switch, so the scene never stops; everything painted over it
-  gets the circle on its own (nameRevealLayers).
+  below for when the sky replaces the fallback image). While the scene runs,
+  toggling the theme grows the new sky over the old one as a circle from the
+  toggle, live, while the page's colours fade (fade mode in
+  src/lib/theme-transition.ts), so the scene never stops; it eases its own
+  lighting or colours.
 
   In Winter (December to February; ADR-0003) the island loads falling snow
   on a 2D canvas instead of the leaves. It has no Three.js, so it also runs
@@ -45,8 +44,8 @@ import { sceneInitScript } from "../lib/season";
   </div>
   <!--
     The scene's sky. The night sky stays opaque and the day sky covers it in
-    light theme, so the sky is never see-through. Without View Transitions,
-    a toggle grows the incoming sky over the other one as a circle from the
+    light theme, so the sky is never see-through. In fade mode, a toggle
+    grows the incoming sky over the other one as a circle from the
     toggle button (src/lib/theme-transition.ts finds them by data-sky). `isolate` keeps
     the z-index it gives them inside the sky, below the leaves.
   -->
@@ -60,7 +59,6 @@ import { sceneInitScript } from "../lib/season";
   </div>
   <div
     data-backdrop="pending"
-    data-reveal-live
     class="absolute inset-0 opacity-0 transition-opacity duration-1000 data-[backdrop=ready]:opacity-100"
   >
   </div>

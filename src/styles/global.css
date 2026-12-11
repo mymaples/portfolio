@@ -116,13 +116,11 @@
   is set while it animates, to one of two modes:
 
   - reveal: a View Transition. The new page grows over a snapshot of the old
-    one as a circle from the toggle, the same on every page: the Personal
-    background and its site nav switch inside the circle like the rest. The
-    new page is live. The Backdrop's scene is lifted out of the snapshot
-    and shown live everywhere, so the leaves or snow never stop; the layers
-    over it get the circle in their own boxes (nameRevealLayers).
-  - fade: no View Transitions. Only the sky grows as a circle, and every
-    colour on the page fades to the new theme.
+    one as a circle from the toggle. Used on pages without a running
+    Backdrop scene, which a snapshot would freeze.
+  - fade: no View Transitions, or the Backdrop's scene is running (the home
+    page). Only the sky grows as a circle, live, and every colour on the
+    page fades to the new theme, so the snow or leaves never stop.
 
   The theme colours are registered as colours so they can be transitioned.
 */
@@ -153,21 +151,11 @@
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/*
-  The theme switch's View Transition: the page, and each layer above the
-  live scene, show the new look inside the growing circle and the old one
-  outside it (clipped by script). Nothing moves or crossfades.
-*/
-:root[data-theme-switching="reveal"]::view-transition-group(*),
-:root[data-theme-switching="reveal"]::view-transition-old(*),
-:root[data-theme-switching="reveal"]::view-transition-new(*) {
+/* The theme switch's View Transition: the new page is clipped to the growing circle (by script) over the old. */
+:root[data-theme-switching="reveal"]::view-transition-old(root),
+:root[data-theme-switching="reveal"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-}
-
-/* The live scene: only the new, live one, never a still snapshot. */
-:root[data-theme-switching="reveal"]::view-transition-old(reveal-live) {
-  display: none;
 }
 
 /* The frosted panel of the Case library: Case cards and the Case page's sections. */

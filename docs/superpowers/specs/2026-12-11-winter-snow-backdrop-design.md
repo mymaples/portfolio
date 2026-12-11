@@ -20,7 +20,7 @@ The Owner wants a 2D winter snow animation on the home page. It replaces the map
 - Dark theme: white flakes. Light theme: soft slate (`#8fa3b8`) so they show on the pale sky. The colour eases on a theme switch.
 - No pointer or scroll input. Pauses off-screen and when the tab is hidden. Flakes do not steer around the name.
 - An inline script sets the Backdrop's `data-scene` (and `data-save-data`) before first paint, so phones show the plain sky while the snow loads instead of the leaf image, and Save-Data phones show the image from the start. This replaces the plan's "fallback image until the snow's first frame".
-- A theme switch never stops the snow: the scene stays live outside the growing circle (see ADR-0003).
+- A theme switch never stops the snow: while it runs, the sky grows as a circle and the text fades, instead of one circle over the whole page (see ADR-0003). Chosen by the Owner over a laggy whole-page circle.
 
 ## Builder's calls
 - Exact layer sizes, speeds and opacities (`SNOW_CONFIG` in `src/lib/snow/scene.ts`).
