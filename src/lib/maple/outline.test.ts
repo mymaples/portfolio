@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { mapleOutline, rng } from "./outline";
+import { mapleOutline } from "./outline";
 
 describe("the sugar maple outline", () => {
   const outline = mapleOutline();
@@ -30,20 +30,7 @@ describe("the sugar maple outline", () => {
   });
 });
 
-describe("the seeded random generator", () => {
-  it("repeats for a seed and stays in [0, 1)", () => {
-    const a = rng(739465);
-    const b = rng(739465);
-    for (let i = 0; i < 100; i++) {
-      const v = a();
-      expect(v).toBe(b());
-      expect(v).toBeGreaterThanOrEqual(0);
-      expect(v).toBeLessThan(1);
-    }
-  });
-});
-
-describe("Three.js stays behind the dynamic import (ADR-0001)", () => {
+describe("the Backdrop scenes stay behind a dynamic import (ADR-0004)", () => {
   const files = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? files(join(dir, e.name)) : /\.(ts|astro)$/.test(e.name) ? [join(dir, e.name)] : [],
@@ -54,10 +41,13 @@ describe("Three.js stays behind the dynamic import (ADR-0001)", () => {
     expect(importers).toEqual([]);
   });
 
-  it("is reached only through a dynamic import of the scene", () => {
-    const sceneImports = files("src").filter((f) => /["']\.\/maple\/scene["']|maple\/scene/.test(readFileSync(f, "utf8")));
-    for (const f of sceneImports) {
-      expect(readFileSync(f, "utf8")).not.toMatch(/^\s*import[^(]*maple\/scene/m);
+  it("reaches each scene only through a dynamic import", () => {
+    for (const scene of ["maple/scene", "snow/scene"]) {
+      const importers = files("src").filter((f) => readFileSync(f, "utf8").includes(scene));
+      expect(importers.length).toBeGreaterThan(0);
+      for (const f of importers) {
+        expect(readFileSync(f, "utf8")).not.toMatch(new RegExp(`^\\s*import[^(]*${scene}`, "m"));
+      }
     }
   });
 });

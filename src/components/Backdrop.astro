@@ -11,12 +11,11 @@ import { sceneInitScript } from "../lib/season";
   The fallback images are imported with ?no-inline, so they stay files (never
   data URLs in the HTML). Each is a CSS background picked by <html data-theme>, so only
   the current theme's variant is downloaded, and toggling swaps it in place.
-  It is what phones, reduced motion, Save-Data and no-WebGL get. Where the
+  It is what reduced motion, Save-Data and a scene that fails get. Where the
   scene is expected, a plain sky stands in for it from first paint instead.
 
   The island ([data-backdrop]) is where the scene mounts. Its script runs the
-  load decision once the page is usable, and only then imports the scene (and
-  Three.js). The island stays transparent until the scene's first frame
+  load decision once the page is usable, and only then imports the scene. The island stays transparent until the scene's first frame
   (data-backdrop="ready"), then the leaves' canvas fades in over a plain
   night or day sky, picked by the theme like the fallback (see the <style>
   below for when the sky replaces the fallback image). While the scene runs,
@@ -25,12 +24,12 @@ import { sceneInitScript } from "../lib/season";
   src/lib/theme-transition.ts), so the scene never stops; it eases its own
   lighting or colours.
 
-  In Winter (December to February; ADR-0003) the island loads falling snow
-  on a 2D canvas instead of the leaves. It has no Three.js, so it also runs
-  on phones, but still not with reduced motion or Save-Data. The inline
-  script at the end picks the scene before first paint (data-scene), so
-  phones show the plain sky rather than the fallback image while the snow
-  loads. Add ?scene=snow or ?scene=leaves to the URL to preview either.
+  Both scenes are Canvas 2D (ADR-0004; no Three.js), so they load at any
+  width, phones included, and stay off only with reduced motion or Save-Data.
+  The leaves run from March to November, the snow in Winter (December to
+  February; ADR-0003). The inline script at the end picks the scene before
+  first paint (data-scene). Add ?scene=snow or ?scene=leaves to the URL to
+  preview either.
 -->
 <div
   aria-hidden="true"
@@ -79,34 +78,22 @@ import { sceneInitScript } from "../lib/season";
 
 <style>
   /*
-    Fallback or sky? Where the scene is expected (wide viewport, motion
-    allowed) the plain sky shows from first paint and the fallback image is
-    never drawn (nor, being display:none, downloaded), so the scene's leaves
-    fade in over an empty sky instead of over the fallback's painted leaves.
-    The fallback image shows wherever the scene won't run, or once the island
-    gives up (data-backdrop="fallback"). A scene that is ready keeps its sky.
+    Fallback or sky? Where the scene is expected (motion allowed, no
+    Save-Data, any width) the plain sky shows from first paint and the
+    fallback image is never drawn (nor, being display:none, downloaded), so
+    the scene fades in over an empty sky instead of over the fallback's
+    painted leaves. The fallback image shows wherever the scene won't run, or
+    once the island gives up (data-backdrop="fallback"). A scene that is
+    ready keeps its sky.
   */
   [data-backdrop-sky] {
     display: none;
   }
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-    .backdrop:not(:has([data-backdrop="fallback"])) [data-backdrop-fallback] {
-      display: none;
-    }
-    .backdrop:not(:has([data-backdrop="fallback"])) [data-backdrop-sky] {
-      display: block;
-    }
-  }
-  /*
-    The snow runs at any width, so phones get the sky as well. Not with
-    Save-Data, where the snow never loads: the fallback image shows from the
-    start rather than replacing a sky.
-  */
   @media (prefers-reduced-motion: no-preference) {
-    .backdrop[data-scene="snow"]:not([data-save-data]):not(:has([data-backdrop="fallback"])) [data-backdrop-fallback] {
+    .backdrop:not([data-save-data]):not(:has([data-backdrop="fallback"])) [data-backdrop-fallback] {
       display: none;
     }
-    .backdrop[data-scene="snow"]:not([data-save-data]):not(:has([data-backdrop="fallback"])) [data-backdrop-sky] {
+    .backdrop:not([data-save-data]):not(:has([data-backdrop="fallback"])) [data-backdrop-sky] {
       display: block;
     }
   }
