@@ -1,6 +1,6 @@
 import { Window } from "happy-dom";
 import { describe, expect, it } from "vitest";
-import { nameRevealLayers, revealRadius, switchMode } from "./theme-transition";
+import { nameRevealLayers, outsideCircle, revealRadius, switchMode } from "./theme-transition";
 
 describe("revealRadius", () => {
   it("reaches the farthest corner from a toggle at the top right", () => {
@@ -28,6 +28,14 @@ describe("switchMode", () => {
   });
 });
 
+describe("outsideCircle", () => {
+  it("is the box with a round hole, filled even-odd so the hole stays empty", () => {
+    expect(outsideCircle({ x: 50, y: 20, r: 10 }, 100, 40)).toBe(
+      'path(evenodd, "M0 0H100V40H0Z M40 20a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z")',
+    );
+  });
+});
+
 describe("nameRevealLayers", () => {
   const page = (html: string) => {
     const doc = new Window().document;
@@ -36,32 +44,49 @@ describe("nameRevealLayers", () => {
   };
   const name = (el: Element | null) => (el as HTMLElement).style.getPropertyValue("view-transition-name");
 
-  it("names the live scene and each layer above it, so the snapshot leaves them out", () => {
-    const doc = page(`<div data-reveal-live></div><header data-reveal-above></header><div data-reveal-above></div>`);
+  it("names the live scene and everything painted after it, so the snapshot leaves them out", () => {
+    const doc = page(`
+      <section>
+        <div class="backdrop">
+          <div id="sky"></div>
+          <div id="live" data-reveal-live></div>
+          <div id="fade"></div>
+        </div>
+        <header id="nav"></header>
+        <div id="text"></div>
+      </section>
+      <footer id="footer"></footer>`);
     const layers = nameRevealLayers(doc);
 
-    expect(name(doc.querySelector("[data-reveal-live]"))).toBe("reveal-live");
-    const above = [...doc.querySelectorAll("[data-reveal-above]")];
-    expect(above.map(name)).toEqual(["reveal-above-0", "reveal-above-1"]);
-    expect(layers.above).toEqual([
-      { element: above[0], name: "reveal-above-0" },
-      { element: above[1], name: "reveal-above-1" },
+    expect(name(doc.getElementById("live"))).toBe("reveal-live");
+    expect(layers.above.map(({ element }) => element.id)).toEqual(["fade", "nav", "text", "footer"]);
+    expect(layers.above.map(({ element }) => name(element))).toEqual([
+      "reveal-above-0",
+      "reveal-above-1",
+      "reveal-above-2",
+      "reveal-above-3",
     ]);
+    expect(name(doc.getElementById("sky"))).toBe("");
+  });
+
+  it("skips what isn't drawn, such as scripts", () => {
+    const doc = page(`<div><div data-reveal-live></div><script></script><div id="fade"></div></div>`);
+    expect(nameRevealLayers(doc).above.map(({ element }) => element.id)).toEqual(["fade"]);
   });
 
   it("removes the names again when cleared", () => {
-    const doc = page(`<div data-reveal-live></div><header data-reveal-above></header>`);
+    const doc = page(`<div><div data-reveal-live></div><header></header></div>`);
     nameRevealLayers(doc).clear();
 
     expect(name(doc.querySelector("[data-reveal-live]"))).toBe("");
-    expect(name(doc.querySelector("[data-reveal-above]"))).toBe("");
+    expect(name(doc.querySelector("header"))).toBe("");
   });
 
   it("names nothing on a page without a live scene", () => {
-    const doc = page(`<header data-reveal-above></header>`);
+    const doc = page(`<header></header>`);
     const layers = nameRevealLayers(doc);
 
     expect(layers.above).toEqual([]);
-    expect(name(doc.querySelector("[data-reveal-above]"))).toBe("");
+    expect(name(doc.querySelector("header"))).toBe("");
   });
 });

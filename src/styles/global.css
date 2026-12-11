@@ -154,18 +154,19 @@
 }
 
 /*
-  The page, and each layer above the live scene: the new one is clipped to
-  the growing circle (by script) over the old. Nothing moves or crossfades.
+  The theme switch's View Transition: the page, and each layer above the
+  live scene, show the new look inside the growing circle and the old one
+  outside it (clipped by script). Nothing moves or crossfades.
 */
-::view-transition-group(*),
-::view-transition-old(*),
-::view-transition-new(*) {
+:root[data-theme-switching="reveal"]::view-transition-group(*),
+:root[data-theme-switching="reveal"]::view-transition-old(*),
+:root[data-theme-switching="reveal"]::view-transition-new(*) {
   animation: none;
   mix-blend-mode: normal;
 }
 
 /* The live scene: only the new, live one, never a still snapshot. */
-::view-transition-old(reveal-live) {
+:root[data-theme-switching="reveal"]::view-transition-old(reveal-live) {
   display: none;
 }
 
