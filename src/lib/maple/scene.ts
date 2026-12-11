@@ -10,6 +10,8 @@
  * screen or when the tab is hidden.
  */
 import * as THREE from "three";
+import { startSceneLoop } from "../scene-loop";
+import { currentTheme } from "../theme";
 import { mapleOutline, rng, veinPaths, type Point, type VeinSegment } from "./outline";
 
 /** The tuned defaults chosen in the playground (issue 09). */
@@ -65,7 +67,7 @@ const THEMES = {
 const COLOR_KEYS = ["fog", "sky", "ground", "sun"] as const;
 const LEVEL_KEYS = ["hemiI", "sunI", "rimI", "exposure"] as const;
 
-const themeOf = (root: HTMLElement): SceneTheme => (root.dataset.theme === "light" ? "day" : "night");
+const themeOf = (root: HTMLElement): SceneTheme => (currentTheme(root) === "light" ? "day" : "night");
 
 // ---------- Leaf shape and textures ----------
 const OUTLINE = mapleOutline();
@@ -470,7 +472,7 @@ export function startMapleScene(container: HTMLElement, options: MapleSceneOptio
   const themeObserver = new MutationObserver(() => {
     setThemeTarget(false);
     // A paused scene still shows the new lighting, without moving the leaves.
-    if (!rafId) renderStill();
+    if (!loop.running) renderStill();
   });
   themeObserver.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -493,14 +495,10 @@ export function startMapleScene(container: HTMLElement, options: MapleSceneOptio
   };
   const resizeObserver = new ResizeObserver(() => {
     resize();
-    if (!rafId) renderStill();
+    if (!loop.running) renderStill();
   });
   resizeObserver.observe(container);
 
-  // Run state: only while on screen and the tab is visible.
-  let rafId = 0;
-  let last = 0;
-  let onScreen = true;
   let firstFrame = true;
   const draw = () => {
     renderer.render(scene, camera);
@@ -514,41 +512,20 @@ export function startMapleScene(container: HTMLElement, options: MapleSceneOptio
     place();
     draw();
   };
-  const frame = (now: number) => {
-    rafId = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
+  const frame = (dt: number) => {
     step(dt);
     place();
     lerpTheme(dt);
     draw();
   };
-  const syncRun = () => {
-    const run = onScreen && !document.hidden && !disposed;
-    if (run && !rafId) {
-      last = performance.now();
-      rafId = requestAnimationFrame(frame);
-    } else if (!run && rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-  };
-  const intersection = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    syncRun();
-  });
-  intersection.observe(container);
-  document.addEventListener("visibilitychange", syncRun);
 
   let disposed = false;
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    syncRun();
+    loop.dispose();
     themeObserver.disconnect();
     resizeObserver.disconnect();
-    intersection.disconnect();
-    document.removeEventListener("visibilitychange", syncRun);
     disposables.forEach((d) => d.dispose());
     renderer.dispose();
     canvas.remove();
@@ -561,6 +538,7 @@ export function startMapleScene(container: HTMLElement, options: MapleSceneOptio
   resize();
   placeLeaves();
   setThemeTarget(true);
-  syncRun();
+  // Run state: only while on screen and the tab is visible.
+  const loop = startSceneLoop(container, frame);
   return { dispose };
 }
