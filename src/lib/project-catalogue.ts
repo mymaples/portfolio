@@ -14,15 +14,11 @@
  * The Astro adapter lives in `./projects.ts`.
  */
 import { z } from "astro/zod";
+import { describeIssue, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
 
 const MAX_DESCRIPTION_LENGTH = 200;
 const MIN_TECH = 1;
 const MAX_TECH = 6;
-
-const requiredText = z
-  .string({ error: (issue) => (issue.input === undefined ? "is required" : "must be text") })
-  .trim()
-  .min(1, "must not be empty");
 
 const optionalUrl = z
   .url({
@@ -98,10 +94,7 @@ export interface CatalogueOptions<Image> {
 /** Thrown when one or more Project entries are invalid. Lists every problem found. */
 export class ProjectCatalogueError extends Error {
   constructor(readonly problems: readonly string[]) {
-    super(
-      `The Project catalogue has ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n` +
-        problems.map((problem) => `  - ${problem}`).join("\n"),
-    );
+    super(problemsMessage("Project", problems));
     this.name = "ProjectCatalogueError";
   }
 }
@@ -188,17 +181,6 @@ function describeEntry(raw: unknown, position: number): string {
   return typeof id === "string" && id.trim() !== "" ? `Project "${id}"` : `entry #${position}`;
 }
 
-function describeIssue(issue: z.core.$ZodIssue): string {
-  if (issue.code === "unrecognized_keys") {
-    return `unknown field${issue.keys.length === 1 ? "" : "s"} ${issue.keys.map((k) => `\`${k}\``).join(", ")}`;
-  }
-  if (issue.path.length === 0) return issue.message;
-
-  const [field, ...rest] = issue.path;
-  const item = rest.length > 0 && typeof rest[0] === "number" ? ` item ${rest[0] + 1}` : "";
-  return `\`${String(field)}\`${item} ${issue.message}`;
-}
-
 function findDuplicates<T, K>(
   items: readonly T[],
   keyOf: (item: T) => K,
@@ -212,10 +194,4 @@ function findDuplicates<T, K>(
   return [...groups]
     .filter(([, group]) => group.length > 1)
     .map(([key, group]) => describe(key, group));
-}
-
-function joinNames(names: string[]): string {
-  return names.length <= 2
-    ? names.join(" and ")
-    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }

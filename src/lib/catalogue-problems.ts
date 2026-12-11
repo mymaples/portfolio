@@ -1,0 +1,39 @@
+/**
+ * Pieces shared by the Project and Case catalogues: the text schema, how a
+ * schema issue is worded, and the message of the error that lists every
+ * problem found. Pure module: no Astro runtime imports.
+ */
+import { z } from "astro/zod";
+
+export const requiredText = z
+  .string({ error: (issue) => (issue.input === undefined ? "is required" : "must be text") })
+  .trim()
+  .min(1, "must not be empty");
+
+/** Words one schema issue for the Owner, e.g. "`tech` item 2 must be text". */
+export function describeIssue(issue: z.core.$ZodIssue): string {
+  if (issue.code === "unrecognized_keys") {
+    return `unknown field${issue.keys.length === 1 ? "" : "s"} ${issue.keys.map((k) => `\`${k}\``).join(", ")}`;
+  }
+  if (issue.path.length === 0) return issue.message;
+
+  const [field, ...rest] = issue.path;
+  const item = rest.length > 0 && typeof rest[0] === "number" ? ` item ${rest[0] + 1}` : "";
+  const nested = rest.length > 0 && typeof rest[0] === "string" ? `.${rest[0]}` : "";
+  return `\`${String(field)}${nested}\`${item} ${issue.message}`;
+}
+
+/** "a", "a and b", "a, b and c". */
+export function joinNames(names: string[]): string {
+  return names.length <= 2
+    ? names.join(" and ")
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+/** The message for a catalogue error, e.g. "The Case catalogue has 2 problems:\n  - …". */
+export function problemsMessage(catalogue: string, problems: readonly string[]): string {
+  return (
+    `The ${catalogue} catalogue has ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n` +
+    problems.map((problem) => `  - ${problem}`).join("\n")
+  );
+}

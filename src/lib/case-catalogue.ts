@@ -7,6 +7,7 @@
  * which fails the build.
  */
 import { z } from "astro/zod";
+import { describeIssue, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
 import {
   fingerprint,
   highlight,
@@ -65,11 +66,6 @@ export interface Case {
   script: Script;
 }
 
-const requiredText = z
-  .string({ error: (issue) => (issue.input === undefined ? "is required" : "must be text") })
-  .trim()
-  .min(1, "must not be empty");
-
 const requiredFlag = z.boolean({
   error: (issue) => (issue.input === undefined ? "is required" : "must be true or false"),
 });
@@ -113,10 +109,7 @@ type CaseEntry = z.infer<typeof caseSchema>;
 /** Thrown when one or more Case folders are invalid. Lists every problem found. */
 export class CaseCatalogueError extends Error {
   constructor(readonly problems: readonly string[]) {
-    super(
-      `The Case catalogue has ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n` +
-        problems.map((problem) => `  - ${problem}`).join("\n"),
-    );
+    super(problemsMessage("Case", problems));
     this.name = "CaseCatalogueError";
   }
 }
@@ -135,7 +128,6 @@ export function resolveCases(
 
   for (const folder of folders) {
     const name = `Case "${folder.slug}"`;
-    const before = problems.length;
     const entry = parseEntry(folder, name, problems);
     const script = checkScript(folder, name, problems);
 
@@ -153,7 +145,7 @@ export function resolveCases(
       if (!entry.draft && allStrings(entry).some((text) => text.includes(PLACEHOLDER))) {
         problems.push(`${name}: still contains "${PLACEHOLDER}" placeholder text; finish it or set \`draft\` to true`);
       }
-      if (problems.length === before) valid.push({ entry, folder, name, script });
+      valid.push({ entry, folder, name, script });
     }
   }
 
@@ -268,22 +260,4 @@ function allStrings(value: unknown): string[] {
   if (Array.isArray(value)) return value.flatMap(allStrings);
   if (typeof value === "object" && value !== null) return Object.values(value).flatMap(allStrings);
   return [];
-}
-
-function describeIssue(issue: z.core.$ZodIssue): string {
-  if (issue.code === "unrecognized_keys") {
-    return `unknown field${issue.keys.length === 1 ? "" : "s"} ${issue.keys.map((k) => `\`${k}\``).join(", ")}`;
-  }
-  if (issue.path.length === 0) return issue.message;
-
-  const [field, ...rest] = issue.path;
-  const item = rest.length > 0 && typeof rest[0] === "number" ? ` item ${rest[0] + 1}` : "";
-  const nested = rest.length > 0 && typeof rest[0] === "string" ? `.${rest[0]}` : "";
-  return `\`${String(field)}${nested}\`${item} ${issue.message}`;
-}
-
-function joinNames(names: string[]): string {
-  return names.length <= 2
-    ? names.join(" and ")
-    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }

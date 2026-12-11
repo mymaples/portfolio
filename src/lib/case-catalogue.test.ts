@@ -158,6 +158,18 @@ describe("resolveCases", () => {
     expect(problems.join()).toContain("Duplicate `order`");
   });
 
+  it("checks duplicate order even when a folder has another problem", () => {
+    const problems = problemsOf([
+      folder({
+        slug: "a-case",
+        files: [{ name: "a-case.ps1", bytes: encode("a\r\nb\r\n") }],
+      }),
+      folder({ slug: "b-case" }),
+    ]);
+    expect(problems.some((p) => p.includes("LF"))).toBe(true);
+    expect(problems.some((p) => p.includes("Duplicate `order`"))).toBe(true);
+  });
+
   it("drops drafts unless includeDrafts", () => {
     const draft = folder({ json: { draft: true } });
     expect(resolveCases([draft], { includeDrafts: false })).toEqual([]);
