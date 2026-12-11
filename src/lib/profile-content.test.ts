@@ -19,7 +19,7 @@ function entry({
       name: "Ada Owner",
       headline: "Frontend developer",
       intro: ["First paragraph.", "Second paragraph."],
-      cta: { primary: { label: "View my projects", href: "#projects" }, secondary },
+      cta: { primary: { label: "View my projects", href: "/projects/" }, secondary },
       ...personalBackground,
     },
     interests,
@@ -47,7 +47,7 @@ describe("Profile content", () => {
     expect(profile.intro).toEqual(["First paragraph.", "Second paragraph."]);
     expect(profile.cta.primary).toEqual({
       label: "View my projects",
-      href: "#projects",
+      href: "/projects/",
       external: false,
       accessibleName: "View my projects",
     });

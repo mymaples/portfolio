@@ -2,7 +2,7 @@
 
 ## Portfolio
 
-The owner's personal site: a home page plus the Case library. The home page has three sections, in this order: Personal background, Projects, Interests. It has no posts.
+The owner's personal site: a home page, a Projects page at `/projects/`, an Interests page at `/interests/` and the Case library. The home page is the Personal background. It has no posts.
 
 _Avoid_: blog, website (when you mean this site specifically)
 
@@ -16,7 +16,7 @@ Anyone reading the Portfolio: a recruiter, a hiring manager, a fellow developer 
 
 ## Personal background
 
-The opening section: who the Owner is, ending in the CTA. Its nav label is "About".
+The home page's content: who the Owner is, ending in the CTA. Its nav label is "About".
 
 _Avoid_: hero, intro, about section
 
@@ -38,11 +38,11 @@ The static image shown in place of the Backdrop: on small screens, when the Visi
 
 ## CTA
 
-The call to action at the end of the Personal background. Its primary action takes the Visitor to the Projects section.
+The call to action at the end of the Personal background. Its primary action takes the Visitor to the Projects page.
 
 ## Interests
 
-The closing section: short phrases about what the Owner pursues outside their Projects, in the order written. Its nav label is "Interests". There is always at least one.
+The page at `/interests/`: short phrases about what the Owner pursues outside their Projects, in the order written. Its nav label is "Interests". There is always at least one.
 
 _Avoid_: hobbies, about me
 
@@ -58,7 +58,7 @@ A piece of the Owner's frontend work shown on the Portfolio. A Project links to 
 
 ## Project card
 
-How a single Project is presented in the Projects section: its preview image, title, description, tech and actions.
+How a single Project is presented on the Projects page (`/projects/`): its preview image, title, description, tech and actions.
 
 ## Action
 

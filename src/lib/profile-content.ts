@@ -74,7 +74,7 @@ export const profileEntrySchema = object({
       secondary: z.array(ctaLinkSchema, { error: "must be a list of CTA links" }),
     }),
   }),
-  /** Short phrases, shown in the Interests section in the order written. */
+  /** Short phrases, shown on the Interests page in the order written. */
   interests: z
     .array(requiredText, {
       error: (issue) => (issue.input === undefined ? "is required" : "must be a list of Interests"),

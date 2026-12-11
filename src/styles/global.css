@@ -92,7 +92,7 @@
     scroll-padding-top: var(--nav-height);
   }
 
-  /* Section links scroll smoothly, and jump when reduced motion is preferred. */
+  /* In-page links (the nav's About link) scroll smoothly, and jump when reduced motion is preferred. */
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;

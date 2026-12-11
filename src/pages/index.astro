@@ -1,13 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PersonalBackground from "../components/PersonalBackground.astro";
-import ProjectCard from "../components/ProjectCard.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteNav from "../components/SiteNav.astro";
 import { profile } from "../lib/profile";
-import { getProjects } from "../lib/projects";
 
-const projects = await getProjects();
 const buildYear = new Date().getFullYear();
 const title = `${profile.name} — ${profile.headline}`;
 ---
@@ -16,50 +13,14 @@ const title = `${profile.name} — ${profile.headline}`;
   <SiteNav />
   <main>
     <PersonalBackground profile={profile} />
-
-    <div class="mx-auto max-w-5xl px-6">
-      <section id="projects" aria-labelledby="projects-heading" class="py-24">
-        <h2 id="projects-heading" class="text-3xl font-bold">Projects</h2>
-        <!-- The glow gives the frosted Project cards something to blur. -->
-        <div class="project-glow relative isolate mt-8">
-          <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {
-              projects.map((project) => (
-                <li>
-                  <ProjectCard project={project} />
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </section>
-
-      <section id="interests" aria-labelledby="interests-heading" class="pb-24">
-        <h2 id="interests-heading" class="text-3xl font-bold">Interests</h2>
-        <ul class="mt-8 flex flex-wrap gap-3">
-          {
-            profile.interests.map((interest) => (
-              <li class="rounded-md border border-line bg-raised/60 px-4 py-2 text-fg-soft">{interest}</li>
-            ))
-          }
-        </ul>
-      </section>
-    </div>
   </main>
   <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>
 
-<style>
-  /* Faint autumn light behind the Project cards. It reaches sideways only as far as the page's padding (px-6), so it never causes horizontal scroll. */
-  .project-glow::before {
-    content: "";
-    position: absolute;
-    inset: -10% -1.5rem;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(38% 46% at 18% 30%, color-mix(in oklab, var(--color-accent) 20%, transparent), transparent 70%),
-      radial-gradient(34% 44% at 82% 70%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%),
-      radial-gradient(30% 40% at 60% 10%, rgb(234 179 8 / 0.12), transparent 70%);
-  }
-</style>
+<script>
+  import { movedSectionHref } from "../lib/site-nav";
+
+  // Old links to the Projects and Interests sections go to the pages that replaced them.
+  const moved = movedSectionHref(location.hash);
+  if (moved) location.replace(moved);
+</script>

@@ -1,0 +1,38 @@
+---
+/**
+ * The frame shared by the pages off the home page that list things (Projects,
+ * Interests, the Case library): solid nav, a link back to the portfolio, the
+ * page's heading, then the page's own content, then the footer.
+ */
+import BaseLayout from "./BaseLayout.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteNav from "../components/SiteNav.astro";
+import { profile } from "../lib/profile";
+
+interface Props {
+  /** The page's `<h1>`. */
+  heading: string;
+  /** The `<title>`; also the social preview image's alt text. */
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { heading, title, description, noindex = false } = Astro.props;
+const buildYear = new Date().getFullYear();
+---
+
+<BaseLayout title={title} description={description} imageAlt={title} noindex={noindex}>
+  <SiteNav home={false} />
+  <main class="mx-auto max-w-5xl px-6 pt-[calc(var(--nav-height)+3rem)] pb-24">
+    <a
+      href="/"
+      class="inline-flex min-h-11 items-center rounded-md text-fg-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+    >
+      ← Back to portfolio
+    </a>
+    <h1 class="mt-4 text-4xl font-bold tracking-tight text-balance sm:text-5xl">{heading}</h1>
+    <slot />
+  </main>
+  <SiteFooter profile={profile} year={buildYear} />
+</BaseLayout>

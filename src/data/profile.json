@@ -8,7 +8,7 @@
       "I care about the details people feel without noticing: reliable infrastructure, workflows that cut out repetitive tickets, and AI integrations that actually save time instead of adding noise. This space is where I document the systems I build and break."
     ],
     "cta": {
-      "primary": { "label": "View my projects", "href": "#projects" },
+      "primary": { "label": "View my projects", "href": "/projects/" },
       "secondary": [{ "profileLink": "github" }]
     }
   },

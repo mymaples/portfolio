@@ -19,14 +19,14 @@ describe("Site nav", () => {
   it("links to About, Projects, Interests and Scripts, in that order", async () => {
     const page = await render();
 
-    const links = [...page.querySelectorAll('nav[aria-label="Sections"] a')].map((a) => ({
+    const links = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => ({
       text: a.textContent?.trim(),
       href: a.getAttribute("href"),
     }));
     expect(links).toEqual([
       { text: "About", href: "#about" },
-      { text: "Projects", href: "#projects" },
-      { text: "Interests", href: "#interests" },
+      { text: "Projects", href: "/projects/" },
+      { text: "Interests", href: "/interests/" },
       { text: "Scripts", href: "/scripts/" },
     ]);
   });
@@ -65,11 +65,11 @@ describe("Site nav", () => {
     expect(moon?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("off the home page, links back to the home page sections and starts solid", async () => {
+  it("off the home page, links back to the Personal background and starts solid", async () => {
     const page = await render({ home: false });
 
-    const hrefs = [...page.querySelectorAll('nav[aria-label="Sections"] a')].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/#about", "/#projects", "/#interests", "/scripts/"]);
+    const hrefs = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["/#about", "/projects/", "/interests/", "/scripts/"]);
     expect(page.querySelector("[data-site-nav]")?.getAttribute("data-solid")).toBe("true");
   });
 });

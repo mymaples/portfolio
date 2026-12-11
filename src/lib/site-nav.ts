@@ -7,17 +7,35 @@ export interface NavLink {
   href: string;
 }
 
+const PROJECTS_PAGE = "/projects/";
+const INTERESTS_PAGE = "/interests/";
+const CASE_LIBRARY_PAGE = "/scripts/";
+
 /**
- * On the home page the section links jump within the page; on other pages they
- * go back to the home page's sections. The Case library is a page of its own,
- * so its link is the same everywhere.
+ * The Personal background is on the home page: on the home page its link jumps
+ * within the page; on other pages it goes back to the home page. Projects,
+ * Interests and the Case library are pages of their own, so their links are the
+ * same everywhere.
  */
 export function navLinks({ home }: { home: boolean }): NavLink[] {
-  const prefix = home ? "" : "/";
   return [
-    { label: "About", href: `${prefix}#about` },
-    { label: "Projects", href: `${prefix}#projects` },
-    { label: "Interests", href: `${prefix}#interests` },
-    { label: "Scripts", href: "/scripts/" },
+    { label: "About", href: home ? "#about" : "/#about" },
+    { label: "Projects", href: PROJECTS_PAGE },
+    { label: "Interests", href: INTERESTS_PAGE },
+    { label: "Scripts", href: CASE_LIBRARY_PAGE },
   ];
+}
+
+/**
+ * Projects and Interests used to be sections of the home page. Old links such
+ * as `/#projects` reach the home page with that hash; this gives the page that
+ * replaced the section, or `undefined` for any other hash.
+ */
+const MOVED_SECTIONS = new Map([
+  ["#projects", PROJECTS_PAGE],
+  ["#interests", INTERESTS_PAGE],
+]);
+
+export function movedSectionHref(hash: string): string | undefined {
+  return MOVED_SECTIONS.get(hash);
 }

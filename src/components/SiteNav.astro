@@ -2,19 +2,19 @@
 import { navLinks } from "../lib/site-nav";
 
 interface Props {
-  /** False on pages other than the home page: links go back to the home page's sections and the nav starts solid. */
+  /** False on pages other than the home page: the About link goes back to the home page and the nav starts solid. */
   home?: boolean;
 }
 
 const { home = true } = Astro.props;
-const sectionLinks = navLinks({ home });
+const links = navLinks({ home });
 ---
 
 <!--
   Fixed to the top on every screen size. Transparent over the Personal
   background, solid once scrolled past it (data-solid, set by the script
   below). The nav height is --nav-height, which global.css also uses as the
-  scroll padding so section headings land below the nav.
+  scroll padding so the Personal background lands below the nav.
 -->
 <header
   data-site-nav
@@ -28,10 +28,10 @@ const sectionLinks = navLinks({ home });
     the toggle fit on a 320px screen.
   -->
   <div class="mx-auto grid h-(--nav-height) max-w-5xl grid-cols-[auto_1fr] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
-    <nav aria-label="Sections" class="sm:col-start-2">
+    <nav aria-label="Site" class="sm:col-start-2">
       <ul class="flex items-center sm:gap-2">
         {
-          sectionLinks.map((link) => (
+          links.map((link) => (
             <li>
               <a
                 href={link.href}

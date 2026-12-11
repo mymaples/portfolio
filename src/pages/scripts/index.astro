@@ -1,15 +1,12 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
 import CaseCard from "../../components/CaseCard.astro";
-import SiteFooter from "../../components/SiteFooter.astro";
-import SiteNav from "../../components/SiteNav.astro";
+import PageLayout from "../../layouts/PageLayout.astro";
 import { CATEGORY_LABELS, filterCategories } from "../../lib/case-catalogue";
 import { caseCountText } from "../../lib/case-library-client";
 import { getCases } from "../../lib/cases";
 import { profile } from "../../lib/profile";
 
 const cases = getCases();
-const buildYear = new Date().getFullYear();
 const title = `Troubleshooting cases — ${profile.name}`;
 const intro =
   "IT problems from small offices without in-house IT: what went wrong, how I tracked it down, and the script I used. Read the story first. The code is there if your IT person wants to check it.";
@@ -19,52 +16,41 @@ const categories = filterCategories(cases);
 const showFilters = categories.length > 0;
 ---
 
-<BaseLayout title={title} description={intro} imageAlt={title} noindex>
-  <SiteNav home={false} />
-  <main class="mx-auto max-w-5xl px-6 pt-[calc(var(--nav-height)+3rem)] pb-24">
-    <a
-      href="/"
-      class="inline-flex min-h-11 items-center rounded-md text-fg-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
-    >
-      ← Back to portfolio
-    </a>
-    <h1 class="mt-4 text-4xl font-bold tracking-tight text-balance sm:text-5xl">Troubleshooting cases</h1>
-    <p class="mt-4 max-w-2xl text-lg text-pretty text-fg-muted">{intro}</p>
+<PageLayout heading="Troubleshooting cases" title={title} description={intro} noindex>
+  <p class="mt-4 max-w-2xl text-lg text-pretty text-fg-muted">{intro}</p>
 
-    {
-      cases.length === 0 ? (
-        <p class="mt-12 text-fg-soft">New cases are on their way.</p>
-      ) : (
-        <>
-          {/* Hidden until the script shows it: without JS every card shows and there is nothing to filter. */}
-          {showFilters && (
-            <div data-filter-bar hidden role="group" aria-label="Filter cases by problem type" class="mt-8">
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-filter="all" aria-pressed="true" class="filter-chip">
-                  All
+  {
+    cases.length === 0 ? (
+      <p class="mt-12 text-fg-soft">New cases are on their way.</p>
+    ) : (
+      <>
+        {/* Hidden until the script shows it: without JS every card shows and there is nothing to filter. */}
+        {showFilters && (
+          <div data-filter-bar hidden role="group" aria-label="Filter cases by problem type" class="mt-8">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-filter="all" aria-pressed="true" class="filter-chip">
+                All
+              </button>
+              {categories.map((category) => (
+                <button type="button" data-filter={category} aria-pressed="false" class="filter-chip">
+                  {CATEGORY_LABELS[category]}
                 </button>
-                {categories.map((category) => (
-                  <button type="button" data-filter={category} aria-pressed="false" class="filter-chip">
-                    {CATEGORY_LABELS[category]}
-                  </button>
-                ))}
-              </div>
+              ))}
             </div>
-          )}
-          <p data-case-count role="status" class="mt-6 text-sm text-fg-muted">
-            {caseCountText(cases.length, false)}
-          </p>
-          <ul class="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {cases.map((item) => (
-              <CaseCard item={item} />
-            ))}
-          </ul>
-        </>
-      )
-    }
-  </main>
-  <SiteFooter profile={profile} year={buildYear} />
-</BaseLayout>
+          </div>
+        )}
+        <p data-case-count role="status" class="mt-6 text-sm text-fg-muted">
+          {caseCountText(cases.length, false)}
+        </p>
+        <ul class="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {cases.map((item) => (
+            <CaseCard item={item} />
+          ))}
+        </ul>
+      </>
+    )
+  }
+</PageLayout>
 
 <style>
   .filter-chip {

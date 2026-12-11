@@ -13,7 +13,7 @@ const profile = resolveProfile({
     headline: "Frontend developer",
     intro: ["Hello."],
     cta: {
-      primary: { label: "View my projects", href: "#projects" },
+      primary: { label: "View my projects", href: "/projects/" },
       secondary: [{ profileLink: "github" }],
     },
   },
@@ -74,7 +74,7 @@ describe("Personal background", () => {
     const page = await render(PersonalBackground, { profile });
 
     expect([...page.querySelectorAll("a")].map(linkAttributes)).toEqual([
-      { text: "View my projects", href: "#projects", target: null, rel: null, name: null },
+      { text: "View my projects", href: "/projects/", target: null, rel: null, name: null },
       {
         text: "GitHub",
         href: "https://github.com/owner",
