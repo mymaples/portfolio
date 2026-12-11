@@ -54,14 +54,11 @@ const showFilters = categories.length > 0;
           <p data-case-count role="status" class="mt-6 text-sm text-fg-muted">
             {caseCountText(cases.length, false)}
           </p>
-          {/* The glow gives the frosted Case cards something to blur. */}
-          <div class="case-glow relative isolate mt-4">
-            <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {cases.map((item) => (
-                <CaseCard item={item} />
-              ))}
-            </ul>
-          </div>
+          <ul class="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {cases.map((item) => (
+              <CaseCard item={item} />
+            ))}
+          </ul>
         </>
       )
     }
@@ -97,19 +94,6 @@ const showFilters = categories.length > 0;
     .filter-chip {
       transition: none;
     }
-  }
-
-  /* The home page's Project glow, behind the Case cards. It reaches sideways only as far as the page's padding (px-6). */
-  .case-glow::before {
-    content: "";
-    position: absolute;
-    inset: -10% -1.5rem;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(38% 46% at 18% 30%, color-mix(in oklab, var(--color-accent) 20%, transparent), transparent 70%),
-      radial-gradient(34% 44% at 82% 70%, color-mix(in oklab, var(--color-accent) 14%, transparent), transparent 70%),
-      radial-gradient(30% 40% at 60% 10%, rgb(234 179 8 / 0.12), transparent 70%);
   }
 </style>
 
