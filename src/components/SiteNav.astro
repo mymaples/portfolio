@@ -10,6 +10,8 @@ const sectionLinks = [
   { label: "About", href: `${prefix}#about` },
   { label: "Projects", href: `${prefix}#projects` },
   { label: "Interests", href: `${prefix}#interests` },
+  // A page of its own, not a home page section, so the same link everywhere.
+  { label: "Scripts", href: "/scripts/" },
 ];
 ---
 
@@ -25,18 +27,20 @@ const sectionLinks = [
   class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-200 motion-reduce:transition-none data-[solid=true]:border-line data-[solid=true]:bg-page/90 data-[solid=true]:backdrop-blur"
 >
   <!--
-    Three columns: an empty left one balances the theme toggle on the right,
-    so the section links sit in the centre of the page.
+    From sm up, three columns: an empty left one balances the theme toggle on
+    the right, so the links sit in the centre of the page. Below sm there is no
+    room for that: the links sit on the left in smaller type, so all four and
+    the toggle fit on a 320px screen.
   -->
-  <div class="mx-auto grid h-(--nav-height) max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-6">
-    <nav aria-label="Sections" class="col-start-2">
-      <ul class="flex items-center gap-1 sm:gap-2">
+  <div class="mx-auto grid h-(--nav-height) max-w-5xl grid-cols-[auto_1fr] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
+    <nav aria-label="Sections" class="sm:col-start-2">
+      <ul class="flex items-center sm:gap-2">
         {
           sectionLinks.map((link) => (
             <li>
               <a
                 href={link.href}
-                class="inline-flex min-h-11 items-center rounded-md px-3 font-medium text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+                class="inline-flex min-h-11 items-center rounded-md px-1.5 text-sm font-medium sm:px-3 sm:text-base text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
               >
                 {link.label}
               </a>
