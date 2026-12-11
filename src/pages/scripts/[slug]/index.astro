@@ -21,11 +21,14 @@ const { script } = item;
 const buildYear = new Date().getFullYear();
 const title = `${item.title} — Troubleshooting cases`;
 
-const steps = [
-  { heading: "Symptom", text: item.story.symptom, result: false },
-  { heading: "How I tracked it down", text: item.story.trackedDown, result: false },
-  { heading: "Result", text: item.story.result, result: true },
-];
+// No story yet: the page starts at "Before you run it".
+const steps = item.story
+  ? [
+      { heading: "Symptom", text: item.story.symptom, result: false },
+      { heading: "How I tracked it down", text: item.story.trackedDown, result: false },
+      { heading: "Result", text: item.story.result, result: true },
+    ]
+  : [];
 
 // Get-FileHash prints upper case, like the fingerprint; sha256sum and shasum print lower case.
 const verifyHint =
@@ -55,29 +58,31 @@ const button =
       </div>
 
       <!-- The story first: a client should get it in 30 seconds. -->
-      <ol class="mt-10 space-y-4">
-        {
-          steps.map((step, index) => (
-            <li class:list={[panel, "p-6", { "border-accent/40": step.result }]}>
-              <h2 class="flex items-center gap-3 text-lg font-semibold">
-                <span
-                  aria-hidden="true"
-                  class:list={[
-                    "grid size-7 flex-none place-items-center rounded-full text-sm font-bold",
-                    step.result ? "bg-accent text-on-accent" : "bg-fg/10 text-fg-soft",
-                  ]}
-                >
-                  {index + 1}
-                </span>
-                {step.heading}
-              </h2>
-              <p class="mt-3 text-pretty text-fg-soft">{step.text}</p>
-            </li>
-          ))
-        }
-      </ol>
+      {steps.length > 0 && (
+        <ol class="mt-10 space-y-4">
+          {
+            steps.map((step, index) => (
+              <li class:list={[panel, "p-6", { "border-accent/40": step.result }]}>
+                <h2 class="flex items-center gap-3 text-lg font-semibold">
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      "grid size-7 flex-none place-items-center rounded-full text-sm font-bold",
+                      step.result ? "bg-accent text-on-accent" : "bg-fg/10 text-fg-soft",
+                    ]}
+                  >
+                    {index + 1}
+                  </span>
+                  {step.heading}
+                </h2>
+                <p class="mt-3 text-pretty text-fg-soft">{step.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      )}
 
-      <h2 id="before-you-run" class="mt-16 text-2xl font-bold tracking-tight">Before you run it</h2>
+      <h2 id="before-you-run" class:list={["text-2xl font-bold tracking-tight", steps.length > 0 ? "mt-16" : "mt-10"]}>Before you run it</h2>
       <div class:list={[panel, "mt-6 p-6"]}>
         <div class="grid gap-8 sm:grid-cols-2">
           <div>

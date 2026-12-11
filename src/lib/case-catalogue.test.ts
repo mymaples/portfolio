@@ -179,6 +179,20 @@ describe("resolveCases", () => {
     expect(problemsOf([folder({ json: { story, draft: true } })], true)).toEqual([]);
   });
 
+  it("publishes a Case without its outcome and story, so the story can come later", () => {
+    const json = caseJson();
+    delete json.outcome;
+    delete json.story;
+    const [found] = resolveCases([folder({ jsonText: JSON.stringify(json) })], { includeDrafts: false });
+
+    expect(found.outcome).toBeUndefined();
+    expect(found.story).toBeUndefined();
+  });
+
+  it("still needs all three story steps once a story is given", () => {
+    expect(problemsOf([folder({ json: { story: { symptom: "s" } } })]).join()).toContain("trackedDown");
+  });
+
   it("reports missing case.json, invalid JSON, schema issues and bad slugs", () => {
     expect(problemsOf([folder({ jsonText: undefined })]).join()).toContain("case.json");
     expect(problemsOf([folder({ jsonText: "{" })]).join()).toContain("not valid JSON");

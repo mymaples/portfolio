@@ -64,6 +64,13 @@ describe("Case card", () => {
     expect(text).toContain("Printing");
   });
 
+  it("leaves out the outcome line when the Case has none yet", async () => {
+    const page = await renderCard({ ...sample, outcome: undefined });
+
+    expect(page.querySelector("p.text-accent")).toBeNull();
+    expect(page.body.textContent).toContain(sample.summary);
+  });
+
   it("links to the Case page", async () => {
     const page = await renderCard(sample);
     const links = [...page.querySelectorAll("a")];

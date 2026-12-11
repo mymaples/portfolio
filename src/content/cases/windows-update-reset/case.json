@@ -1,13 +1,7 @@
 {
   "title": "Reset a broken Windows Update download folder",
   "category": "updates",
-  "outcome": "[To fill in: the result in one line, with a number if you have one.]",
   "summary": "Gives Windows Update a fresh start without deleting anything.",
-  "story": {
-    "symptom": "[To fill in: what the user saw, the error code, and how long updates had been failing.]",
-    "trackedDown": "[To fill in: what pointed to the download folder, and what you tried first.]",
-    "result": "[To fill in: what changed afterwards, with a number if you have one.]"
-  },
   "changesSystem": true,
   "needsAdmin": true,
   "platforms": ["Windows 10 / 11"],
@@ -28,6 +22,5 @@
     "After the reset, the first update check is slower and the update history may look empty. That is expected. Once updates install fine, you can delete the `.old` folder.",
     "Read the code first. Download or copy it, open it in a text editor, and run it only if you understand what it does."
   ],
-  "order": 1,
-  "draft": true
+  "order": 1
 }

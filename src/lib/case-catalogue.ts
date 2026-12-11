@@ -56,9 +56,11 @@ export interface Case {
   title: string;
   category: CaseCategory;
   categoryLabel: string;
-  outcome: string;
+  /** Left out until the Owner writes the story; the card then skips the outcome line. */
+  outcome?: string;
   summary: string;
-  story: { symptom: string; trackedDown: string; result: string };
+  /** Left out until the Owner writes it; the Case page then skips the story steps. */
+  story?: { symptom: string; trackedDown: string; result: string };
   tags: CaseTag[];
   does: string[];
   neverDoes: string[];
@@ -79,7 +81,7 @@ const textList = (min: number) =>
 const caseSchema = z.strictObject(
   {
     title: requiredText,
-    outcome: requiredText,
+    outcome: requiredText.optional(),
     summary: requiredText,
     category: z.enum(["network", "printing", "updates", "login"], {
       error: (issue) =>
@@ -90,7 +92,7 @@ const caseSchema = z.strictObject(
     story: z.strictObject(
       { symptom: requiredText, trackedDown: requiredText, result: requiredText },
       { error: (issue) => (issue.code === "invalid_type" ? "must be an object" : undefined) },
-    ),
+    ).optional(),
     changesSystem: requiredFlag,
     needsAdmin: requiredFlag,
     platforms: textList(1),
