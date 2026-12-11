@@ -1,0 +1,20 @@
+---
+import { splitInlineCode } from "../lib/case-catalogue";
+
+interface Props {
+  /** Text in which `backtick pairs` mark code. */
+  text: string;
+}
+
+const parts = splitInlineCode(Astro.props.text);
+---
+
+{
+  parts.map((part) =>
+    part.code ? (
+      <code class="rounded bg-code px-1.5 py-0.5 font-mono text-[0.875em] break-words text-code-fg">{part.text}</code>
+    ) : (
+      part.text
+    ),
+  )
+}

@@ -1,0 +1,198 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import CaseTags from "../../../components/CaseTags.astro";
+import InlineCode from "../../../components/InlineCode.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+import SiteNav from "../../../components/SiteNav.astro";
+import type { Case } from "../../../lib/case-catalogue";
+import { getCases } from "../../../lib/cases";
+import { profile } from "../../../lib/profile";
+
+export const getStaticPaths = (() =>
+  getCases().map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
+
+interface Props {
+  item: Case;
+}
+
+const { item } = Astro.props;
+const { script } = item;
+const buildYear = new Date().getFullYear();
+const title = `${item.title} — Troubleshooting cases`;
+
+const steps = [
+  { heading: "Symptom", text: item.story.symptom, result: false },
+  { heading: "How I tracked it down", text: item.story.trackedDown, result: false },
+  { heading: "Result", text: item.story.result, result: true },
+];
+
+// Get-FileHash prints upper case, like the fingerprint; sha256sum and shasum print lower case.
+const verifyHint =
+  script.language === "powershell"
+    ? "The result must match the fingerprint above exactly."
+    : "The result must match the fingerprint above; upper or lower case doesn’t matter.";
+
+const panel =
+  "rounded-[30px] border border-fg/8 bg-glass shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.08)] backdrop-blur-md backdrop-saturate-130";
+const button =
+  "min-h-11 rounded-full px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
+---
+
+<BaseLayout title={title} description={item.summary} imageAlt={title} noindex>
+  <SiteNav home={false} />
+  <main class="mx-auto max-w-3xl px-6 pt-[calc(var(--nav-height)+3rem)] pb-24">
+    <article aria-labelledby="case-title">
+      <a
+        href="/scripts/"
+        class="inline-flex min-h-11 items-center rounded-md text-fg-soft hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+      >
+        ← All cases
+      </a>
+      <h1 id="case-title" class="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl">{item.title}</h1>
+      <div class="mt-4">
+        <CaseTags tags={item.tags} />
+      </div>
+
+      <!-- The story first: a client should get it in 30 seconds. -->
+      <ol class="mt-10 space-y-4">
+        {
+          steps.map((step, index) => (
+            <li class:list={[panel, "p-6", { "border-accent/40": step.result }]}>
+              <h2 class="flex items-center gap-3 text-lg font-semibold">
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    "grid size-7 flex-none place-items-center rounded-full text-sm font-bold",
+                    step.result ? "bg-accent text-on-accent" : "bg-fg/10 text-fg-soft",
+                  ]}
+                >
+                  {index + 1}
+                </span>
+                {step.heading}
+              </h2>
+              <p class="mt-3 text-pretty text-fg-soft">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <h2 id="before-you-run" class="mt-16 text-2xl font-bold tracking-tight">Before you run it</h2>
+      <div class:list={[panel, "mt-6 p-6"]}>
+        <div class="grid gap-8 sm:grid-cols-2">
+          <div>
+            <h3 class="font-semibold">What it does</h3>
+            <ul class="mt-3 space-y-2.5">
+              {
+                item.does.map((text) => (
+                  <li class="flex gap-2.5 text-pretty text-fg-soft">
+                    <svg class="mt-1 size-4 flex-none text-fg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7" />
+                    </svg>
+                    <span>
+                      <InlineCode text={text} />
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h3 class="font-semibold">What it never does</h3>
+            <ul class="mt-3 space-y-2.5">
+              {
+                item.neverDoes.map((text) => (
+                  <li class="flex gap-2.5 text-pretty text-fg-soft">
+                    <svg class="mt-1 size-4 flex-none text-fg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                    <span>
+                      <InlineCode text={text} />
+                    </span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+        {
+          item.tips.length > 0 && (
+            <div class="mt-8 space-y-3 border-t border-line pt-6">
+              {item.tips.map((text) => (
+                <p class="text-pretty text-fg-soft">
+                  <InlineCode text={text} />
+                </p>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <h2 id="the-script" class="mt-16 text-2xl font-bold tracking-tight">The script</h2>
+      <div class:list={[panel, "mt-6 p-6"]}>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="mr-auto font-mono text-sm break-all text-fg">{script.fileName}</span>
+          <!-- Shown by the script below only when the clipboard can be used. No display utility, so `hidden` wins. -->
+          <button
+            type="button"
+            hidden
+            data-copy
+            class:list={[button, "cursor-pointer border border-fg/10 bg-fg/5 text-fg hover:bg-fg/10"]}
+          >
+            Copy
+          </button>
+          <a
+            href={script.fileName}
+            download
+            class:list={[button, "inline-flex items-center gap-2 bg-accent font-semibold text-on-accent hover:bg-accent/85"]}
+          >
+            <svg class="size-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            </svg>
+            Download
+          </a>
+        </div>
+        <p id="copy-status" role="status" aria-live="polite" class="mt-2 min-h-5 text-sm text-fg-muted"></p>
+
+        <div class="mt-4 border-t border-line pt-4">
+          <p class="text-sm font-semibold text-fg-soft">SHA-256 fingerprint</p>
+          <code class="mt-1 block font-mono text-sm break-all text-fg">{script.fingerprint}</code>
+          <details class="group mt-3">
+            <summary class="min-h-11 cursor-pointer py-2 text-sm font-medium text-fg-soft hover:text-fg">
+              How to check your download
+            </summary>
+            <p class="mt-1 text-sm text-pretty text-fg-muted">
+              After downloading, run this in the same folder. {verifyHint} If it doesn’t, delete the file and don’t run it.
+            </p>
+            <pre
+              tabindex="0"
+              class="mt-3 overflow-x-auto rounded-2xl bg-code p-4 font-mono text-sm text-code-fg"><code>{script.verifyCommands.join("\n")}</code></pre>
+          </details>
+        </div>
+
+        <details class="mt-2 border-t border-line pt-2">
+          <summary class="min-h-11 cursor-pointer py-2 text-sm font-medium text-fg-soft hover:text-fg">
+            Show the full script ({script.lines} lines)
+          </summary>
+          <!-- Built at build time from the Script's escaped text (src/lib/script-highlight.ts). -->
+          <pre
+            tabindex="0"
+            aria-label={`Full script: ${script.fileName}`}
+            class="mt-3 max-h-[70vh] overflow-auto rounded-2xl bg-code p-4 font-mono text-[13px] leading-relaxed text-code-fg"><code id="code" set:html={script.html} /></pre>
+        </details>
+      </div>
+    </article>
+  </main>
+  <SiteFooter profile={profile} year={buildYear} />
+</BaseLayout>
+
+<script>
+  import { setUpCopy } from "../../../lib/case-library-client";
+
+  const button = document.querySelector<HTMLButtonElement>("[data-copy]");
+  const code = document.getElementById("code");
+  if (button && code) {
+    const clipboard = navigator.clipboard && isSecureContext ? navigator.clipboard : undefined;
+    setUpCopy(button, code, document.getElementById("copy-status"), clipboard);
+  }
+</script>

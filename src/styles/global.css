@@ -107,6 +107,16 @@
 }
 
 /*
+  Script highlighting (src/lib/script-highlight.ts). The highlighter wraps
+  tokens in these classes; each colour is ≥ 4.5:1 on bg-code in both themes.
+*/
+.t-com { color: var(--color-code-com); }
+.t-str { color: var(--color-code-str); }
+.t-kw { color: var(--color-code-kw); }
+.t-var { color: var(--color-code-var); }
+.t-fn { color: var(--color-code-fn); }
+
+/*
   Theme switch (src/lib/theme-transition.ts). <html data-theme-switching>
   is set while it animates, to one of two modes:
 

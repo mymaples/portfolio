@@ -1,0 +1,33 @@
+{
+  "title": "Reset a broken Windows Update download folder",
+  "category": "updates",
+  "outcome": "[To fill in: the result in one line, with a number if you have one.]",
+  "summary": "Gives Windows Update a fresh start without deleting anything.",
+  "story": {
+    "symptom": "[To fill in: what the user saw, the error code, and how long updates had been failing.]",
+    "trackedDown": "[To fill in: what pointed to the download folder, and what you tried first.]",
+    "result": "[To fill in: what changed afterwards, with a number if you have one.]"
+  },
+  "changesSystem": true,
+  "needsAdmin": true,
+  "platforms": ["Windows 10 / 11"],
+  "does": [
+    "Stops first if a restart is pending or an update is installing",
+    "Stops the Windows Update, BITS and Cryptographic services, then starts them again",
+    "Renames the SoftwareDistribution folder to a dated `.old` copy",
+    "Supports `-WhatIf` to preview first"
+  ],
+  "neverDoes": [
+    "Delete any folder: the old one stays, so you can undo",
+    "Edit the registry or re-register system files",
+    "Run without administrator rights: it stops and tells you"
+  ],
+  "tips": [
+    "This script changes your system and needs administrator rights. Run it with `-WhatIf` first and read what it plans to do.",
+    "Windows may block scripts downloaded from the internet. After you have read it, unblock this one file with `Unblock-File .\\windows-update-reset.ps1`. Don’t lower the execution policy for the whole PC.",
+    "After the reset, the first update check is slower and the update history may look empty. That is expected. Once updates install fine, you can delete the `.old` folder.",
+    "Read the code first. Download or copy it, open it in a text editor, and run it only if you understand what it does."
+  ],
+  "order": 1,
+  "draft": true
+}

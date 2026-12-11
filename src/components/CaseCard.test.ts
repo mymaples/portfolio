@@ -1,0 +1,90 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { Window } from "happy-dom";
+import { beforeAll, describe, expect, it } from "vitest";
+import type { Case } from "../lib/case-catalogue";
+import CaseCard from "./CaseCard.astro";
+
+const sample: Case = {
+  slug: "printer-queue",
+  title: "Print jobs get stuck every Monday",
+  category: "printing",
+  categoryLabel: "Printing",
+  outcome: "Weekly downtime cut from an hour to under a minute",
+  summary: "Jobs sat in the queue as \"Deleting\" and nothing could clear them.",
+  story: { symptom: "Stuck jobs.", trackedDown: "The spooler.", result: "Fixed." },
+  tags: [
+    { label: "Changes system", warn: true },
+    { label: "Needs admin", warn: true },
+    { label: "Windows 10 / 11", warn: false },
+    { label: "PowerShell", warn: false },
+  ],
+  does: ["Clears the queue"],
+  neverDoes: ["Deletes drivers"],
+  tips: ["Run it with `-WhatIf` first."],
+  draft: false,
+  script: {
+    fileName: "printer-queue.ps1",
+    language: "powershell",
+    html: "",
+    lines: 1,
+    fingerprint: "ABC",
+    verifyCommands: [],
+    bytes: new Uint8Array(),
+  },
+};
+
+let container: AstroContainer;
+beforeAll(async () => {
+  container = await AstroContainer.create();
+});
+
+// Renders on the server (node), then parses the HTML with happy-dom to query it.
+async function renderCard(item: Case) {
+  const html = await container.renderToString(CaseCard, { props: { item } });
+  const { document } = new Window();
+  document.body.innerHTML = `<ul>${html}</ul>`;
+  return document;
+}
+
+describe("Case card", () => {
+  it("is a list item carrying the Case's category for the filters", async () => {
+    const page = await renderCard(sample);
+    const item = page.querySelector("li");
+
+    expect(item?.getAttribute("data-category")).toBe("printing");
+  });
+
+  it("shows the title, the outcome and the summary", async () => {
+    const page = await renderCard(sample);
+    const text = page.body.textContent ?? "";
+
+    expect(page.querySelector("h2")?.textContent?.trim()).toBe(sample.title);
+    expect(text).toContain(sample.outcome);
+    expect(text).toContain(sample.summary);
+    expect(text).toContain("Printing");
+  });
+
+  it("links to the Case page", async () => {
+    const page = await renderCard(sample);
+    const links = [...page.querySelectorAll("a")];
+
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute("href")).toBe("/scripts/printer-queue/");
+  });
+
+  it("gives risk tags their text, not colour alone", async () => {
+    const page = await renderCard(sample);
+    const tags = [...page.querySelectorAll("[data-tag]")];
+
+    expect(tags.map((tag) => tag.textContent?.trim())).toEqual([
+      "Changes system",
+      "Needs admin",
+      "Windows 10 / 11",
+      "PowerShell",
+    ]);
+    expect(tags.filter((tag) => tag.hasAttribute("data-warn")).map((tag) => tag.textContent?.trim())).toEqual([
+      "Changes system",
+      "Needs admin",
+    ]);
+  });
+});
