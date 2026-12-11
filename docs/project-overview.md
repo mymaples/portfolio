@@ -34,7 +34,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 - **Pure core, thin Astro layer.** Modules in `src/lib/*.ts` don't import Astro, so Vitest can test them directly. `projects.ts`, `profile.ts` and `cases.ts` are the only files that connect them to Astro.
 - **Content is checked in one place.** `content.config.ts` loads projects as `{ raw: unknown }` on purpose, so that `project-catalogue.ts` does all the checking. It collects every problem and throws a single `ProjectCatalogueError`. Checks include duplicate ids or order values, a project with no link, a description over 200 characters, 1–6 Tech items and missing image files.
-- **Backdrop rules (ADR-0001).** `backdrop.ts` → `shouldLoadBackdrop()` checks reduced motion and Save-Data *before* importing either scene (leaves or snow, both Canvas 2D, at any width). If either is set, the visitor sees a static image instead (`src/assets/backdrop/fallback-*.webp`). The scene code is `src/lib/maple/scene.ts`, 306 lines.
+- **Backdrop rules (ADR-0004).** `backdrop.ts` → `shouldLoadBackdrop()` checks reduced motion and Save-Data *before* importing either scene (leaves or snow, both Canvas 2D, at any width). If either is set, the visitor sees a static image instead (`src/assets/backdrop/fallback-*.webp`). The scene code is `src/lib/maple/scene.ts`, 306 lines.
 - **Theme.** `<html data-theme>` defaults to dark. An inline script in `<head>` (`theme.ts`) restores the visitor's saved choice before the page is drawn, so the wrong theme never flashes. `theme-transition.ts` animates the switch as a circle that grows out of the toggle.
 
 ## Key Directories
