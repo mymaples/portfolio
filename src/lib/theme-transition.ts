@@ -16,7 +16,7 @@ export function revealRadius(x: number, y: number, width: number, height: number
  * How a theme switch is shown:
  * - `instant`: reduced motion, the theme just changes.
  * - `reveal`: the new theme grows over the whole page as a circle from the
- *   toggle (a View Transition), with the hero kept live (see global.css).
+ *   toggle (a View Transition), the same on every page (see global.css).
  * - `fade`: no View Transitions, so only the sky grows as a circle and the
  *   rest of the page fades its colours.
  */
@@ -37,9 +37,9 @@ function circleFrom(origin: Element, box: { left: number; top: number; width: nu
 }
 
 /**
- * Grows the `next` theme's sky over the other one as a circle from `origin`.
- * Live, so the leaves above it keep falling. Returns the cleanup, which also
- * cuts the circle short.
+ * Grows the `next` theme's sky over the other one as a circle from `origin`,
+ * for fade mode, where no View Transition grows one. Live, so the leaves
+ * above it keep falling. Returns the cleanup, which also cuts the circle short.
  */
 function growSky(next: Theme, origin: Element): () => void {
   const incoming = document.querySelector<HTMLElement>(`[data-sky="${next}"]`);
@@ -67,10 +67,9 @@ let finishSwitch: (() => void) | undefined;
 /**
  * Switches the theme from the toggle button `origin`. The new theme grows
  * out of the button as a circle: over the whole page where View Transitions
- * exist, otherwise over the hero's sky while the page's colours fade (global.css).
- * The leaves never freeze: the hero is left out of the View Transition's
- * snapshot. With reduced motion the theme switches at once. Returns the
- * theme now applied.
+ * exist, the Backdrop included, otherwise over the Backdrop's sky while the
+ * page's colours fade (global.css). With reduced motion the theme switches
+ * at once. Returns the theme now applied.
  */
 export function switchThemeFrom(origin: Element): Theme {
   const root = document.documentElement;
@@ -121,8 +120,6 @@ export function switchThemeFrom(origin: Element): Theme {
         easing: EASING,
         pseudoElement: "::view-transition-new(root)",
       });
-      // Started together, so the sky's circle lines up with the page's.
-      stopSky = growSky(currentTheme(root), origin);
     })
     .catch(() => {
       // Skipped (e.g. a second click): the theme still changed.
