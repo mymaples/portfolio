@@ -20,7 +20,7 @@ const { heading, title, description, noindex = false } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} imageAlt={title} noindex={noindex}>
-  <SiteNav home={false} />
+  <SiteNav />
   <main class="mx-auto max-w-5xl px-6 pt-12 pb-24">
     <a
       href="/"

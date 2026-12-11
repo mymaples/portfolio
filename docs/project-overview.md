@@ -1,10 +1,10 @@
 # Project: mymaples-portfolio
 
-_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page and the removal of Interests updated 2026-12-11._
+_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page, the removal of Interests and the removal of the About nav link updated 2026-12-11._
 
 ## Overview
 
-This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/` and the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships). The home page is the Personal background ("About"). Behind it sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/` and the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships). The home page is the Personal background; the nav has no link to it. Behind it sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 
@@ -80,7 +80,7 @@ Checked on 2026-12-11:
 | --- | --- | --- |
 | Install | `npm install` | – |
 | Dev | `npm run dev` | – |
-| Test | `npm test` | ✅ 22 files, 194 tests passed |
+| Test | `npm test` | ✅ 21 files, 187 tests passed |
 | Type check | `npm run check` | ✅ 67 files, 0 errors/warnings |
 | Build | `npm run build` (`astro check && astro build`) | ✅ 5 pages built, plus the Script download |
 | Preview | `npm run preview` | – |

@@ -1,13 +1,7 @@
 ---
 import { navLinks } from "../lib/site-nav";
 
-interface Props {
-  /** False on pages other than the home page: the About link goes back to the home page. */
-  home?: boolean;
-}
-
-const { home = true } = Astro.props;
-const links = navLinks({ home });
+const links = navLinks();
 ---
 
 <!--
@@ -20,7 +14,7 @@ const links = navLinks({ home });
   <!--
     From sm up, three columns: an empty left one balances the theme toggle on
     the right, so the links sit in the centre of the page. Below sm there is no
-    room for that: the links sit on the left in smaller type, so all four and
+    room for that: the links sit on the left in smaller type, so the links and
     the toggle fit on a 320px screen.
   -->
   <div class="mx-auto grid h-16 max-w-5xl grid-cols-[auto_1fr] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">

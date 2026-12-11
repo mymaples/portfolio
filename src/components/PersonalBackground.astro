@@ -26,8 +26,7 @@ const { primary, secondary } = profile.cta;
   landscape phone) just grows the section.
 -->
 <section
-  id="about"
-  aria-labelledby="about-heading"
+  aria-labelledby="personal-background-heading"
   class="relative isolate flex min-h-svh flex-col"
 >
   <Backdrop />
@@ -43,7 +42,7 @@ const { primary, secondary } = profile.cta;
       <!-- The Backdrop's leaves are steered clear of the name and headline. -->
       <div data-backdrop-clear class="w-fit">
         <!-- -ml cancels the big bold first glyph's side bearing, so its ink lines up with the text below. -->
-        <h1 id="about-heading" class="-ml-[0.05em] text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
+        <h1 id="personal-background-heading" class="-ml-[0.05em] text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
         <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
       </div>
       <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">

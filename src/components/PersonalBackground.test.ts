@@ -44,13 +44,16 @@ const linkAttributes = (a: { textContent: string | null; getAttribute(name: stri
   name: a.getAttribute("aria-label"),
 });
 
+/** The Personal background's own section, found by the heading that labels it. */
+const SECTION = 'section[aria-labelledby="personal-background-heading"]';
+
 describe("Personal background", () => {
   it("has the site menu and theme toggle as its top row", async () => {
     const page = await render(PersonalBackground, { profile });
 
-    const hero = page.querySelector("section#about");
-    const first = hero?.querySelector(":scope > [data-site-nav]");
-    expect(first?.querySelector('nav[aria-label="Site"] a')?.getAttribute("href")).toBe("#about");
+    const personalBackground = page.querySelector(SECTION);
+    const first = personalBackground?.querySelector(":scope > [data-site-nav]");
+    expect(first?.querySelector('nav[aria-label="Site"] a')?.getAttribute("href")).toBe("/projects/");
     expect(first?.querySelector("button[data-theme-toggle]")).not.toBeNull();
   });
 
@@ -69,11 +72,11 @@ describe("Personal background", () => {
 
   it("shows the Photo after the text, as decoration the name already explains", async () => {
     const page = await render(PersonalBackground, { profile: { ...profile, photo: samplePhoto as ImageMetadata } });
-    const photo = page.querySelector("#about img[data-photo]");
+    const photo = page.querySelector(`${SECTION} img[data-photo]`);
 
     expect(photo?.getAttribute("alt")).toBe("");
     expect(photo?.compareDocumentPosition(page.querySelector("h1")!)).toBe(2); // DOCUMENT_POSITION_PRECEDING
-    expect(photo?.compareDocumentPosition(page.querySelector("#about ul")!)).toBe(2);
+    expect(photo?.compareDocumentPosition(page.querySelector(`${SECTION} ul`)!)).toBe(2);
     expect(page.querySelector("[data-backdrop-clear] img[data-photo]")).toBeNull(); // the leaves avoid only the name and headline
   });
 
@@ -96,7 +99,7 @@ describe("Personal background", () => {
 describe("Backdrop", () => {
   it("sits inside the Personal background, hidden from assistive tech, with a fallback per theme", async () => {
     const page = await render(PersonalBackground, { profile });
-    const backdrop = page.querySelector("#about [aria-hidden='true']");
+    const backdrop = page.querySelector(`${SECTION} [aria-hidden='true']`);
     const style = backdrop?.getAttribute("style") ?? "";
 
     expect(backdrop?.querySelector("[data-backdrop-fallback]")).not.toBeNull();

@@ -82,13 +82,6 @@
     --theme-code-fn: #1d5a87;
   }
 
-  /* In-page links (the nav's About link) scroll smoothly, and jump when reduced motion is preferred. */
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
-  }
-
   /* A visible keyboard focus state for any interactive element that doesn't set its own. */
   :focus-visible {
     outline: 2px solid var(--color-fg);

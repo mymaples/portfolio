@@ -15,8 +15,8 @@ const content = (tags: MetaTag[], key: string) =>
 describe("Page metadata", () => {
   it("derives the canonical URL from the site config", () => {
     expect(pageMeta(input).canonical).toBe("https://mymaples.com/");
-    expect(pageMeta({ ...input, site: "https://example.org", pathname: "/about/" }).canonical).toBe(
-      "https://example.org/about/",
+    expect(pageMeta({ ...input, site: "https://example.org", pathname: "/projects/" }).canonical).toBe(
+      "https://example.org/projects/",
     );
   });
 

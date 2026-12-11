@@ -8,15 +8,15 @@ beforeAll(async () => {
   container = await AstroContainer.create();
 });
 
-async function render(props?: { home?: boolean }) {
-  const html = await container.renderToString(SiteNav, { props });
+async function render() {
+  const html = await container.renderToString(SiteNav);
   const { document } = new Window();
   document.body.innerHTML = html;
   return document;
 }
 
 describe("Site nav", () => {
-  it("links to About, Projects and Scripts, in that order", async () => {
+  it("links to Projects and Scripts, in that order", async () => {
     const page = await render();
 
     const links = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => ({
@@ -24,7 +24,6 @@ describe("Site nav", () => {
       href: a.getAttribute("href"),
     }));
     expect(links).toEqual([
-      { text: "About", href: "#about" },
       { text: "Projects", href: "/projects/" },
       { text: "Scripts", href: "/scripts/" },
     ]);
@@ -64,12 +63,5 @@ describe("Site nav", () => {
     expect(moon?.getAttribute("class")).toContain("dark:hidden");
     expect(sun?.getAttribute("aria-hidden")).toBe("true");
     expect(moon?.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  it("off the home page, links back to the Personal background", async () => {
-    const page = await render({ home: false });
-
-    const hrefs = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/#about", "/projects/", "/scripts/"]);
   });
 });
