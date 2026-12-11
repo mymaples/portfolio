@@ -2,7 +2,7 @@
 
 ## Portfolio
 
-The owner's personal site: a home page, a Projects page at `/projects/`, an Interests page at `/interests/` and the Case library. The home page is the Personal background. It has no posts.
+The owner's personal site: a home page, a Projects page at `/projects/` and the Case library. The home page is the Personal background. It has no posts.
 
 _Avoid_: blog, website (when you mean this site specifically)
 
@@ -39,12 +39,6 @@ The static image shown in place of the Backdrop: on small screens, when the Visi
 ## CTA
 
 The call to action at the end of the Personal background. Its primary action takes the Visitor to the Projects page.
-
-## Interests
-
-The page at `/interests/`: short phrases about what the Owner pursues outside their Projects, in the order written. Its nav label is "Interests". There is always at least one.
-
-_Avoid_: hobbies, about me
 
 ## Profile link
 

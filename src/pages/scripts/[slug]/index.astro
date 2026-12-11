@@ -3,11 +3,9 @@ import type { GetStaticPaths } from "astro";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import CaseTags from "../../../components/CaseTags.astro";
 import InlineCode from "../../../components/InlineCode.astro";
-import SiteFooter from "../../../components/SiteFooter.astro";
 import SiteNav from "../../../components/SiteNav.astro";
 import type { Case } from "../../../lib/case-catalogue";
 import { getCases } from "../../../lib/cases";
-import { profile } from "../../../lib/profile";
 
 export const getStaticPaths = (() =>
   getCases().map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
@@ -18,7 +16,6 @@ interface Props {
 
 const { item } = Astro.props;
 const { script } = item;
-const buildYear = new Date().getFullYear();
 const title = `${item.title} — Troubleshooting cases`;
 const { steps } = item;
 const safetyLists = [
@@ -161,7 +158,6 @@ const button =
       </div>
     </article>
   </main>
-  <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>
 
 <script>

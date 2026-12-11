@@ -12,7 +12,6 @@
       "secondary": [{ "profileLink": "github" }]
     }
   },
-  "interests": ["Exploring computer and information technology"],
   "profileLinks": [
     { "id": "github", "label": "GitHub", "url": "https://github.com/mymaples" }
   ],

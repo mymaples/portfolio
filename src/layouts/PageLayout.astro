@@ -1,13 +1,11 @@
 ---
 /**
  * The frame shared by the pages off the home page that list things (Projects,
- * Interests, the Case library): solid nav, a link back to the portfolio, the
- * page's heading, then the page's own content, then the footer.
+ * the Case library): solid nav, a link back to the portfolio, the
+ * page's heading, then the page's own content.
  */
 import BaseLayout from "./BaseLayout.astro";
-import SiteFooter from "../components/SiteFooter.astro";
 import SiteNav from "../components/SiteNav.astro";
-import { profile } from "../lib/profile";
 
 interface Props {
   /** The page's `<h1>`. */
@@ -19,7 +17,6 @@ interface Props {
 }
 
 const { heading, title, description, noindex = false } = Astro.props;
-const buildYear = new Date().getFullYear();
 ---
 
 <BaseLayout title={title} description={description} imageAlt={title} noindex={noindex}>
@@ -34,5 +31,4 @@ const buildYear = new Date().getFullYear();
     <h1 class="mt-4 text-4xl font-bold tracking-tight text-balance sm:text-5xl">{heading}</h1>
     <slot />
   </main>
-  <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>

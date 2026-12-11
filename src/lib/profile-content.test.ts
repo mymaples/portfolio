@@ -11,7 +11,6 @@ function entry({
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/owner" },
   ] as Record<string, unknown>[],
   personalBackground = {} as Record<string, unknown>,
-  interests = ["Home labs", "Keyboards"] as unknown,
   seo = { description: "Portfolio of a frontend developer." } as unknown,
 } = {}) {
   return {
@@ -22,7 +21,6 @@ function entry({
       cta: { primary: { label: "View my projects", href: "/projects/" }, secondary },
       ...personalBackground,
     },
-    interests,
     profileLinks,
     seo,
   };
@@ -150,17 +148,6 @@ describe("Profile content", () => {
     const resolveMissing = () =>
       resolveProfile(entry({ personalBackground: { photo: "gone.jpg" } }), { resolveImage: () => undefined });
     expect(resolveMissing).toThrow('`personalBackground.photo` file "gone.jpg" does not exist in src/img/');
-  });
-
-  it("resolves the Interests in the order written", () => {
-    expect(resolveProfile(entry()).interests).toEqual(["Home labs", "Keyboards"]);
-  });
-
-  it("rejects missing, empty or blank Interests", () => {
-    const { interests: _interests, ...withoutInterests } = entry();
-    expect(problemsOf(withoutInterests)).toEqual(["`interests` is required"]);
-    expect(problemsOf(entry({ interests: [] }))).toEqual(["`interests` must list at least one Interest"]);
-    expect(problemsOf(entry({ interests: [" "] }))).toEqual(["`interests item 1` must not be empty"]);
   });
 
   it("resolves the SEO description", () => {

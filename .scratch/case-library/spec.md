@@ -43,7 +43,7 @@ Changed by the Owner later the same day (2026-12-11), after the library was buil
 **Goals**
 - A client gets the story in 30 seconds: problem → how it was found → result → how to reach the Owner.
 - The safety facts are visible: what the script does and never does, admin rights, how to check the download.
-- The pages look and behave like the rest of the Portfolio (theme toggle, nav, footer, colours).
+- The pages look and behave like the rest of the Portfolio (theme toggle, nav, colours).
 - Build fails with one clear message if a case is invalid (same rule as the Project catalogue).
 
 **Non-goals (this project)**

@@ -1,17 +1,17 @@
 # Project: mymaples-portfolio
 
-_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts and the move of Projects and Interests to their own pages updated 2026-12-11._
+_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page and the removal of Interests updated 2026-12-11._
 
 ## Overview
 
-This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/`, an Interests page at `/interests/` and the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships). The home page is the Personal background ("About"). Behind it sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/` and the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships). The home page is the Personal background ("About"). Behind it sits an optional Three.js scene of falling maple leaves, called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 
 | Category | Technology |
 | --- | --- |
 | Language | TypeScript 6 (`astro/tsconfigs/strict`) |
-| Framework | Astro 7, `output: "static"`: the home page, the Projects and Interests pages, the Case library home and one page per Case |
+| Framework | Astro 7, `output: "static"`: the home page, the Projects page, the Case library home and one page per Case |
 | Styling | Tailwind CSS 4 via `@tailwindcss/vite`, with colour names like `bg-page` and `text-fg-muted` that change with the theme |
 | 3D | Three.js 0.170, loaded only when needed (lazy) |
 | Content | JSON files in `src/data/` and Case folders in `src/content/cases/`, checked with Zod (`astro/zod`) |
@@ -25,8 +25,8 @@ This is a fully static developer portfolio served at `https://mymaples.com`: a h
 ```
 src/data/*.json ──► src/lib (pure, testable) ──► Astro adapters ──► components ──► pages/index.astro,
  projects.json       project-catalogue.ts         projects.ts (getCollection
- profile.json        profile-content.ts            + image glob)                   pages/projects/,
-                                                   profile.ts                      pages/interests/
+ profile.json        profile-content.ts            + image glob)                   pages/projects/
+                                                   profile.ts
                      Any invalid entry throws ──► the build fails
 
 src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import.meta.glob ?raw) ──► pages/scripts/
@@ -41,12 +41,12 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 ## Key Directories
 
 - `src/pages/index.astro` – the home page: the Personal background
-- `src/pages/projects/index.astro`, `src/pages/interests/index.astro` – the Projects and Interests pages
+- `src/pages/projects/index.astro` – the Projects page
 - `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`) and the theme script
-- `src/layouts/PageLayout.astro` – the frame of the Projects, Interests and Case library pages: solid nav, back link, heading, footer
-- `src/components/` – Nav, PersonalBackground, ProjectCard, Footer, Backdrop and ContentLink (which handles links that open in a new tab)
+- `src/layouts/PageLayout.astro` – the frame of the Projects and Case library pages: solid nav, back link, heading
+- `src/components/` – Nav, PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
 - `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`)
 - `src/assets/projects/` – project preview images, referenced by file name in `projects.json`
@@ -59,7 +59,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 ## Entry Points
 
-- Pages: `src/pages/index.astro`, `src/pages/projects/`, `src/pages/interests/`, `src/pages/scripts/`
+- Pages: `src/pages/index.astro`, `src/pages/projects/`, `src/pages/scripts/`
 - Content collection: `src/content.config.ts`
 - Backdrop island: `src/components/Backdrop.astro`, which loads `src/lib/maple/scene.ts`
 - Tests: `src/**/*.test.ts`

@@ -1,6 +1,6 @@
 /**
  * Profile content: owns the schema for the Owner's own content (the Personal
- * background, the Interests and the Profile links) and turns the raw data into
+ * background and the Profile links) and turns the raw data into
  * the shape the page renders. Components depend only on `Profile`, never on `ProfileEntry`.
  *
  * Every check lives here: the schema, duplicate Profile link `id`s, CTA
@@ -74,12 +74,6 @@ export const profileEntrySchema = object({
       secondary: z.array(ctaLinkSchema, { error: "must be a list of CTA links" }),
     }),
   }),
-  /** Short phrases, shown on the Interests page in the order written. */
-  interests: z
-    .array(requiredText, {
-      error: (issue) => (issue.input === undefined ? "is required" : "must be a list of Interests"),
-    })
-    .min(1, "must list at least one Interest"),
   profileLinks: z
     .array(profileLinkSchema, { error: "must be a list of Profile links" })
     .min(1, "must list at least one Profile link"),
@@ -119,8 +113,6 @@ export interface Profile<Image = unknown> {
   cta: { primary: Link; secondary: Link[] };
   /** In the order written. The CTA links to them. */
   profileLinks: ProfileLink[];
-  /** In the order written. Never empty. */
-  interests: string[];
   /** The page's meta and link-preview description. */
   seo: { description: string };
 }
@@ -156,7 +148,7 @@ export function resolveProfile(
   if (!result.success) {
     throw new ProfileContentError(result.error.issues.map(describeIssue));
   }
-  const { personalBackground, interests, profileLinks: rawLinks, seo } = result.data;
+  const { personalBackground, profileLinks: rawLinks, seo } = result.data;
   const { name } = personalBackground;
   const problems: string[] = [];
 
@@ -211,7 +203,6 @@ export function resolveProfile(
       secondary,
     },
     profileLinks,
-    interests,
     seo,
   };
 }

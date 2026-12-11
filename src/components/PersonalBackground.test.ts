@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { ImageMetadata } from "astro";
 import { resolveProfile } from "../lib/profile-content";
 import PersonalBackground from "./PersonalBackground.astro";
-import SiteFooter from "./SiteFooter.astro";
 import samplePhoto from "./__fixtures__/card-image.png";
 
 const profile = resolveProfile({
@@ -21,7 +20,6 @@ const profile = resolveProfile({
     { id: "github", label: "GitHub", url: "https://github.com/owner" },
     { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/owner" },
   ],
-  interests: ["Home labs"],
   seo: { description: "Portfolio of a frontend developer." },
 });
 
@@ -83,16 +81,6 @@ describe("Personal background", () => {
         name: "Ada Owner on GitHub (opens in a new tab)",
       },
     ]);
-  });
-});
-
-describe("Site footer", () => {
-  it("shows the build year, the Owner's name and a colophon, and nothing to click", async () => {
-    const page = await render(SiteFooter, { profile, year: 2026 });
-
-    expect(page.body.textContent).toContain("© 2026 Ada Owner");
-    expect(page.body.textContent).toContain("Built with Astro");
-    expect(page.querySelectorAll("a")).toHaveLength(0);
   });
 });
 

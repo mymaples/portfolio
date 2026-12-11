@@ -16,7 +16,7 @@ async function render(props?: { home?: boolean }) {
 }
 
 describe("Site nav", () => {
-  it("links to About, Projects, Interests and Scripts, in that order", async () => {
+  it("links to About, Projects and Scripts, in that order", async () => {
     const page = await render();
 
     const links = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => ({
@@ -26,7 +26,6 @@ describe("Site nav", () => {
     expect(links).toEqual([
       { text: "About", href: "#about" },
       { text: "Projects", href: "/projects/" },
-      { text: "Interests", href: "/interests/" },
       { text: "Scripts", href: "/scripts/" },
     ]);
   });
@@ -69,7 +68,7 @@ describe("Site nav", () => {
     const page = await render({ home: false });
 
     const hrefs = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/#about", "/projects/", "/interests/", "/scripts/"]);
+    expect(hrefs).toEqual(["/#about", "/projects/", "/scripts/"]);
     expect(page.querySelector("[data-site-nav]")?.getAttribute("data-solid")).toBe("true");
   });
 });

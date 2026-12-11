@@ -1,11 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PersonalBackground from "../components/PersonalBackground.astro";
-import SiteFooter from "../components/SiteFooter.astro";
 import SiteNav from "../components/SiteNav.astro";
 import { profile } from "../lib/profile";
 
-const buildYear = new Date().getFullYear();
 const title = `${profile.name} — ${profile.headline}`;
 ---
 
@@ -14,13 +12,12 @@ const title = `${profile.name} — ${profile.headline}`;
   <main>
     <PersonalBackground profile={profile} />
   </main>
-  <SiteFooter profile={profile} year={buildYear} />
 </BaseLayout>
 
 <script>
   import { movedSectionHref } from "../lib/site-nav";
 
-  // Old links to the Projects and Interests sections go to the pages that replaced them.
+  // Old links to the Projects section go to the page that replaced it.
   const moved = movedSectionHref(location.hash);
   if (moved) location.replace(moved);
 </script>
