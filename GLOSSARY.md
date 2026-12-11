@@ -28,7 +28,7 @@ _Avoid_: avatar, headshot, profile picture
 
 ## Backdrop
 
-The ambient, purely decorative animated scene behind the Personal background and the nav while the Visitor is at the top of the page. It never carries content.
+The ambient, purely decorative animated scene behind the Personal background, including the nav at its top. It never carries content.
 
 _Avoid_: hero animation, background, canvas
 

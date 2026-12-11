@@ -1,14 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PersonalBackground from "../components/PersonalBackground.astro";
-import SiteNav from "../components/SiteNav.astro";
 import { profile } from "../lib/profile";
 
 const title = `${profile.name} — ${profile.headline}`;
 ---
 
 <BaseLayout title={title} description={profile.seo.description} imageAlt={title}>
-  <SiteNav />
   <main>
     <PersonalBackground profile={profile} />
   </main>

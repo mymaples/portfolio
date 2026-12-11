@@ -2,7 +2,7 @@
 import { navLinks } from "../lib/site-nav";
 
 interface Props {
-  /** False on pages other than the home page: the About link goes back to the home page and the nav starts solid. */
+  /** False on pages other than the home page: the About link goes back to the home page. */
   home?: boolean;
 }
 
@@ -11,23 +11,19 @@ const links = navLinks({ home });
 ---
 
 <!--
-  Fixed to the top on every screen size. Transparent over the Personal
-  background, solid once scrolled past it (data-solid, set by the script
-  below). The nav height is --nav-height, which global.css also uses as the
-  scroll padding so the Personal background lands below the nav.
+  The menu and theme toggle. Not fixed: it sits at the top of the page and
+  scrolls away with it. On the home page it is the top row of the Personal
+  background (PersonalBackground.astro), over the Backdrop; on other pages it
+  is the first thing on the page. No background of its own.
 -->
-<header
-  data-site-nav
-  data-solid={home ? "false" : "true"}
-  class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color] duration-200 motion-reduce:transition-none data-[solid=true]:border-line data-[solid=true]:bg-page/90 data-[solid=true]:backdrop-blur"
->
+<header data-site-nav class="relative z-10">
   <!--
     From sm up, three columns: an empty left one balances the theme toggle on
     the right, so the links sit in the centre of the page. Below sm there is no
     room for that: the links sit on the left in smaller type, so all four and
     the toggle fit on a 320px screen.
   -->
-  <div class="mx-auto grid h-(--nav-height) max-w-5xl grid-cols-[auto_1fr] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
+  <div class="mx-auto grid h-16 max-w-5xl grid-cols-[auto_1fr] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
     <nav aria-label="Site" class="sm:col-start-2">
       <ul class="flex items-center sm:gap-2">
         {
@@ -87,12 +83,7 @@ const links = navLinks({ home });
 </header>
 
 <script>
-  import { trackNavBackground } from "../lib/nav-background";
   import { switchThemeFrom } from "../lib/theme-transition";
-
-  const nav = document.querySelector<HTMLElement>("[data-site-nav]");
-  const about = document.getElementById("about");
-  if (nav && about) trackNavBackground(nav, about);
 
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", (event) => {
     switchThemeFrom(event.currentTarget as Element);

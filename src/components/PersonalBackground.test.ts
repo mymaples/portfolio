@@ -45,6 +45,15 @@ const linkAttributes = (a: { textContent: string | null; getAttribute(name: stri
 });
 
 describe("Personal background", () => {
+  it("has the site menu and theme toggle as its top row", async () => {
+    const page = await render(PersonalBackground, { profile });
+
+    const hero = page.querySelector("section#about");
+    const first = hero?.querySelector(":scope > [data-site-nav]");
+    expect(first?.querySelector('nav[aria-label="Site"] a')?.getAttribute("href")).toBe("#about");
+    expect(first?.querySelector("button[data-theme-toggle]")).not.toBeNull();
+  });
+
   it("shows the name as the page heading, then the headline", async () => {
     const page = await render(PersonalBackground, { profile });
 
@@ -71,7 +80,7 @@ describe("Personal background", () => {
   it("ends in the CTA: Projects in the same tab, then the GitHub Profile link in a new tab", async () => {
     const page = await render(PersonalBackground, { profile });
 
-    expect([...page.querySelectorAll("a")].map(linkAttributes)).toEqual([
+    expect([...page.querySelectorAll('[aria-label="Next steps"] a')].map(linkAttributes)).toEqual([
       { text: "View my projects", href: "/projects/", target: null, rel: null, name: null },
       {
         text: "GitHub",

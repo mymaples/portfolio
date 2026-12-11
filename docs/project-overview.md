@@ -45,7 +45,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 - `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`) and the theme script
-- `src/layouts/PageLayout.astro` – the frame of the Projects and Case library pages: solid nav, back link, heading
+- `src/layouts/PageLayout.astro` – the frame of the Projects and Case library pages: site nav, back link, heading
 - `src/components/` – Nav, PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
 - `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`)

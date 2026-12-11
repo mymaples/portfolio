@@ -37,15 +37,10 @@
 }
 
 @layer base {
-  :root {
-    /* Height of the fixed nav (SiteNav.astro). */
-    --nav-height: 4rem;
-  }
-
   :root,
   [data-theme="dark"] {
     color-scheme: dark;
-    --theme-page: var(--color-neutral-950); /* page and solid nav background */
+    --theme-page: var(--color-neutral-950); /* page background */
     --theme-surface: color-mix(in oklab, var(--color-neutral-900) 40%, transparent); /* cards */
     --theme-raised: var(--color-neutral-800); /* hover backgrounds */
     --theme-fg: var(--color-neutral-100); /* body text, headings, focus outlines */
@@ -87,11 +82,6 @@
     --theme-code-fn: #1d5a87;
   }
 
-  /* In-page links land below the fixed nav instead of under it. */
-  html {
-    scroll-padding-top: var(--nav-height);
-  }
-
   /* In-page links (the nav's About link) scroll smoothly, and jump when reduced motion is preferred. */
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -121,10 +111,10 @@
   is set while it animates, to one of two modes:
 
   - reveal: a View Transition. The new page grows over a snapshot of the old
-    one as a circle from the toggle. The hero (#about) and the fixed nav are
-    left out of the snapshot and shown live, because a snapshot would freeze
-    the Backdrop's falling leaves: in the hero the sky grows its own circle,
-    and the hero's and the nav's colours fade over the same 600ms.
+    one as a circle from the toggle. The hero (#about, with the site nav in
+    it) is left out of the snapshot and shown live, because a snapshot would
+    freeze the Backdrop's falling leaves: in the hero the sky grows its own
+    circle, and the hero's colours fade over the same 600ms.
   - fade: no View Transitions. Only the sky grows as a circle, and every
     colour on the page fades to the new theme.
 
@@ -150,7 +140,7 @@
 @property --theme-code-fn { syntax: "<color>"; inherits: true; initial-value: transparent; }
 
 [data-theme-switching="fade"],
-[data-theme-switching="reveal"] :is(#about, [data-site-nav]) {
+[data-theme-switching="reveal"] #about {
   transition-property: --theme-page, --theme-surface, --theme-raised, --theme-fg, --theme-fg-soft,
     --theme-fg-muted, --theme-line, --theme-line-strong, --theme-accent, --theme-on-accent, --theme-glass,
     --theme-code-bg, --theme-code-fg, --theme-code-com, --theme-code-str, --theme-code-kw, --theme-code-var, --theme-code-fn;
@@ -161,9 +151,6 @@
 [data-theme-switching="reveal"] #about {
   view-transition-name: hero;
 }
-[data-theme-switching="reveal"] [data-site-nav] {
-  view-transition-name: site-nav;
-}
 
 /* The page: the new one is clipped to the growing circle (by script) over the old. */
 ::view-transition-old(root),
@@ -172,15 +159,12 @@
   mix-blend-mode: normal;
 }
 
-/* The hero and the nav: live, never a snapshot, never moved. */
+/* The hero: live, never a snapshot, never moved. */
 ::view-transition-group(hero),
-::view-transition-group(site-nav),
-::view-transition-new(hero),
-::view-transition-new(site-nav) {
+::view-transition-new(hero) {
   animation: none;
 }
-::view-transition-old(hero),
-::view-transition-old(site-nav) {
+::view-transition-old(hero) {
   display: none;
 }
 

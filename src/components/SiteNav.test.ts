@@ -30,10 +30,12 @@ describe("Site nav", () => {
     ]);
   });
 
-  it("starts transparent, before the Visitor has scrolled", async () => {
+  it("scrolls with the page instead of staying fixed to the top", async () => {
     const page = await render();
 
-    expect(page.querySelector("[data-site-nav]")?.getAttribute("data-solid")).toBe("false");
+    const nav = page.querySelector("[data-site-nav]");
+    expect(nav?.getAttribute("class")).not.toMatch(/\b(fixed|sticky)\b/);
+    expect(nav?.hasAttribute("data-solid")).toBe(false);
   });
 
   it("has a theme toggle button naming the action for each theme", async () => {
@@ -64,11 +66,10 @@ describe("Site nav", () => {
     expect(moon?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("off the home page, links back to the Personal background and starts solid", async () => {
+  it("off the home page, links back to the Personal background", async () => {
     const page = await render({ home: false });
 
     const hrefs = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(["/#about", "/projects/", "/scripts/"]);
-    expect(page.querySelector("[data-site-nav]")?.getAttribute("data-solid")).toBe("true");
   });
 });
