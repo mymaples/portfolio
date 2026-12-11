@@ -1,15 +1,23 @@
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { resolveCases, type Case, type CaseFolder } from "./case-catalogue";
 
 /**
  * Each Case is a folder in `src/content/cases/<slug>/`: a `case.json` and
  * exactly one `.ps1` or `.sh` Script.
+ *
+ * Vite bundles the files at build time, so no file system is needed when
+ * pages render. On Cloudflare the adapter renders pages inside workerd, where
+ * `node:fs` cannot read the repo. Files come in as text: a Script must be
+ * ASCII, so encoding the text gives back the exact bytes on disk, and a
+ * non-ASCII Script still fails the catalogue's ASCII check.
  */
-const CASES_DIR = path.resolve(process.cwd(), "src/content/cases");
+const FILES = import.meta.glob<string>("../content/cases/*/*", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 /**
- * The Cases to show in the Case library, read from disk at build time.
+ * The Cases to show in the Case library, read at build time.
  * Drafts appear in `npm run dev` only. Invalid Cases throw a
  * `CaseCatalogueError`, which fails the build.
  */
@@ -18,20 +26,22 @@ export function getCases(): Case[] {
 }
 
 function readFolders(): CaseFolder[] {
-  const entries = readdirSync(CASES_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  const folders = new Map<string, Map<string, string>>();
+  for (const [key, text] of Object.entries(FILES)) {
+    const [slug, name] = key.split("/").slice(-2);
+    const files = folders.get(slug) ?? new Map<string, string>();
+    files.set(name, text);
+    folders.set(slug, files);
+  }
 
-  return entries.map((entry) => {
-    const dir = path.join(CASES_DIR, entry.name);
-    const fileNames = readdirSync(dir, { withFileTypes: true })
-      .filter((file) => file.isFile())
-      .map((file) => file.name);
-
-    return {
-      slug: entry.name,
-      jsonText: fileNames.includes("case.json") ? readFileSync(path.join(dir, "case.json"), "utf8") : undefined,
-      files: fileNames
-        .filter((name) => name !== "case.json")
-        .map((name) => ({ name, bytes: new Uint8Array(readFileSync(path.join(dir, name))) })),
-    };
-  });
+  const encoder = new TextEncoder();
+  return [...folders.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([slug, files]) => ({
+      slug,
+      jsonText: files.get("case.json"),
+      files: [...files.entries()]
+        .filter(([name]) => name !== "case.json")
+        .map(([name, text]) => ({ name, bytes: encoder.encode(text) })),
+    }));
 }
