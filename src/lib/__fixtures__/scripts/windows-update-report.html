@@ -1,0 +1,49 @@
+<span class="t-com">&lt;#
+.SYNOPSIS
+  Read-only summary of why Windows Update keeps failing.
+.DESCRIPTION
+  Collects recent Windows Update errors from the System event log, free space
+  on C:, whether a restart is pending, and the last installed updates.
+  Changes nothing. Prints the report on screen; add -OutFile to save a copy.
+.EXAMPLE
+  .\windows-update-report.ps1 -Days 30
+#&gt;</span>
+[CmdletBinding()]
+<span class="t-kw">param</span>(
+    <span class="t-fn">[int]</span><span class="t-var">$Days</span> = <span class="t-var">14</span>,
+    <span class="t-fn">[string]</span><span class="t-var">$OutFile</span>
+)
+
+<span class="t-var">$since</span> = (<span class="t-fn">Get-Date</span>).AddDays(-<span class="t-var">$Days</span>)
+
+<span class="t-var">$failures</span> = <span class="t-fn">Get-WinEvent</span> -FilterHashtable @{
+    LogName      = <span class="t-str">'System'</span>
+    ProviderName = <span class="t-str">'Microsoft-Windows-WindowsUpdateClient'</span>
+    Level        = <span class="t-var">2</span>    <span class="t-com"># 2 = Error</span>
+    StartTime    = <span class="t-var">$since</span>
+} -ErrorAction SilentlyContinue
+
+<span class="t-var">$codes</span> = <span class="t-var">$failures</span> | <span class="t-fn">ForEach-Object</span> {
+    <span class="t-kw">if</span> (<span class="t-var">$_</span>.Message <span class="t-kw">-match</span> <span class="t-str">'0x[0-9A-Fa-f]{8}'</span>) { <span class="t-var">$Matches</span>[<span class="t-var">0</span>] }
+} | <span class="t-fn">Group-Object</span> | <span class="t-fn">Sort-Object</span> Count -Descending
+
+<span class="t-var">$freeGB</span>  = <span class="t-fn">[math]</span>::Round((<span class="t-fn">Get-PSDrive</span> -Name C).Free / <span class="t-var">1GB</span>, <span class="t-var">1</span>)
+<span class="t-var">$restart</span> = <span class="t-fn">Test-Path</span> <span class="t-str">'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'</span>
+
+<span class="t-var">$lines</span> = @(
+    <span class="t-str">"Windows Update report, $(Get-Date -Format 'yyyy-MM-dd HH:mm')"</span>
+    <span class="t-str">"Failed installs, last $Days days : $(@($failures).Count)"</span>
+    <span class="t-str">"Free space on C:                : $freeGB GB"</span>
+    <span class="t-str">"Restart pending                 : $restart"</span>
+    <span class="t-str">''</span>
+    <span class="t-str">'Most common error codes:'</span>
+)
+<span class="t-var">$lines</span> += <span class="t-var">$codes</span> | <span class="t-fn">ForEach-Object</span> { <span class="t-str">'  {0}  x{1}'</span> <span class="t-kw">-f</span> <span class="t-var">$_</span>.Name, <span class="t-var">$_</span>.Count }
+<span class="t-var">$lines</span> += <span class="t-str">''</span>
+<span class="t-var">$lines</span> += <span class="t-str">'Last 5 installed updates:'</span>
+<span class="t-var">$lines</span> += <span class="t-fn">Get-HotFix</span> | <span class="t-fn">Sort-Object</span> InstalledOn -Descending |
+          <span class="t-fn">Select-Object</span> -First <span class="t-var">5</span> |
+          <span class="t-fn">ForEach-Object</span> { <span class="t-str">'  {0}  {1:yyyy-MM-dd}'</span> <span class="t-kw">-f</span> <span class="t-var">$_</span>.HotFixID, <span class="t-var">$_</span>.InstalledOn }
+
+<span class="t-var">$lines</span>
+<span class="t-kw">if</span> (<span class="t-var">$OutFile</span>) { <span class="t-var">$lines</span> | <span class="t-fn">Set-Content</span> -Path <span class="t-var">$OutFile</span> -Encoding UTF8 }

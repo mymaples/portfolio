@@ -1,0 +1,97 @@
+<span class="t-com">#!/usr/bin/env bash</span>
+<span class="t-com"># ssh-login-check.sh - read-only. Run it on the computer that CAN'T log in.</span>
+<span class="t-com"># Checks, in order: name lookup, the SSH port, local key permissions, and what</span>
+<span class="t-com"># the server says during one non-interactive login attempt. Changes nothing.</span>
+<span class="t-com"># Works on Linux and macOS, and follows ~/.ssh/config like ssh itself does.</span>
+<span class="t-com"># Usage: bash ssh-login-check.sh user@server.example.com [port]</span>
+<span class="t-kw">set</span> -u
+
+target=<span class="t-str">"${1:?usage: bash $0 user@host [port]}"</span>
+port_arg=<span class="t-str">"${2:-}"</span>
+
+<span class="t-com"># Pass -p only when a port was given, so a Port line in ~/.ssh/config still counts.</span>
+<span class="t-fn">ssh_cmd</span>() {
+  <span class="t-kw">if</span> [ -n <span class="t-str">"$port_arg"</span> ]; <span class="t-kw">then</span> <span class="t-fn">ssh</span> -p <span class="t-str">"$port_arg"</span> <span class="t-str">"$@"</span>; <span class="t-kw">else</span> <span class="t-fn">ssh</span> <span class="t-str">"$@"</span>; <span class="t-kw">fi</span>
+}
+
+<span class="t-com"># Ask ssh which host name and port it will really use.</span>
+settings=$(<span class="t-fn">ssh_cmd</span> -G <span class="t-str">"$target"</span> <span class="t-var">2</span>&gt;/dev/null)
+host=$(<span class="t-fn">printf</span> <span class="t-str">'%s\n'</span> <span class="t-str">"$settings"</span> | <span class="t-fn">awk</span> <span class="t-str">'$1 == "hostname" { print $2; exit }'</span>)
+port=$(<span class="t-fn">printf</span> <span class="t-str">'%s\n'</span> <span class="t-str">"$settings"</span> | <span class="t-fn">awk</span> <span class="t-str">'$1 == "port" { print $2; exit }'</span>)
+host=<span class="t-str">"${host:-${target#*@}}"</span>
+port=<span class="t-str">"${port:-${port_arg:-22}}"</span>
+<span class="t-fn">echo</span> <span class="t-str">"Checking $host, port $port (what ssh uses for $target)"</span>
+
+<span class="t-com"># An IP address needs no lookup: only digits and dots, or any colon (IPv6).</span>
+<span class="t-fn">is_ip</span>() {
+  <span class="t-kw">case</span> <span class="t-str">"$1"</span> <span class="t-kw">in</span> *:*) <span class="t-kw">return</span> <span class="t-var">0</span> ;; *[!0-9.]*) <span class="t-kw">return</span> <span class="t-var">1</span> ;; *) <span class="t-kw">return</span> <span class="t-var">0</span> ;; <span class="t-kw">esac</span>
+}
+
+<span class="t-com"># Linux has getent; macOS has dscacheutil.</span>
+<span class="t-fn">resolves</span>() {
+  <span class="t-kw">if</span> <span class="t-fn">command</span> -v <span class="t-fn">getent</span> &gt;/dev/null <span class="t-var">2</span>&gt;&amp;<span class="t-var">1</span>; <span class="t-kw">then</span> <span class="t-fn">getent</span> hosts <span class="t-str">"$1"</span> &gt;/dev/null
+  <span class="t-kw">else</span> <span class="t-fn">dscacheutil</span> -q host -a name <span class="t-str">"$1"</span> <span class="t-var">2</span>&gt;/dev/null | <span class="t-fn">grep</span> -q address
+  <span class="t-kw">fi</span>
+}
+
+<span class="t-com"># Try a TCP connection and give up after 5 seconds. Needs no extra tools.</span>
+<span class="t-fn">port_open</span>() {
+  <span class="t-fn">bash</span> -c <span class="t-str">'exec 3&lt;&gt;"/dev/tcp/$1/$2"'</span> _ <span class="t-str">"$1"</span> <span class="t-str">"$2"</span> <span class="t-var">2</span>&gt;/dev/null &amp;
+  <span class="t-kw">local</span> pid=<span class="t-var">$!</span>
+  ( <span class="t-fn">sleep</span> <span class="t-var">5</span>; <span class="t-fn">kill</span> <span class="t-str">"$pid"</span> ) &gt;/dev/null <span class="t-var">2</span>&gt;&amp;<span class="t-var">1</span> &amp;
+  <span class="t-kw">local</span> watcher=<span class="t-var">$!</span>
+  <span class="t-fn">wait</span> <span class="t-str">"$pid"</span>
+  <span class="t-kw">local</span> rc=<span class="t-var">$?</span>
+  <span class="t-fn">kill</span> <span class="t-str">"$watcher"</span> <span class="t-var">2</span>&gt;/dev/null
+  <span class="t-kw">return</span> <span class="t-str">"$rc"</span>
+}
+
+<span class="t-com"># File mode as a number such as 600: GNU stat first, then macOS stat.</span>
+<span class="t-fn">mode_of</span>() {
+  <span class="t-fn">stat</span> -c <span class="t-str">'%a'</span> <span class="t-str">"$1"</span> <span class="t-var">2</span>&gt;/dev/null || <span class="t-fn">stat</span> -f <span class="t-str">'%Lp'</span> <span class="t-str">"$1"</span>
+}
+
+<span class="t-fn">echo</span> <span class="t-str">"== 1. Name lookup =="</span>
+<span class="t-kw">if</span> <span class="t-fn">is_ip</span> <span class="t-str">"$host"</span>; <span class="t-kw">then</span>
+  <span class="t-fn">echo</span> <span class="t-str">"OK:   $host is an IP address, so there is no name to look up"</span>
+<span class="t-kw">elif</span> <span class="t-fn">resolves</span> <span class="t-str">"$host"</span>; <span class="t-kw">then</span>
+  <span class="t-fn">echo</span> <span class="t-str">"OK:   $host resolves"</span>
+<span class="t-kw">else</span>
+  <span class="t-fn">echo</span> <span class="t-str">"FAIL: $host does not resolve. Check the name or your DNS."</span>
+<span class="t-kw">fi</span>
+
+<span class="t-fn">echo</span> <span class="t-str">"== 2. Port $port =="</span>
+<span class="t-kw">if</span> <span class="t-fn">port_open</span> <span class="t-str">"$host"</span> <span class="t-str">"$port"</span>; <span class="t-kw">then</span>
+  <span class="t-fn">echo</span> <span class="t-str">"OK:   port $port is open"</span>
+<span class="t-kw">else</span>
+  <span class="t-fn">echo</span> <span class="t-str">"FAIL: can't reach port $port. Check the firewall, VPN or port number."</span>
+<span class="t-kw">fi</span>
+
+<span class="t-fn">echo</span> <span class="t-str">"== 3. Local key files =="</span>
+ssh_dir=<span class="t-str">"$HOME/.ssh"</span>
+<span class="t-kw">if</span> [ -d <span class="t-str">"$ssh_dir"</span> ]; <span class="t-kw">then</span>
+  perms=$(<span class="t-fn">mode_of</span> <span class="t-str">"$ssh_dir"</span>)
+  <span class="t-kw">if</span> [ <span class="t-str">"$perms"</span> = <span class="t-str">"700"</span> ]; <span class="t-kw">then</span> <span class="t-fn">echo</span> <span class="t-str">"OK:   ~/.ssh is 700"</span>
+  <span class="t-kw">else</span> <span class="t-fn">echo</span> <span class="t-str">"WARN: ~/.ssh is $perms (should be 700)"</span>; <span class="t-kw">fi</span>
+  <span class="t-kw">for</span> key <span class="t-kw">in</span> <span class="t-str">"$ssh_dir"</span>/id_*; <span class="t-kw">do</span>
+    [ -e <span class="t-str">"$key"</span> ] || continue
+    <span class="t-kw">case</span> <span class="t-str">"$key"</span> <span class="t-kw">in</span> *.pub) continue ;; <span class="t-kw">esac</span>
+    kp=$(<span class="t-fn">mode_of</span> <span class="t-str">"$key"</span>)
+    <span class="t-com"># ssh refuses a private key that other users can read; 600 and 400 are both fine.</span>
+    <span class="t-kw">case</span> <span class="t-str">"$kp"</span> <span class="t-kw">in</span>
+      *00) <span class="t-fn">echo</span> <span class="t-str">"OK:   $(basename "</span><span class="t-var">$key</span><span class="t-str">") is $kp"</span> ;;
+      *)   <span class="t-fn">echo</span> <span class="t-str">"WARN: $(basename "</span><span class="t-var">$key</span><span class="t-str">") is $kp (should be 600 or 400)"</span> ;;
+    <span class="t-kw">esac</span>
+  <span class="t-kw">done</span>
+<span class="t-kw">else</span>
+  <span class="t-fn">echo</span> <span class="t-str">"WARN: no ~/.ssh folder, so this computer has no keys yet"</span>
+<span class="t-kw">fi</span>
+
+<span class="t-fn">echo</span> <span class="t-str">"== 4. What the server says =="</span>
+<span class="t-fn">ssh_cmd</span> -v -o BatchMode=yes -o ConnectTimeout=<span class="t-var">5</span> <span class="t-str">"$target"</span> true <span class="t-var">2</span>&gt;&amp;<span class="t-var">1</span> \
+  | <span class="t-fn">grep</span> -E <span class="t-str">'Authentications that can continue|Offering public key|Permission denied|Connection refused|Host key verification failed'</span> \
+  | <span class="t-fn">sed</span> <span class="t-str">'s/^debug1: //'</span> | <span class="t-fn">awk</span> <span class="t-str">'!seen[$0]++'</span>
+
+<span class="t-fn">echo</span>
+<span class="t-fn">echo</span> <span class="t-str">"If you see only 'publickey' and then 'Permission denied', the server"</span>
+<span class="t-fn">echo</span> <span class="t-str">"doesn't have this computer's public key yet."</span>

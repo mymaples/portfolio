@@ -1,0 +1,72 @@
+<span class="t-com">&lt;#
+.SYNOPSIS
+  Read-only network check for a Windows PC that can't reach internal sites.
+.DESCRIPTION
+  Shows adapter status, IP settings, whether the gateway answers, and whether
+  one internal and one public name resolve. Changes no settings. Output stays
+  on screen. Without -InternalHost, only the public name is looked up.
+.EXAMPLE
+  .\network-check.ps1 -InternalHost intranet.example.com
+#&gt;</span>
+[CmdletBinding()]
+<span class="t-kw">param</span>(
+    <span class="t-fn">[string]</span><span class="t-var">$InternalHost</span>,
+    <span class="t-fn">[string]</span><span class="t-var">$PublicHost</span> = <span class="t-str">'example.com'</span>
+)
+
+<span class="t-fn">Write-Host</span> <span class="t-str">'== Adapters that are up =='</span> -ForegroundColor Cyan
+<span class="t-var">$up</span> = @(<span class="t-fn">Get-NetAdapter</span> | <span class="t-fn">Where-Object</span> Status <span class="t-kw">-eq</span> <span class="t-str">'Up'</span>)
+<span class="t-kw">if</span> (<span class="t-var">$up</span>) { <span class="t-var">$up</span> | <span class="t-fn">Select-Object</span> Name, InterfaceDescription, LinkSpeed | <span class="t-fn">Format-Table</span> -AutoSize }
+<span class="t-kw">else</span>     { <span class="t-fn">Write-Host</span> <span class="t-str">'NONE: no network adapter is connected.'</span> -ForegroundColor Yellow }
+
+<span class="t-fn">Write-Host</span> <span class="t-str">'== IP settings =='</span> -ForegroundColor Cyan
+<span class="t-var">$config</span> = @(<span class="t-fn">Get-NetIPConfiguration</span> | <span class="t-fn">Where-Object</span> { <span class="t-var">$_</span>.NetAdapter.Status <span class="t-kw">-eq</span> <span class="t-str">'Up'</span> })
+<span class="t-kw">foreach</span> (<span class="t-var">$c</span> <span class="t-kw">in</span> <span class="t-var">$config</span>) {
+    <span class="t-var">$ipv4</span> = @(<span class="t-var">$c</span>.IPv4Address.IPAddress | <span class="t-fn">Where-Object</span> { <span class="t-var">$_</span> })
+    <span class="t-var">$gw</span>   = @(<span class="t-var">$c</span>.IPv4DefaultGateway.NextHop | <span class="t-fn">Where-Object</span> { <span class="t-var">$_</span> })
+    <span class="t-fn">[pscustomobject]</span>@{
+        Adapter = <span class="t-var">$c</span>.InterfaceAlias
+        IPv4    = $(<span class="t-kw">if</span> (<span class="t-var">$ipv4</span>) { <span class="t-var">$ipv4</span> <span class="t-kw">-join</span> <span class="t-str">', '</span> } <span class="t-kw">else</span> { <span class="t-str">'none'</span> })
+        Gateway = $(<span class="t-kw">if</span> (<span class="t-var">$gw</span>) { <span class="t-var">$gw</span> <span class="t-kw">-join</span> <span class="t-str">', '</span> } <span class="t-kw">else</span> { <span class="t-str">'NONE: no default gateway'</span> })
+        DNS     = <span class="t-var">$c</span>.DNSServer.ServerAddresses <span class="t-kw">-join</span> <span class="t-str">', '</span>
+    } | <span class="t-fn">Format-List</span>
+    <span class="t-kw">if</span> (<span class="t-var">$ipv4</span> <span class="t-kw">-like</span> <span class="t-str">'169.254.*'</span>) {
+        <span class="t-fn">Write-Host</span> (<span class="t-str">'{0}: 169.254.x.x means it got no address from DHCP.'</span> <span class="t-kw">-f</span> <span class="t-var">$c</span>.InterfaceAlias) -ForegroundColor Yellow
+    }
+}
+
+<span class="t-fn">Write-Host</span> <span class="t-str">'== Does the gateway answer? =='</span> -ForegroundColor Cyan
+<span class="t-var">$gateways</span> = @(<span class="t-var">$config</span>.IPv4DefaultGateway.NextHop | <span class="t-fn">Where-Object</span> { <span class="t-var">$_</span> })
+<span class="t-kw">if</span> (<span class="t-kw">-not</span> <span class="t-var">$gateways</span>) { <span class="t-fn">Write-Host</span> <span class="t-str">'NONE: no adapter has a default gateway.'</span> -ForegroundColor Yellow }
+<span class="t-kw">foreach</span> (<span class="t-var">$g</span> <span class="t-kw">in</span> <span class="t-var">$gateways</span>) {
+    <span class="t-var">$ok</span> = <span class="t-fn">Test-Connection</span> -ComputerName <span class="t-var">$g</span> -Count <span class="t-var">2</span> -Quiet
+    <span class="t-str">'{0,-16} {1}'</span> <span class="t-kw">-f</span> <span class="t-var">$g</span>, $(<span class="t-kw">if</span> (<span class="t-var">$ok</span>) { <span class="t-str">'OK'</span> } <span class="t-kw">else</span> { <span class="t-str">'NO REPLY'</span> })
+}
+
+<span class="t-fn">Write-Host</span> <span class="t-str">'== Name lookups =='</span> -ForegroundColor Cyan
+<span class="t-kw">if</span> (<span class="t-kw">-not</span> <span class="t-var">$InternalHost</span>) {
+    <span class="t-fn">Write-Host</span> <span class="t-str">'Internal name skipped: add -InternalHost with a name only your office uses.'</span> -ForegroundColor Yellow
+}
+<span class="t-var">$resolved</span> = @{}
+<span class="t-kw">foreach</span> (<span class="t-var">$name</span> <span class="t-kw">in</span> @(<span class="t-var">$InternalHost</span>, <span class="t-var">$PublicHost</span>) | <span class="t-fn">Where-Object</span> { <span class="t-var">$_</span> }) {
+    <span class="t-kw">try</span> {
+        <span class="t-var">$r</span> = <span class="t-fn">Resolve-DnsName</span> -Name <span class="t-var">$name</span> -ErrorAction Stop |
+             <span class="t-fn">Where-Object</span> Type <span class="t-kw">-eq</span> <span class="t-str">'A'</span> | <span class="t-fn">Select-Object</span> -First <span class="t-var">1</span>
+        <span class="t-var">$resolved</span>[<span class="t-var">$name</span>] = <span class="t-fn">[bool]</span><span class="t-var">$r</span>
+        <span class="t-kw">if</span> (<span class="t-var">$r</span>) { <span class="t-str">'{0,-28} {1}'</span> <span class="t-kw">-f</span> <span class="t-var">$name</span>, <span class="t-var">$r</span>.IPAddress }
+        <span class="t-kw">else</span>    { <span class="t-str">'{0,-28} FAILED: no IPv4 address found'</span> <span class="t-kw">-f</span> <span class="t-var">$name</span> }
+    } <span class="t-kw">catch</span> {
+        <span class="t-var">$resolved</span>[<span class="t-var">$name</span>] = <span class="t-var">$false</span>
+        <span class="t-str">'{0,-28} FAILED: {1}'</span> <span class="t-kw">-f</span> <span class="t-var">$name</span>, <span class="t-var">$_</span>.Exception.Message
+    }
+}
+
+<span class="t-fn">Write-Host</span> <span class="t-str">''</span>
+<span class="t-kw">if</span> (<span class="t-kw">-not</span> <span class="t-var">$gateways</span>) {
+    <span class="t-fn">Write-Host</span> <span class="t-str">'Fix the missing gateway first. Either DHCP gave this PC no address'</span> -ForegroundColor Yellow
+    <span class="t-fn">Write-Host</span> <span class="t-str">'(169.254.x.x above), or its IP settings were typed in by hand wrongly.'</span> -ForegroundColor Yellow
+} <span class="t-kw">elseif</span> (<span class="t-var">$InternalHost</span> <span class="t-kw">-and</span> <span class="t-var">$resolved</span>[<span class="t-var">$PublicHost</span>] <span class="t-kw">-and</span> <span class="t-kw">-not</span> <span class="t-var">$resolved</span>[<span class="t-var">$InternalHost</span>]) {
+    <span class="t-fn">Write-Host</span> <span class="t-str">'The public name works but the internal one fails, so this PC is'</span> -ForegroundColor Yellow
+    <span class="t-fn">Write-Host</span> <span class="t-str">'probably using the wrong DNS server. Compare the DNS line above'</span> -ForegroundColor Yellow
+    <span class="t-fn">Write-Host</span> <span class="t-str">'with the DNS servers your office uses.'</span> -ForegroundColor Yellow
+}

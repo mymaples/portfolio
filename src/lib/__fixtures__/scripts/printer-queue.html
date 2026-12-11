@@ -1,0 +1,53 @@
+<span class="t-com">&lt;#
+.SYNOPSIS
+  Clears stuck print jobs and restarts the Print Spooler service.
+.DESCRIPTION
+  CHANGES THE SYSTEM. Needs PowerShell opened with "Run as administrator".
+  Stops the Print Spooler, deletes queued job files (.SHD and .SPL) from the
+  spool folder, then starts the Spooler again. Printers, drivers and your own
+  documents are not touched. Run with -WhatIf first to see what would happen.
+.EXAMPLE
+  .\printer-queue.ps1 -WhatIf
+#&gt;</span>
+[CmdletBinding(SupportsShouldProcess)]
+<span class="t-kw">param</span>()
+
+<span class="t-var">$identity</span>  = <span class="t-fn">[Security.Principal.WindowsIdentity]</span>::GetCurrent()
+<span class="t-var">$principal</span> = <span class="t-fn">[Security.Principal.WindowsPrincipal]</span><span class="t-var">$identity</span>
+<span class="t-kw">if</span> (<span class="t-kw">-not</span> <span class="t-var">$principal</span>.IsInRole(<span class="t-fn">[Security.Principal.WindowsBuiltInRole]</span>::Administrator)) {
+    <span class="t-fn">Write-Error</span> <span class="t-str">'Open PowerShell with "Run as administrator" and try again.'</span>
+    <span class="t-kw">exit</span> <span class="t-var">1</span>
+}
+<span class="t-var">$ErrorActionPreference</span> = <span class="t-str">'Stop'</span>
+
+<span class="t-com"># Use the spool folder Windows is set to use, which an admin may have moved.</span>
+<span class="t-var">$key</span>   = <span class="t-str">'HKLM:\SYSTEM\CurrentControlSet\Control\Print\Printers'</span>
+<span class="t-var">$spool</span> = (<span class="t-fn">Get-ItemProperty</span> -LiteralPath <span class="t-var">$key</span> -ErrorAction SilentlyContinue).DefaultSpoolDirectory
+<span class="t-kw">if</span> (<span class="t-kw">-not</span> <span class="t-var">$spool</span>) { <span class="t-var">$spool</span> = <span class="t-fn">Join-Path</span> <span class="t-var">$env:SystemRoot</span> <span class="t-str">'System32\spool\PRINTERS'</span> }
+<span class="t-var">$jobs</span>  = @(<span class="t-fn">Get-ChildItem</span> -LiteralPath <span class="t-var">$spool</span> -File |
+           <span class="t-fn">Where-Object</span> Extension <span class="t-kw">-in</span> <span class="t-str">'.SHD'</span>, <span class="t-str">'.SPL'</span>)
+
+<span class="t-fn">Write-Host</span> (<span class="t-str">'Found {0} queued job file(s) in {1}'</span> <span class="t-kw">-f</span> <span class="t-var">$jobs</span>.Count, <span class="t-var">$spool</span>)
+
+<span class="t-kw">if</span> (<span class="t-var">$PSCmdlet</span>.ShouldProcess(<span class="t-str">'Print Spooler'</span>, <span class="t-str">'Stop service, clear queued jobs, start service'</span>)) {
+    <span class="t-var">$removed</span> = <span class="t-var">0</span>
+    <span class="t-var">$failure</span> = <span class="t-var">$null</span>
+    <span class="t-kw">try</span> {
+        <span class="t-fn">Stop-Service</span> -Name Spooler -Force
+        <span class="t-kw">foreach</span> (<span class="t-var">$job</span> <span class="t-kw">in</span> <span class="t-var">$jobs</span>) {
+            <span class="t-fn">Remove-Item</span> -LiteralPath <span class="t-var">$job</span>.FullName -Force
+            <span class="t-var">$removed</span>++
+        }
+    } <span class="t-kw">catch</span> {
+        <span class="t-var">$failure</span> = <span class="t-var">$_</span>.Exception.Message
+    } <span class="t-kw">finally</span> {
+        <span class="t-fn">Start-Service</span> -Name Spooler   <span class="t-com"># always start it again, even after an error</span>
+    }
+    <span class="t-fn">Write-Host</span> (<span class="t-str">'Removed {0} of {1} job file(s).'</span> <span class="t-kw">-f</span> <span class="t-var">$removed</span>, <span class="t-var">$jobs</span>.Count)
+    <span class="t-fn">Get-Service</span> -Name Spooler | <span class="t-fn">Select-Object</span> Name, Status | <span class="t-fn">Format-Table</span> -AutoSize
+    <span class="t-kw">if</span> (<span class="t-var">$failure</span>) {
+        <span class="t-fn">Write-Host</span> <span class="t-str">"NOT CLEARED: $failure"</span> -ForegroundColor Red
+        <span class="t-fn">Write-Host</span> <span class="t-str">'Some stuck jobs may still be there. Restart the PC and run this again.'</span> -ForegroundColor Red
+        <span class="t-kw">exit</span> <span class="t-var">1</span>
+    }
+}

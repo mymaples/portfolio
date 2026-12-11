@@ -1,0 +1,90 @@
+<span class="t-com">&lt;#
+.SYNOPSIS
+  Gives Windows Update a fresh download folder when updates keep failing.
+.DESCRIPTION
+  CHANGES THE SYSTEM. Needs PowerShell opened with "Run as administrator".
+  Stops the Windows Update, BITS and Cryptographic services, renames the
+  SoftwareDistribution folder to a dated .old folder, then starts the services
+  again. Windows creates a new, empty folder and downloads updates again.
+  Nothing is deleted: to undo, rename the .old folder back.
+  Add -IncludeCatroot2 to also rename System32\catroot2 (for signature errors).
+  Run with -WhatIf first to see what would happen.
+.EXAMPLE
+  .\windows-update-reset.ps1 -WhatIf
+#&gt;</span>
+[CmdletBinding(SupportsShouldProcess)]
+<span class="t-kw">param</span>(
+    <span class="t-fn">[switch]</span><span class="t-var">$IncludeCatroot2</span>
+)
+
+<span class="t-var">$identity</span>  = <span class="t-fn">[Security.Principal.WindowsIdentity]</span>::GetCurrent()
+<span class="t-var">$principal</span> = <span class="t-fn">[Security.Principal.WindowsPrincipal]</span><span class="t-var">$identity</span>
+<span class="t-kw">if</span> (<span class="t-kw">-not</span> <span class="t-var">$principal</span>.IsInRole(<span class="t-fn">[Security.Principal.WindowsBuiltInRole]</span>::Administrator)) {
+    <span class="t-fn">Write-Error</span> <span class="t-str">'Open PowerShell with "Run as administrator" and try again.'</span>
+    <span class="t-kw">exit</span> <span class="t-var">1</span>
+}
+<span class="t-var">$ErrorActionPreference</span> = <span class="t-str">'Stop'</span>
+
+<span class="t-com"># Don't reset while Windows waits for a restart or is installing an update.</span>
+<span class="t-var">$cbs</span> = <span class="t-str">'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'</span>
+<span class="t-var">$wu</span>  = <span class="t-str">'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'</span>
+<span class="t-kw">if</span> ((<span class="t-fn">Test-Path</span> <span class="t-var">$cbs</span>) <span class="t-kw">-or</span> (<span class="t-fn">Test-Path</span> <span class="t-var">$wu</span>)) {
+    <span class="t-fn">Write-Host</span> <span class="t-str">'A restart is pending. Restart the PC first: that alone often fixes updates.'</span> -ForegroundColor Yellow
+    <span class="t-kw">exit</span> <span class="t-var">1</span>
+}
+<span class="t-kw">if</span> ((<span class="t-fn">Get-Service</span> -Name TrustedInstaller).Status <span class="t-kw">-eq</span> <span class="t-str">'Running'</span>) {
+    <span class="t-fn">Write-Host</span> <span class="t-str">'Windows Modules Installer is running, so an update may be installing.'</span> -ForegroundColor Yellow
+    <span class="t-fn">Write-Host</span> <span class="t-str">'Wait until it stops, or restart the PC, then run this again.'</span> -ForegroundColor Yellow
+    <span class="t-kw">exit</span> <span class="t-var">1</span>
+}
+
+<span class="t-com"># Updates download again after the reset, so they need free space.</span>
+<span class="t-var">$freeGB</span> = <span class="t-fn">[math]</span>::Round((<span class="t-fn">Get-PSDrive</span> -Name <span class="t-var">$env:SystemDrive</span>.TrimEnd(<span class="t-str">':'</span>)).Free / <span class="t-var">1GB</span>, <span class="t-var">1</span>)
+<span class="t-fn">Write-Host</span> (<span class="t-str">'Free space on {0} {1} GB'</span> <span class="t-kw">-f</span> <span class="t-var">$env:SystemDrive</span>, <span class="t-var">$freeGB</span>)
+<span class="t-kw">if</span> (<span class="t-var">$freeGB</span> -lt <span class="t-var">10</span>) {
+    <span class="t-fn">Write-Host</span> <span class="t-str">'Under 10 GB free: updates may fail again. Free up space as well.'</span> -ForegroundColor Yellow
+}
+
+<span class="t-var">$services</span> = <span class="t-str">'wuauserv'</span>, <span class="t-str">'bits'</span>, <span class="t-str">'cryptsvc'</span>
+<span class="t-var">$folders</span>  = @(<span class="t-fn">Join-Path</span> <span class="t-var">$env:SystemRoot</span> <span class="t-str">'SoftwareDistribution'</span>)
+<span class="t-kw">if</span> (<span class="t-var">$IncludeCatroot2</span>) { <span class="t-var">$folders</span> += <span class="t-fn">Join-Path</span> <span class="t-var">$env:SystemRoot</span> <span class="t-str">'System32\catroot2'</span> }
+<span class="t-var">$stamp</span>    = <span class="t-fn">Get-Date</span> -Format <span class="t-str">'yyyyMMdd-HHmmss'</span>
+
+<span class="t-com"># Remember what was running, including services that depend on these, to start it again.</span>
+<span class="t-var">$all</span>     = @(<span class="t-fn">Get-Service</span> -Name <span class="t-var">$services</span>) + @((<span class="t-fn">Get-Service</span> -Name <span class="t-var">$services</span>).DependentServices)
+<span class="t-var">$running</span> = @(<span class="t-var">$all</span> | <span class="t-fn">Where-Object</span> Status <span class="t-kw">-eq</span> <span class="t-str">'Running'</span> | <span class="t-fn">Select-Object</span> -ExpandProperty Name -Unique)
+
+<span class="t-kw">if</span> (<span class="t-var">$PSCmdlet</span>.ShouldProcess((<span class="t-var">$folders</span> <span class="t-kw">-join</span> <span class="t-str">', '</span>), <span class="t-str">"Stop update services, rename to .old-$stamp, start services"</span>)) {
+    <span class="t-var">$renamed</span> = @()
+    <span class="t-var">$failure</span> = <span class="t-var">$null</span>
+    <span class="t-kw">try</span> {
+        <span class="t-kw">foreach</span> (<span class="t-var">$folder</span> <span class="t-kw">in</span> <span class="t-var">$folders</span>) {
+            <span class="t-kw">if</span> (<span class="t-kw">-not</span> (<span class="t-fn">Test-Path</span> -LiteralPath <span class="t-var">$folder</span>)) { <span class="t-fn">Write-Host</span> <span class="t-str">"Not found, skipped: $folder"</span>; continue }
+            <span class="t-var">$newName</span> = <span class="t-str">'{0}.old-{1}'</span> <span class="t-kw">-f</span> (<span class="t-fn">Split-Path</span> <span class="t-var">$folder</span> -Leaf), <span class="t-var">$stamp</span>
+            <span class="t-com"># Windows can start the update service again by itself, so stop and retry.</span>
+            for (<span class="t-var">$try</span> = <span class="t-var">1</span>; ; <span class="t-var">$try</span>++) {
+                <span class="t-fn">Stop-Service</span> -Name <span class="t-var">$services</span> -Force
+                <span class="t-kw">try</span> { <span class="t-fn">Rename-Item</span> -LiteralPath <span class="t-var">$folder</span> -NewName <span class="t-var">$newName</span>; break }
+                <span class="t-kw">catch</span> { <span class="t-kw">if</span> (<span class="t-var">$try</span> -ge <span class="t-var">5</span>) { throw }; <span class="t-fn">Start-Sleep</span> -Seconds <span class="t-var">3</span> }
+            }
+            <span class="t-var">$renamed</span> += <span class="t-fn">Join-Path</span> (<span class="t-fn">Split-Path</span> <span class="t-var">$folder</span>) <span class="t-var">$newName</span>
+        }
+    } <span class="t-kw">catch</span> {
+        <span class="t-var">$failure</span> = <span class="t-var">$_</span>.Exception.Message
+    } <span class="t-kw">finally</span> {
+        <span class="t-kw">foreach</span> (<span class="t-var">$name</span> <span class="t-kw">in</span> <span class="t-var">$running</span>) { <span class="t-fn">Start-Service</span> -Name <span class="t-var">$name</span> -ErrorAction Continue }
+    }
+
+    <span class="t-fn">Get-Service</span> -Name <span class="t-var">$services</span> | <span class="t-fn">Select-Object</span> Name, Status | <span class="t-fn">Format-Table</span> -AutoSize
+    <span class="t-kw">foreach</span> (<span class="t-var">$path</span> <span class="t-kw">in</span> <span class="t-var">$renamed</span>) { <span class="t-fn">Write-Host</span> <span class="t-str">"Renamed, kept as: $path"</span> -ForegroundColor Green }
+    <span class="t-kw">if</span> (<span class="t-var">$failure</span>) {
+        <span class="t-fn">Write-Host</span> <span class="t-str">"NOT DONE: $failure"</span> -ForegroundColor Red
+        <span class="t-fn">Write-Host</span> <span class="t-str">'Restart the PC and run this again.'</span> -ForegroundColor Red
+        <span class="t-kw">exit</span> <span class="t-var">1</span>
+    }
+    <span class="t-fn">Write-Host</span> <span class="t-str">''</span>
+    <span class="t-fn">Write-Host</span> <span class="t-str">'Next: open Settings &gt; Windows Update and select "Check for updates".'</span>
+    <span class="t-fn">Write-Host</span> <span class="t-str">'The first check is slower and the update history may look empty. That is expected.'</span>
+    <span class="t-fn">Write-Host</span> <span class="t-str">'Once updates install fine, you can delete the .old folder to free space.'</span>
+    <span class="t-fn">Write-Host</span> <span class="t-str">'To undo: stop the same services, delete the new folder, rename the .old one back.'</span>
+}

@@ -1,0 +1,5 @@
+# Scripts and their expected highlighter output must keep their exact bytes (LF, no conversion):
+# a Case's fingerprint is the SHA-256 of these bytes.
+*.ps1 -text
+*.sh -text
+src/lib/__fixtures__/scripts/* -text
