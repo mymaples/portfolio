@@ -12,6 +12,8 @@ interface Props {
 
 const { profile } = Astro.props;
 const { primary, secondary } = profile.cta;
+// The Entrance raises the name word by word.
+const nameWords = profile.name.split(/\s+/).filter(Boolean);
 ---
 
 <!--
@@ -24,6 +26,9 @@ const { primary, secondary } = profile.cta;
   small viewport height) keeps it stable on phones as the browser toolbar
   shows and hides; taller content (a short
   landscape phone) just grows the section.
+
+  The Entrance: elements marked data-entrance arrive when the page loads, by
+  CSS alone (see the <style> below).
 -->
 <section
   aria-labelledby="personal-background-heading"
@@ -38,17 +43,19 @@ const { primary, secondary } = profile.cta;
   <div
     class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-10 px-6 pt-8 pb-16 md:flex-row md:items-center md:justify-between md:gap-12"
   >
-    <div class="min-w-0">
+    <div class="min-w-0" style={`--words: ${nameWords.length}`}>
       <!-- The Backdrop's leaves are steered clear of the name and headline. -->
       <div data-backdrop-clear class="w-fit">
         <!-- -ml cancels the big bold first glyph's side bearing, so its ink lines up with the text below. -->
-        <h1 id="personal-background-heading" class="-ml-[0.05em] text-4xl font-bold tracking-tight sm:text-6xl">{profile.name}</h1>
-        <p class="mt-4 text-xl text-fg-soft sm:text-2xl">{profile.headline}</p>
+        <h1 id="personal-background-heading" class="-ml-[0.05em] text-4xl font-bold tracking-tight sm:text-6xl">{nameWords.map((word, i) => <>{i > 0 && " "}<span class="mask inline-block"><span data-entrance="rise" class="inline-block" style={`--word: ${i}`}>{word}</span></span></>)}</h1>
+        <p class="mask mt-4 text-xl text-fg-soft sm:text-2xl"><span data-entrance="rise" data-headline class="block">{profile.headline}</span></p>
       </div>
-      <div class="mt-8 max-w-2xl space-y-4 text-fg-muted">
+      <!-- The maple rule. Outside the clear zone above, so it doesn't move the zone's centre. -->
+      <div data-entrance="rule" aria-hidden="true" class="mt-5 h-0.5 w-16 origin-left bg-accent"></div>
+      <div data-entrance="fade" style="--item: 1" class="mt-8 max-w-2xl space-y-4 text-fg-muted">
         {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
       </div>
-      <ul class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
+      <ul data-entrance="fade" style="--item: 2" class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
         <li>
           <ContentLink
             link={primary}
@@ -74,6 +81,8 @@ const { primary, secondary } = profile.cta;
           src={profile.photo}
           alt=""
           data-photo
+          data-entrance="fade"
+          style="--item: 0"
           width={288}
           densities={[1, 2]}
           loading="eager"
@@ -83,3 +92,67 @@ const { primary, secondary } = profile.cta;
     }
   </div>
 </section>
+
+<style>
+  /*
+    The Entrance, "masked rise": each word of the name rises from behind an
+    invisible line, the headline follows, the maple rule draws under them, and
+    the Photo, intro and CTA fade in. Tuned in playground/entrance/01-masked-rise.html:
+    the times below are values for its controls, and --speed is its Speed. The
+    fades start early (200ms), while the name still rises, so the intro and
+    the CTA's links aren't left invisible for long.
+
+    Every animation only fills backwards, so once it ends the element is back to
+    its plain styles. With reduced motion nothing here applies and the
+    page is simply there.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    section {
+      --speed: 0.5;
+      --rise: calc(600ms / var(--speed));
+      --word-gap: calc(50ms / var(--speed));
+      --ease-rise: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /*
+      The invisible line. Clipped by path, not overflow, so the layout is untouched and the sides stay open.
+      The clip stays on, so the room below must fit descenders (g, j, p, y) at the name's line height of 1;
+      the words start further down than that (see rise).
+    */
+    .mask {
+      clip-path: inset(-0.1em -1em -0.25em);
+    }
+
+    [data-entrance="rise"] {
+      animation: rise var(--rise) var(--ease-rise) calc(var(--word, 0) * var(--word-gap)) backwards;
+    }
+    [data-entrance="rise"][data-headline] {
+      animation-delay: calc(var(--words) * var(--word-gap) + 80ms / var(--speed));
+    }
+    [data-entrance="rule"] {
+      animation: draw calc(800ms / var(--speed)) var(--ease-rise)
+        calc(var(--rise) / 2 + var(--words) * var(--word-gap)) backwards;
+    }
+    [data-entrance="fade"] {
+      animation: arrive calc(400ms / var(--speed)) cubic-bezier(0.22, 1, 0.36, 1)
+        calc((200ms + var(--item) * 50ms) / var(--speed)) backwards;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(140%);
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+</style>

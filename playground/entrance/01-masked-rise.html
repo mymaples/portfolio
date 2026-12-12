@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrance playground · 1 Masked rise</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+/* EFFECT 1, Masked rise: each word of the name rises from behind an invisible line, like a
+   magazine title. A thin maple rule draws under it, then the rest arrives with a short fade. */
+.mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
+.word{display:inline-block}
+.rule{display:block;height:2px;width:64px;margin-top:20px;background:var(--accent);transform-origin:left}
+</style>
+</head>
+<body>
+<script>
+const EFFECT = {
+  title: "1 Masked rise",
+  note: "Each word of the name rises from behind an invisible line. A short maple rule draws under the name, then the headline rises the same way, and the Photo, intro and CTA fade in. Editorial and calm; the name carries it.",
+  schema: [{
+    legend: "Name",
+    items: [
+      { key: "wordDur", type: "range", label: "Rise duration", min: 400, max: 1600, step: 50, value: 900, unit: " ms" },
+      { key: "stagger", type: "range", label: "Gap between words", min: 0, max: 300, step: 10, value: 120, unit: " ms" },
+      { key: "rule", type: "check", label: "Maple rule under the name", value: true },
+    ],
+  }, {
+    legend: "The rest",
+    items: [
+      { key: "restStart", type: "range", label: "Starts at", min: 0, max: 1500, step: 50, value: 600, unit: " ms" },
+      { key: "restGap", type: "range", label: "Gap between items", min: 0, max: 250, step: 10, value: 90, unit: " ms" },
+      { key: "restDur", type: "range", label: "Fade duration", min: 200, max: 1400, step: 50, value: 700, unit: " ms" },
+    ],
+  }],
+  play(layer, s, { t, anim }) {
+    const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
+    const rise = [{ transform: "translateY(110%)" }, { transform: "none" }];
+    const name = layer.querySelector(".name");
+    const words = name.textContent.split(" ");
+    name.setAttribute("aria-label", name.textContent);
+    name.innerHTML = words.map(w => `<span class="mask" aria-hidden="true"><span class="word">${w}</span></span>`).join(" ");
+    name.querySelectorAll(".word").forEach((w, i) =>
+      anim(w, rise, { duration: t(s.wordDur), delay: t(i * s.stagger), easing: ease }));
+
+    const headline = layer.querySelector(".headline");
+    headline.innerHTML = `<span class="mask"><span class="word">${headline.textContent}</span></span>`;
+    anim(headline.querySelector(".word"), rise, { duration: t(s.wordDur), delay: t(words.length * s.stagger + 80), easing: ease });
+
+    if (s.rule) {
+      const rule = document.createElement("span");
+      rule.className = "rule";
+      headline.after(rule);
+      anim(rule, [{ transform: "scaleX(0)" }, { transform: "none" }],
+        { duration: t(800), delay: t(s.wordDur * 0.5 + words.length * s.stagger), easing: ease });
+    }
+
+    [layer.querySelector(".photo"), layer.querySelector(".intro"), layer.querySelector(".cta")].forEach((el, i) =>
+      anim(el, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+        { duration: t(s.restDur), delay: t(s.restStart + i * s.restGap), easing: "cubic-bezier(0.22, 1, 0.36, 1)" }));
+  },
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>

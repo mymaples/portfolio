@@ -1,0 +1,82 @@
+/* Shared shell for the Entrance playgrounds: site tokens, a mock of the home page, the control panel. */
+:root{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+:root{
+  --page:light-dark(#fafafa,#0a0a0a);--raised:light-dark(#e5e5e5,#262626);
+  --fg:light-dark(#171717,#f5f5f5);--fg-soft:light-dark(#404040,#d4d4d4);--fg-muted:light-dark(#525252,#a3a3a3);
+  --line:light-dark(#e5e5e5,#262626);--line-strong:light-dark(#d4d4d4,#404040);
+  --accent:light-dark(#b4321c,#f07a3c);--on-accent:light-dark(#fff,#0a0a0a);
+  --panel:light-dark(#fff,#121212);--track:light-dark(#ececec,#222);--focus:light-dark(#1d4ed8,#8ab4ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--panel);color:var(--fg);font:16px/1.5 ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* ---------- shell ---------- */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel);height:61px}
+header h1{font-size:15px;font-weight:600;margin:0}
+header nav{display:flex;gap:4px;margin-left:auto}
+header nav a{font-size:14px;color:var(--fg-muted);text-decoration:none;padding:8px 10px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center}
+header nav a:hover{background:var(--track);color:var(--fg)}
+header nav a[aria-current]{color:var(--fg);background:var(--track)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:calc(100dvh - 61px)}
+.stage{padding:24px;overflow:auto;background:light-dark(#eee,#050505)}
+aside{border-left:1px solid var(--line);padding:0 18px 28px;overflow-y:auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;position:sticky;top:0;background:var(--panel);z-index:1;border-bottom:1px solid var(--line)}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:var(--fg);cursor:pointer}
+button:hover{background:var(--track)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.note{font-size:13px;color:var(--fg-muted);margin:14px 0 0;text-wrap:pretty}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:14px 0 10px}
+legend{font-weight:600;font-size:13px;padding:0;margin-bottom:6px;float:left;width:100%}
+legend+*{clear:both}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:5px 0}
+.row label,.row .lbl{font-size:14px}
+.row output{font-size:13px;color:var(--fg-muted);font-variant-numeric:tabular-nums}
+.row input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);height:24px;margin:0}
+.row .seg{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;margin:4px 0 6px}
+.seg label{flex:1;text-align:center;font-size:13px;padding:8px 4px;cursor:pointer;min-height:38px;display:grid;place-items:center}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:var(--on-accent)}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-3px}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  aside{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* ---------- the mock home page (sizes follow PersonalBackground.astro) ---------- */
+.site{position:relative;overflow:hidden;isolation:isolate;margin:0 auto;background:var(--page);
+  width:100%;height:max(640px,calc(100dvh - 61px - 48px));border-radius:10px;border:1px solid var(--line);container-type:inline-size}
+.stage[data-width=phone] .site{width:390px;height:max(780px,calc(100dvh - 61px - 48px))}
+.sky{position:absolute;inset:0;z-index:-2}
+:root[data-theme=dark] .sky{background:linear-gradient(#090e1a,#151c2b 55%,#222a38)}
+:root[data-theme=light] .sky{background:linear-gradient(#c9dce8,#e6eeee 60%,#f2efe7)}
+.sky::after{content:"";position:absolute;inset:auto 0 0;height:33.333%;background:linear-gradient(transparent,var(--page))}
+.snow{position:absolute;inset:0;z-index:-1;width:100%;height:100%;mask-image:linear-gradient(#000 66.667%,transparent)}
+.layer{position:absolute;inset:0;isolation:isolate;display:flex;flex-direction:column;overflow:auto;scrollbar-width:none}
+.curtain{position:absolute;inset:0;z-index:-1;background:var(--page);opacity:0}
+.site-nav{position:relative;flex:none;height:64px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 24px}
+.site-nav a{color:var(--fg-soft);text-decoration:none;font-weight:500;font-size:15px;padding:8px 10px}
+.site-nav a[aria-current]{color:var(--fg)}
+.site-nav .toggle{position:absolute;right:max(24px,calc((100% - 64rem)/2 + 24px));width:24px;height:24px;color:var(--fg)}
+.hero{flex:1;width:100%;max-width:64rem;margin:0 auto;padding:32px 24px 64px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.text{min-width:0}
+.name-wrap{width:fit-content}
+.name{margin:0 0 0 -.05em;font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.headline{margin:16px 0 0;font-size:20px;line-height:1.4;color:var(--fg-soft)}
+.intro{margin-top:32px;max-width:42rem;color:var(--fg-muted)}
+.intro p{margin:0}
+.intro p+p{margin-top:16px}
+.cta{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:16px}
+.cta a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:6px;text-decoration:none;font-weight:600}
+.cta .primary{background:var(--fg);color:var(--page)}
+.cta .secondary{border:1px solid var(--line-strong);color:var(--fg);font-weight:500}
+.photo{order:-1;flex:none;width:128px;height:128px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--line-strong)}
+@container (min-width:640px){.name{font-size:60px}.headline{font-size:24px}}
+@container (min-width:768px){
+  .hero{flex-direction:row;align-items:center;justify-content:space-between;gap:48px}
+  .photo{order:0;width:256px;height:256px}
+}
+@container (min-width:1024px){.photo{width:288px;height:288px}}

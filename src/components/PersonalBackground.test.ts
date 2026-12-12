@@ -64,6 +64,34 @@ describe("Personal background", () => {
     expect(page.body.textContent).toContain("Frontend developer");
   });
 
+  it("splits the name into words for the Entrance, and still reads as the plain name", async () => {
+    const page = await render(PersonalBackground, { profile });
+    const words = [...page.querySelectorAll("h1 [data-entrance='rise']")];
+
+    expect(words.map((word) => word.textContent)).toEqual(["Ada", "Owner"]);
+    expect(words.map((word) => word.getAttribute("style"))).toEqual(["--word: 0", "--word: 1"]);
+    expect(page.querySelector("h1")?.textContent).toBe("Ada Owner");
+    expect(page.querySelector("h1")?.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("draws the maple rule under the headline as decoration, outside the zone the leaves avoid", async () => {
+    const page = await render(PersonalBackground, { profile });
+    const rule = page.querySelector("[data-entrance='rule']");
+
+    expect(rule?.getAttribute("aria-hidden")).toBe("true");
+    expect(rule?.previousElementSibling?.hasAttribute("data-backdrop-clear")).toBe(true);
+  });
+
+  it("brings in the Photo, then the intro, then the CTA", async () => {
+    const page = await render(PersonalBackground, { profile: { ...profile, photo: samplePhoto as ImageMetadata } });
+    const order = (selector: string) => page.querySelector(selector)?.getAttribute("style");
+
+    expect(page.querySelectorAll("[data-entrance='fade']")).toHaveLength(3);
+    expect(order("img[data-photo][data-entrance='fade']")).toContain("--item: 0");
+    expect(order("div[data-entrance='fade']")).toBe("--item: 1");
+    expect(order("ul[data-entrance='fade']")).toBe("--item: 2");
+  });
+
   it("shows no Photo when the Owner has none", async () => {
     const page = await render(PersonalBackground, { profile });
 
