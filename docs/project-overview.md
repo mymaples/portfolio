@@ -52,7 +52,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 - `src/assets/projects/` – project preview images, referenced by file name in `projects.json`
 - `src/img/` – the Owner's Photo, referenced by file name in `profile.json` (`personalBackground.photo`)
 - `playground/maple-backdrop.html` – a separate page with sliders for tuning the Backdrop. It isn't part of the build.
-- `docs/adr/` – architecture decisions. `docs/deploy-cloudflare-pages.md` has the deploy checklist. `docs/agents/` holds the agent conventions.
+- `docs/adr/` – architecture decisions. `docs/deploy-cloudflare-pages.md` has the deploy checklist, and `docs/account-security.md` the checklist for the GitHub, Cloudflare and GoDaddy accounts. `docs/agents/` holds the agent conventions.
 - `.scratch/portfolio-site/` – the PRD (`spec.md`) and issues 01–12. **All 12 are marked done.**
 - `.scratch/case-library/` – the Case library spec, plan and issues 01–07. **All 7 are marked done.**
 - `GLOSSARY.md` – the project's fixed terms (Project card, Action, Tech, Backdrop fallback…). Use these words.
