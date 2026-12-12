@@ -22,7 +22,8 @@ const { heading, title, description, noindex = false } = Astro.props;
 <BaseLayout title={title} description={description} imageAlt={title} noindex={noindex}>
   <SiteNav />
   <main class="mx-auto max-w-5xl px-6 pt-12 pb-24">
-    <h1 class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">{heading}</h1>
+    <!-- data-page-heading: a page's own styles can find its heading, as Projects does for its enter transition. -->
+    <h1 data-page-heading class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">{heading}</h1>
     <slot />
   </main>
 </BaseLayout>

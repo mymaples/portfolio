@@ -167,6 +167,34 @@
   mix-blend-mode: normal;
 }
 
+/*
+  Page change (docs/superpowers/specs/2026-12-12-projects-enter-transition-design.md).
+  A View Transition runs between two pages only when both opt in, so every
+  page opts in here, unless the Visitor asks for reduced motion. The
+  `page-enter` type marks these transitions apart from the theme switch's.
+
+  Only entering Projects animates: the Projects page holds that animation
+  (src/pages/projects/index.astro). Everywhere else the page swaps at once,
+  as without a View Transition.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+    types: page-enter;
+  }
+}
+
+/*
+  Every part off, the browser's defaults included: with no animation left the
+  transition ends at once. Leaving Projects, its named heading and cards are
+  parts too, and would otherwise fade out over the next page.
+*/
+:root:active-view-transition-type(page-enter)::view-transition-group(*),
+:root:active-view-transition-type(page-enter)::view-transition-old(*),
+:root:active-view-transition-type(page-enter)::view-transition-new(*) {
+  animation: none;
+}
+
 /* The frosted panel of the Case library: Case cards and the Case page's sections. */
 @utility glass-panel {
   @apply rounded-[30px] border border-fg/8 bg-glass shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.08)] backdrop-blur-md backdrop-saturate-130;

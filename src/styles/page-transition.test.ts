@@ -1,0 +1,29 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const css = readFileSync(new URL("./global.css", import.meta.url), "utf8");
+const projectsPage = readFileSync(new URL("../pages/projects/index.astro", import.meta.url), "utf8");
+
+describe("page change transitions", () => {
+  it("opt every page in only when reduced motion is off, tagged page-enter", () => {
+    const optIn = css.match(
+      /@media \(prefers-reduced-motion: no-preference\) \{\s*@view-transition \{([^}]*)\}\s*\}/,
+    );
+    expect(optIn).not.toBeNull();
+    expect(optIn?.[1]).toMatch(/navigation:\s*auto;/);
+    expect(optIn?.[1]).toMatch(/types:\s*page-enter;/);
+    // Exactly one opt-in, the one above.
+    expect(css.match(/@view-transition\s*\{/g)).toHaveLength(1);
+  });
+
+  it("swap pages at once by default, with every part's animation off", () => {
+    expect(css).toMatch(
+      /:root:active-view-transition-type\(page-enter\)::view-transition-group\(\*\),\s*:root:active-view-transition-type\(page-enter\)::view-transition-old\(\*\),\s*:root:active-view-transition-type\(page-enter\)::view-transition-new\(\*\)\s*\{\s*animation: none;/,
+    );
+  });
+
+  it("animate only on the Projects page, which marks its card list", () => {
+    expect(projectsPage).toContain("<ul data-projects-page");
+    expect(projectsPage).toMatch(/:has\(\[data-projects-page\]\)::view-transition-new\(root\)/);
+  });
+});
