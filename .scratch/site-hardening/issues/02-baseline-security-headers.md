@@ -4,7 +4,7 @@
 
 **Blocked by:** None - can start immediately
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Every page, the 404 page, the favicon, `/_astro/` files and the Script download carry:
   - `Strict-Transport-Security: max-age=2592000`
@@ -16,7 +16,7 @@
 - [x] What was there still holds: `/_astro/*` keeps its one-year immutable cache, `/scripts/*` keeps `X-Robots-Tag: noindex`, and the Script download is still `text/plain; charset=utf-8`
 - [x] A test covers the header rules, including that no path gets the same header from two rules
 - [x] Checked with `npm run build`, then `npx wrangler dev`, which applies the same rules as the live site
-- [ ] After the Owner approves the push: checked again on `https://mymaples.com` with `curl -sI`
+- [x] After the Owner approves the push: checked again on `https://mymaples.com` with `curl -sI`
 - [x] The deploy doc says where the headers are set, and how to raise HSTS later
 
 ## Decisions already made
@@ -37,3 +37,5 @@
 ## Comments
 
 **2026-12-12 (agent):** Done except the live check, which waits for the Owner to approve the push. Commit: 6c2f6e0 (`Headers: security headers on every response`). The new test (`src/lib/headers.test.ts`) failed on the missing headers first. It also caught `nosniff, nosniff` while `/scripts/*` still set its own. `npm run build` passes. With `npx wrangler dev`, the five headers came back once each on the pages, the 404 page, both favicons, `/_astro/` files and the Script download; the cache, `noindex` and `text/plain` rules still hold. Once the live check passes, tick the last box and set the status to `done`.
+
+**2026-12-12 (agent):** Pushed with the Owner's approval, and live. `curl -sI` on `https://mymaples.com` shows the five headers once each on the pages, the 404 page, both favicons, an `/_astro/` file and the Script download, and the cache, `noindex` and `text/plain` rules still hold. HSTS can go to one year from 2027-01-11 if HTTPS has had no trouble; the deploy doc says how.
