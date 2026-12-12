@@ -4,7 +4,7 @@
 
 **Blocked by:** None - can start immediately
 
-**Status:** in-progress
+**Status:** done
 
 - [x] Every page, the 404 page, the favicon, `/_astro/` files and the Script download carry:
   - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
@@ -13,7 +13,7 @@
 - [x] The Copy button on a Case page still copies (the policy leaves `clipboard-write` alone)
 - [x] The test in `src/lib/headers.test.ts` covers both headers
 - [x] Checked with `npm run build`, then `npx wrangler dev`
-- [ ] After the Owner approves the push: checked again on `https://mymaples.com` with `curl -sI`
+- [x] After the Owner approves the push: checked again on `https://mymaples.com` with `curl -sI`
 - [x] The deploy doc lists both headers
 
 ## Decisions already made
@@ -40,3 +40,5 @@
 - **`wrangler dev` on Windows:** stopping the task left `wrangler` running, and it restarted `workerd`. Stop the `wrangler` node processes too, not only `workerd`.
 
 Once the live check passes, tick the last box and set the status to `done`.
+
+**2026-12-12 (agent):** Pushed with the Owner's approval, and live about 75 s later. `curl -sI` on `https://mymaples.com` shows all seven security headers once each on the pages, the 404 page, both favicons, an `/_astro/` file and the Script download, and the cache, `noindex` and `text/plain` rules still hold. Chromium showed no warning on the five pages in both themes; the only console line is the 404 page's own status.
