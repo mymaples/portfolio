@@ -8,12 +8,13 @@ The Portfolio is a static Astro build served from Cloudflare (a Worker with stat
 | --- | --- |
 | Public URL (canonical, Open Graph) | `site` in `astro.config.mjs` |
 | Node version for the Cloudflare build | `.node-version` (Astro needs Node ≥ 22.23.4) |
-| Build command | `npm run build` (runs `astro check`, then `astro build`) |
+| Build command | `npm run build` (runs `astro check`, then the tests, then `astro build`; a failure in any of them stops the deploy) |
 | Output directory | `dist` |
 | Long cache for content-hashed assets | `public/_headers` (`/_astro/*`) |
 | Worker name, static assets, `workers.dev` off | `wrangler.jsonc` |
+| Wrangler version | `wrangler` in `package.json`, an exact version |
 
-Keep `wrangler.jsonc`. Cloudflare deploys with `npx wrangler deploy`, always the latest Wrangler. Without a config file, Wrangler sets the project up by itself on every deploy and adds the latest `@astrojs/cloudflare`. On 2026-12-12 a new version of that adapter rejected the generated setup and the deploy failed, although the site's own build had passed.
+Keep `wrangler.jsonc`. Cloudflare deploys with `npx wrangler deploy`, which runs the version in `package.json`. Before it was pinned there, every deploy used the latest Wrangler. To update it, install a release that is at least a few days old with `npm install --save-dev --save-exact wrangler@<version>`, then run `npm run build` and `npx wrangler deploy --dry-run`. Without a config file, Wrangler sets the project up by itself on every deploy and adds the latest `@astrojs/cloudflare`. On 2026-12-12 a new version of that adapter rejected the generated setup and the deploy failed, although the site's own build had passed.
 
 The redirects are **not** in a `_redirects` file. Cloudflare Pages `_redirects` only matches paths, not hostnames, so it cannot redirect `www` or the `workers.dev` URL. Steps 4 and 5 handle them.
 

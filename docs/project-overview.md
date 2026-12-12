@@ -73,19 +73,19 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 ## Quick Commands
 
-Checked on 2026-12-11:
+Checked on 2026-12-12 (Test, Build), 2026-12-11 (the rest):
 
 | Action | Command | Result |
 | --- | --- | --- |
 | Install | `npm install` | – |
 | Dev | `npm run dev` | – |
-| Test | `npm test` | ✅ 21 files, 187 tests passed |
+| Test | `npm test` | ✅ 26 files, 244 tests passed |
 | Type check | `npm run check` | ✅ 67 files, 0 errors/warnings |
-| Build | `npm run build` (`astro check && astro build`) | ✅ 5 pages built, plus the Script download |
+| Build | `npm run build` (`astro check && vitest run && astro build`) | ✅ 4 pages built, plus the Script download |
 | Preview | `npm run preview` | – |
 
 ## Things to know
 
-- **There's no linter, formatter, git hooks or CI.** Cloudflare's build runs `astro check`, and that's the only automatic gate.
+- **There's no linter, formatter, git hooks or CI.** Cloudflare's build (`npm run build`) runs `astro check` and the tests, and that's the only automatic gate.
 - **Part of the deploy doc is out of date.** Step 1 of `docs/deploy-cloudflare-pages.md` says "The repo has no remote yet", but `origin` now points at `mymaples:mymaples/portfolio.git`.
 - **Needs clarification:** `dev` and `preview` haven't been opened in a browser, so how the Backdrop scene actually looks hasn't been checked.
