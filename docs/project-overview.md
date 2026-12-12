@@ -41,6 +41,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 - `src/pages/index.astro` – the home page: the Personal background
 - `src/pages/projects/index.astro` – the Projects page
+- `src/pages/404.astro` – shown for an unknown address (`not_found_handling` in `wrangler.jsonc`)
 - `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`) and the theme script
@@ -79,9 +80,9 @@ Checked on 2026-12-12 (Test, Build), 2026-12-11 (the rest):
 | --- | --- | --- |
 | Install | `npm install` | – |
 | Dev | `npm run dev` | – |
-| Test | `npm test` | ✅ 26 files, 244 tests passed |
+| Test | `npm test` | ✅ 27 files, 249 tests passed |
 | Type check | `npm run check` | ✅ 67 files, 0 errors/warnings |
-| Build | `npm run build` (`astro check && vitest run && astro build`) | ✅ 4 pages built, plus the Script download |
+| Build | `npm run build` (`astro check && vitest run && astro build`) | ✅ 5 pages built, plus the Script download |
 | Preview | `npm run preview` | – |
 
 ## Things to know

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -33,5 +34,13 @@ describe("Base layout", () => {
     const page = await renderHead({});
 
     expect(page.querySelector('meta[name="robots"]')).toBeNull();
+  });
+
+  it("links the favicon, as an SVG with an .ico for browsers that can't show it", async () => {
+    const page = await renderHead({});
+    const icons = [...page.querySelectorAll('link[rel="icon"]')].map((link) => link.getAttribute("href"));
+
+    expect(icons).toEqual(["/favicon.ico", "/favicon.svg"]);
+    for (const icon of icons) expect(existsSync(`public${icon}`)).toBe(true);
   });
 });

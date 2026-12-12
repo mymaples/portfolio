@@ -24,6 +24,9 @@ const meta = pageMeta({ site: Astro.site, pathname: Astro.url.pathname, title, d
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{meta.title}</title>
     <link rel="canonical" href={meta.canonical} />
+    <!-- A leaf from the Backdrop. sizes="32x32" keeps browsers that can show the SVG from picking the .ico. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
     {meta.tags.map((tag) => <meta {...tag} />)}
     <script is:inline set:html={themeInitScript} />

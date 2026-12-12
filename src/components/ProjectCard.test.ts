@@ -31,8 +31,8 @@ beforeAll(async () => {
 });
 
 // Renders on the server (node), then parses the HTML with happy-dom to query it.
-async function renderCard(actions: Action[]) {
-  const html = await container.renderToString(ProjectCard, { props: { project: project(actions) } });
+async function renderCard(actions: Action[], props: { priority?: boolean } = {}) {
+  const html = await container.renderToString(ProjectCard, { props: { project: project(actions), ...props } });
   const { document } = new Window();
   document.body.innerHTML = html;
   return document;
@@ -97,5 +97,13 @@ describe("Project card", () => {
       "Vite",
     ]);
     expect(page.querySelector("img")?.getAttribute("loading")).toBe("lazy");
+    expect(page.querySelector("img")?.hasAttribute("fetchpriority")).toBe(false);
+  });
+
+  it("loads the preview image at once, ahead of others, on a priority card", async () => {
+    const page = await renderCard([github], { priority: true });
+
+    expect(page.querySelector("img")?.getAttribute("loading")).toBe("eager");
+    expect(page.querySelector("img")?.getAttribute("fetchpriority")).toBe("high");
   });
 });

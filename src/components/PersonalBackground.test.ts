@@ -108,6 +108,15 @@ describe("Personal background", () => {
     expect(page.querySelector("[data-backdrop-clear] img[data-photo]")).toBeNull(); // the leaves avoid only the name and headline
   });
 
+  it("crops the Photo to a square, so the circle never stretches it, and offers phones a smaller file", async () => {
+    const page = await render(PersonalBackground, { profile: { ...profile, photo: samplePhoto as ImageMetadata } });
+    const photo = page.querySelector("img[data-photo]");
+
+    expect(photo?.getAttribute("width")).toBe(photo?.getAttribute("height"));
+    expect(photo?.getAttribute("srcset")).toMatch(/ 128w,.* 256w/);
+    expect(photo?.getAttribute("sizes")).toBe("(min-width: 64rem) 288px, (min-width: 48rem) 256px, 128px");
+  });
+
   it("ends in the CTA: Projects in the same tab, then the GitHub Profile link in a new tab", async () => {
     const page = await render(PersonalBackground, { profile });
 

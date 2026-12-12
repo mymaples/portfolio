@@ -1,0 +1,23 @@
+---
+/**
+ * What a Visitor sees at an address that doesn't exist. Cloudflare serves it
+ * with status 404 (`not_found_handling` in wrangler.jsonc).
+ */
+import PageLayout from "../layouts/PageLayout.astro";
+import { profile } from "../lib/profile";
+
+const description = "This page doesn’t exist. It may have moved, or the address may have a typo.";
+const link = "inline-flex min-h-11 items-center rounded-md px-5";
+---
+
+<PageLayout heading="Page not found" title={`Page not found — ${profile.name}`} description={description} noindex>
+  <p class="mt-4 max-w-2xl text-lg text-pretty text-fg-muted">{description}</p>
+  <ul class="mt-10 flex flex-wrap gap-4">
+    <li>
+      <a href="/" class:list={[link, "bg-fg font-semibold text-page hover:bg-fg-soft"]}>Go to the home page</a>
+    </li>
+    <li>
+      <a href="/projects/" class:list={[link, "border border-line-strong font-medium hover:border-fg-muted hover:bg-raised"]}>View my projects</a>
+    </li>
+  </ul>
+</PageLayout>

@@ -4,9 +4,11 @@ import type { DisplayProject } from "../lib/projects";
 
 interface Props {
   project: DisplayProject;
+  /** For the first card on the page: its screenshot is the page's largest image, so it loads at once. */
+  priority?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, priority = false } = Astro.props;
 
 // The window bar shows where the primary Action leads, e.g. "mymaples.github.io/calculator".
 const address = project.actions[0]!.href.replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -29,8 +31,9 @@ const address = project.actions[0]!.href.replace(/^https?:\/\//, "").replace(/\/
         src={project.image}
         alt={`Screenshot of ${project.title}`}
         widths={[400, 640, 960]}
-        sizes="(min-width: 1024px) 285px, (min-width: 768px) 45vw, 100vw"
-        loading="lazy"
+        sizes="(min-width: 1024px) 285px, (min-width: 768px) 45vw, calc(100vw - 74px)"
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : undefined}
         decoding="async"
         class="block aspect-[16/10] w-full object-cover"
       />

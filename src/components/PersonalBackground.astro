@@ -14,6 +14,9 @@ const { profile } = Astro.props;
 const { primary, secondary } = profile.cta;
 // The Entrance raises the name word by word.
 const nameWords = profile.name.split(/\s+/).filter(Boolean);
+// The Photo's files: its sizes on screen, for 1x to 3x screens, but never larger than the original.
+const photoSide = profile.photo ? Math.min(profile.photo.width, profile.photo.height) : 0;
+const photoWidths = [...new Set([128, 256, 288, 384, 576].map((width) => Math.min(width, photoSide)))];
 ---
 
 <!--
@@ -75,7 +78,11 @@ const nameWords = profile.name.split(/\s+/).filter(Boolean);
       </ul>
     </div>
     {
-      /* Decorative: the name nearby says who it is. Above the fold, so loaded eagerly. */
+      /*
+        Decorative: the name nearby says who it is. Above the fold, so loaded eagerly.
+        Cropped to a square at build time: a landscape file would have to be
+        enlarged to fill the circle. `sizes` follows the size-* classes.
+      */
       profile.photo && (
         <Image
           src={profile.photo}
@@ -84,7 +91,10 @@ const nameWords = profile.name.split(/\s+/).filter(Boolean);
           data-entrance="fade"
           style="--item: 0"
           width={288}
-          densities={[1, 2]}
+          height={288}
+          fit="cover"
+          widths={photoWidths}
+          sizes="(min-width: 64rem) 288px, (min-width: 48rem) 256px, 128px"
           loading="eager"
           class="order-first size-32 shrink-0 rounded-full object-cover md:order-none md:size-64 lg:size-72"
         />
