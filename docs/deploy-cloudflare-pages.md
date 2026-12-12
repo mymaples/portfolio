@@ -11,12 +11,35 @@ The Portfolio is a static Astro build served from Cloudflare (a Worker with stat
 | Build command | `npm run build` (runs `astro check`, then the tests, then `astro build`; a failure in any of them stops the deploy) |
 | Output directory | `dist` |
 | Long cache for content-hashed assets | `public/_headers` (`/_astro/*`) |
+| Security headers on every response | `public/_headers` (`/*`); see [Security headers](#security-headers) |
 | Worker name, static assets, 404 page, `workers.dev` off | `wrangler.jsonc` |
 | Wrangler version | `wrangler` in `package.json`, an exact version |
 
 Keep `wrangler.jsonc`. Cloudflare deploys with `npx wrangler deploy`, which runs the version in `package.json`. Before it was pinned there, every deploy used the latest Wrangler. To update it, install a release that is at least a few days old with `npm install --save-dev --save-exact wrangler@<version>`, then run `npm run build` and `npx wrangler deploy --dry-run`. Without a config file, Wrangler sets the project up by itself on every deploy and adds the latest `@astrojs/cloudflare`. On 2026-12-12 a new version of that adapter rejected the generated setup and the deploy failed, although the site's own build had passed.
 
 The redirects are **not** in a `_redirects` file. Cloudflare Pages `_redirects` only matches paths, not hostnames, so it cannot redirect `www` or the `workers.dev` URL. Steps 4 and 5 handle them.
+
+## Security headers
+
+The `/*` rule in `public/_headers` sets them for every file and for the 404 page. The build copies that file to `dist/_headers`, and the `script-headers` integration adds a `Content-Type` rule for each Script. The `www` and `http` redirects don't carry these headers, because Cloudflare answers them before it reaches the static files.
+
+When two rules match a path and set the same header, Cloudflare joins the values with a comma (`nosniff, nosniff`). So set each header in one rule only, and not in the Cloudflare dashboard as well. `src/lib/headers.test.ts` checks the rules in the repo. It can't see the dashboard.
+
+`astro dev` and `astro preview` ignore `_headers`. To see the headers locally, run `npm run build`, then `npx wrangler dev`.
+
+### Raising HSTS
+
+`Strict-Transport-Security` tells browsers to open the site over HTTPS only. It started at 30 days (`max-age=2592000`). A browser remembers it for that long after each visit, so it can't be taken back at once: if HTTPS broke, returning Visitors could not open the site until it expired.
+
+Once it has been live for 30 days without HTTPS trouble, raise it to one year:
+
+1. Change the value to `max-age=31536000` in `public/_headers` and in `src/lib/headers.test.ts`.
+2. Run `npm run build`, then push to `main`.
+3. Check it: `curl -sI https://mymaples.com | grep -i strict-transport`.
+
+Don't add `includeSubDomains` or `preload` along the way. They also bind every subdomain of `mymaples.com`, and `preload` is slow to undo.
+
+To turn HSTS off, set `max-age=0` and keep HTTPS working. A browser forgets the rule only when it next visits over HTTPS and reads the new value.
 
 ## Checklist
 
@@ -71,6 +94,7 @@ curl -s  https://mymaples.com | grep -o '<title>[^<]*'                          
 curl -sI "https://www.mymaples.com/x?y=1"        | grep -iE '^(HTTP|location|x-siteid)'  # 301 → https://mymaples.com/x?y=1, no x-siteid
 curl -sI https://portfolio.tkgoh228-7fc.workers.dev | head -1                       # not 200 (disabled)
 curl -sI http://mymaples.com                     | grep -iE '^(HTTP|location)'      # 301/308 → https
+curl -sI https://mymaples.com | grep -iE '^(strict-|x-content|referrer|x-frame|content-security)'  # the five security headers, once each
 ```
 
 If `http://` does not redirect to `https://`, turn on zone → **SSL/TLS** → **Edge Certificates** → **Always Use HTTPS**.

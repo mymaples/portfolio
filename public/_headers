@@ -1,11 +1,20 @@
-# Cloudflare Pages response headers (https://developers.cloudflare.com/pages/configuration/headers/)
+# Cloudflare response headers (https://developers.cloudflare.com/workers/static-assets/headers/)
+# A path gets the headers of every rule that matches it. A header set by two of them
+# gets both values, joined with a comma, so set each header in one place only.
+
+# Every response. HSTS is 30 days for now: docs/deploy-cloudflare-pages.md says how to raise it.
+/*
+  Strict-Transport-Security: max-age=2592000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
 
 # Files under /_astro/ have a content hash in their name, so they never change.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# The Case library: browsers must not guess a type for its pages or Script downloads.
+# Keeps the Case library out of search engines. Remove this rule at go-live,
+# together with the meta noindex on its pages.
 /scripts/*
-  X-Content-Type-Options: nosniff
-  # Removed at go-live, together with the meta noindex on the Case library pages.
   X-Robots-Tag: noindex

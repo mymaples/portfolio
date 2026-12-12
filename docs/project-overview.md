@@ -15,7 +15,7 @@ This is a fully static developer portfolio served at `https://mymaples.com`: a h
 | Styling | Tailwind CSS 4 via `@tailwindcss/vite`, with colour names like `bg-page` and `text-fg-muted` that change with the theme |
 | Content | JSON files in `src/data/` and Case folders in `src/content/cases/`, checked with Zod (`astro/zod`) |
 | Testing | Vitest 5 + happy-dom, plus Astro's container API to render components |
-| Hosting | Cloudflare Worker serving static files (set up as Pages), `public/_headers` for caching |
+| Hosting | Cloudflare Worker serving static files (set up as Pages), `public/_headers` for caching and security headers |
 | Runtime | Node ≥ 22.23.4 (`.node-version` = 24.22.3) |
 | Database / Auth / API | None |
 
