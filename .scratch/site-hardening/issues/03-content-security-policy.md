@@ -4,7 +4,7 @@
 
 **Blocked by:** 02 (baseline security headers): it sets the policy's `frame-ancestors` part and the way headers are checked
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Every page, the 404 page included, has a policy that starts from `default-src 'self'` and also limits `object-src`, `base-uri` and `form-action`
 - [x] `script-src` has no `'unsafe-inline'` and no `'unsafe-eval'`; inline scripts are allowed by hash
@@ -21,7 +21,7 @@
   - [x] An old `/#projects` link still goes to the Projects page
 - [x] Shown to work: an inline script added to a built page by hand is blocked, and so is a script from another domain
 - [x] A test or build check fails if a page has an inline script the policy doesn't allow
-- [ ] After the Owner approves the push: no CSP message on the live pages
+- [x] After the Owner approves the push: no CSP message on the live pages
 
 ## Context
 
@@ -46,3 +46,5 @@
 - `astro dev` has no policy. A dev server started before this commit must be restarted, or it has no theme script.
 
 Once the live check passes, tick the last box and set the status to `done`.
+
+**2026-12-12 (agent):** Pushed with the Owner's approval, and live. On `https://mymaples.com`, Chromium showed no CSP message and no third-party request on the five pages, the 404 page included, in both themes, on first load, after switching and after a reload. The Backdrop runs with the snow and with the leaves.
