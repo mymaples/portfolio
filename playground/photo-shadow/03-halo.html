@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo shadow playground · C Halo</title>
+<link rel="stylesheet" href="../entrance/shell.css">
+</head>
+<body>
+<script>
+// C, Halo: one even, directionless glow around the Photo, in the sky's own blue.
+const EFFECT = {
+  title: "C Halo",
+  note: "An even glow all the way round, with no light direction: slate blue on the day sky, pale blue on the night sky. The easiest to notice, and the furthest from the Project cards.",
+  schema: [{
+    legend: "Halo",
+    items: [
+      { key: "blur", type: "range", label: "Blur", min: 0, max: 160, step: 1, value: 60, unit: " px" },
+      { key: "spread", type: "range", label: "Spread", min: -20, max: 40, step: 1, value: 0, unit: " px" },
+      { key: "haloLight", type: "range", label: "Strength, light theme", min: 0, max: 1, step: 0.01, value: 0.35 },
+      { key: "haloDark", type: "range", label: "Strength, dark theme", min: 0, max: 1, step: 0.01, value: 0.28 },
+    ],
+  }],
+  shadow(s, theme, px) {
+    const colour = theme === "dark" ? `rgb(170 195 235 / ${s.haloDark})` : `rgb(30 50 75 / ${s.haloLight})`;
+    return [`0 0 ${px(s.blur)} ${px(s.spread)} ${colour}`];
+  },
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>

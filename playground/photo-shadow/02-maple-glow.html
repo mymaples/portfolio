@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo shadow playground · B Maple glow</title>
+<link rel="stylesheet" href="../entrance/shell.css">
+</head>
+<body>
+<script>
+// B, Maple glow: a black floating shadow, plus a faint glow in the maple accent under the Photo in the dark theme.
+const EFFECT = {
+  title: "B Maple glow",
+  note: "A black floating shadow, with a faint maple glow under the Photo in the dark theme, where a black shadow hardly shows. Check whether the glow competes with the maple rule under the headline.",
+  schema: [{
+    legend: "Maple glow",
+    items: [
+      { key: "glowY", type: "range", label: "Offset down", min: 0, max: 80, step: 1, value: 24, unit: " px" },
+      { key: "glowBlur", type: "range", label: "Blur", min: 0, max: 160, step: 1, value: 70, unit: " px" },
+      { key: "glowSpread", type: "range", label: "Spread", min: -60, max: 40, step: 1, value: -10, unit: " px" },
+      { key: "glowLight", type: "range", label: "Strength, light theme", min: 0, max: 1, step: 0.02, value: 0 },
+      { key: "glowDark", type: "range", label: "Strength, dark theme", min: 0, max: 1, step: 0.02, value: 0.28 },
+    ],
+  }, {
+    legend: "Black shadow (0 30px 50px -20px, 0 8px 16px -8px)",
+    items: [
+      { key: "wideLight", type: "range", label: "Wide, light theme", min: 0, max: 1, step: 0.02, value: 0.4 },
+      { key: "wideDark", type: "range", label: "Wide, dark theme", min: 0, max: 1, step: 0.02, value: 0.7 },
+      { key: "closeLight", type: "range", label: "Close, light theme", min: 0, max: 1, step: 0.02, value: 0.24 },
+      { key: "closeDark", type: "range", label: "Close, dark theme", min: 0, max: 1, step: 0.02, value: 0.5 },
+    ],
+  }],
+  shadow(s, theme, px) {
+    const dark = theme === "dark";
+    const glow = dark ? s.glowDark : s.glowLight;
+    return [
+      `0 ${px(8)} ${px(16)} ${px(-8)} rgb(0 0 0 / ${dark ? s.closeDark : s.closeLight})`,
+      `0 ${px(30)} ${px(50)} ${px(-20)} rgb(0 0 0 / ${dark ? s.wideDark : s.wideLight})`,
+      // Last, so it lies under the black shadow.
+      `0 ${px(s.glowY)} ${px(s.glowBlur)} ${px(s.glowSpread)} color-mix(in srgb, var(--accent) ${Math.round(glow * 100)}%, transparent)`,
+    ];
+  },
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>
