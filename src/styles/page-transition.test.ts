@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("./global.css", import.meta.url), "utf8");
 const projectsPage = readFileSync(new URL("../pages/projects/index.astro", import.meta.url), "utf8");
+const caseLibraryPage = readFileSync(new URL("../pages/scripts/index.astro", import.meta.url), "utf8");
+const casePage = readFileSync(new URL("../pages/scripts/[slug]/index.astro", import.meta.url), "utf8");
 
 describe("page change transitions", () => {
   it("opt every page in only when reduced motion is off, tagged page-enter", () => {
@@ -25,5 +27,12 @@ describe("page change transitions", () => {
   it("animate only on the Projects page, which marks its card list", () => {
     expect(projectsPage).toContain("<ul data-projects-page");
     expect(projectsPage).toMatch(/:has\(\[data-projects-page\]\)::view-transition-new\(root\)/);
+  });
+
+  it("animate on the Case library list page, which marks its intro, and not on a Case's page", () => {
+    expect(caseLibraryPage).toMatch(/<p data-case-library-intro/);
+    expect(caseLibraryPage).toMatch(/:has\(\[data-case-library-intro\]\)::view-transition-new\(root\)/);
+    expect(caseLibraryPage).toMatch(/:has\(\[data-case-library-intro\]\)::view-transition-old\(\*\)/);
+    expect(casePage).not.toMatch(/view-transition/);
   });
 });
