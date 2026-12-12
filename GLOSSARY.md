@@ -8,7 +8,7 @@ _Avoid_: blog, website (when you mean this site specifically)
 
 ## Owner
 
-The frontend developer the Portfolio presents, and the only person who edits its content.
+The IT Support Engineer the Portfolio presents, and the only person who edits its content.
 
 ## Visitor
 
@@ -60,7 +60,7 @@ _Avoid_: social link, contact
 
 ## Project
 
-A piece of the Owner's frontend work shown on the Portfolio. A Project links to something a Visitor can check: its source, a running deployment or both. Work with neither is not a Project.
+A piece of software the Owner built, shown on the Portfolio. A Project links to something a Visitor can check: its source, a running deployment or both. Work with neither is not a Project.
 
 ## Project card
 
