@@ -92,6 +92,24 @@ describe("Personal background", () => {
     expect(order("ul[data-entrance='fade']")).toBe("--item: 2");
   });
 
+  it("centres the Photo, name, headline and maple rule on phones, and keeps the intro and CTA on the left", async () => {
+    const page = await render(PersonalBackground, { profile: { ...profile, photo: samplePhoto as ImageMetadata } });
+    const classes = (selector: string) => page.querySelector(selector)?.getAttribute("class")?.split(/\s+/) ?? [];
+
+    expect(classes("img[data-photo]")).toEqual(expect.arrayContaining(["self-center", "md:self-auto"]));
+    expect(classes("[data-backdrop-clear]")).toEqual(
+      expect.arrayContaining(["mx-auto", "text-center", "md:mx-0", "md:text-left"]),
+    );
+    // The first glyph's side-bearing fix only makes sense when the name is left-aligned.
+    expect(classes("h1")).toContain("md:-ml-[0.05em]");
+    expect(classes("h1")).not.toContain("-ml-[0.05em]");
+    expect(classes("[data-entrance='rule']")).toEqual(
+      expect.arrayContaining(["mx-auto", "origin-center", "md:mx-0", "md:origin-left"]),
+    );
+    expect(classes("div[data-entrance='fade']")).not.toContain("text-center");
+    expect(classes("ul[data-entrance='fade']")).not.toContain("justify-center");
+  });
+
   it("shows no Photo when the Owner has none", async () => {
     const page = await render(PersonalBackground, { profile });
 

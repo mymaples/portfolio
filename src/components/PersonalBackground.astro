@@ -41,20 +41,21 @@ const photoWidths = [...new Set([128, 256, 288, 384, 576].map((width) => Math.mi
   <SiteNav />
   <!--
     Two columns from md up: the text on the left, the Photo on the right.
-    On phones they stack, the Photo first.
+    On phones they stack, the Photo first; the Photo, name, headline and maple
+    rule are centred, the intro and CTA stay on the left.
   -->
   <div
     class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-10 px-6 pt-8 pb-16 md:flex-row md:items-center md:justify-between md:gap-12"
   >
     <div class="min-w-0" style={`--words: ${nameWords.length}`}>
       <!-- The Backdrop's leaves are steered clear of the name and headline. -->
-      <div data-backdrop-clear class="w-fit">
-        <!-- -ml cancels the big bold first glyph's side bearing, so its ink lines up with the text below. -->
-        <h1 id="personal-background-heading" class="-ml-[0.05em] text-4xl font-bold tracking-tight sm:text-6xl">{nameWords.map((word, i) => <>{i > 0 && " "}<span class="mask inline-block"><span data-entrance="rise" class="inline-block" style={`--word: ${i}`}>{word}</span></span></>)}</h1>
+      <div data-backdrop-clear class="mx-auto w-fit text-center md:mx-0 md:text-left">
+        <!-- From md up, -ml cancels the big bold first glyph's side bearing, so its ink lines up with the text below. -->
+        <h1 id="personal-background-heading" class="text-4xl font-bold tracking-tight sm:text-6xl md:-ml-[0.05em]">{nameWords.map((word, i) => <>{i > 0 && " "}<span class="mask inline-block"><span data-entrance="rise" class="inline-block" style={`--word: ${i}`}>{word}</span></span></>)}</h1>
         <p class="mask mt-4 text-xl text-fg-soft sm:text-2xl"><span data-entrance="rise" data-headline class="block">{profile.headline}</span></p>
       </div>
       <!-- The maple rule. Outside the clear zone above, so it doesn't move the zone's centre. -->
-      <div data-entrance="rule" aria-hidden="true" class="mt-5 h-0.5 w-16 origin-left bg-accent"></div>
+      <div data-entrance="rule" aria-hidden="true" class="mx-auto mt-5 h-0.5 w-16 origin-center bg-accent md:mx-0 md:origin-left"></div>
       <div data-entrance="fade" style="--item: 1" class="mt-8 max-w-2xl space-y-4 text-fg-muted">
         {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
       </div>
@@ -96,7 +97,7 @@ const photoWidths = [...new Set([128, 256, 288, 384, 576].map((width) => Math.mi
           widths={photoWidths}
           sizes="(min-width: 64rem) 288px, (min-width: 48rem) 256px, 128px"
           loading="eager"
-          class="order-first size-32 shrink-0 rounded-full object-cover md:order-none md:size-64 lg:size-72"
+          class="order-first size-32 shrink-0 self-center rounded-full object-cover md:order-none md:size-64 md:self-auto lg:size-72"
         />
       )
     }
