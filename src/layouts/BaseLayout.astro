@@ -1,7 +1,6 @@
 ---
 import "../styles/global.css";
 import { pageMeta } from "../lib/page-meta";
-import { themeInitScript } from "../lib/theme";
 
 interface Props {
   title: string;
@@ -17,7 +16,7 @@ const meta = pageMeta({ site: Astro.site, pathname: Astro.url.pathname, title, d
 ---
 
 <!doctype html>
-<!-- Dark by default; the inline script below restores a remembered light theme before first paint. -->
+<!-- Dark by default; an inline script in <head> restores a remembered light theme before first paint. -->
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
@@ -29,7 +28,7 @@ const meta = pageMeta({ site: Astro.site, pathname: Astro.url.pathname, title, d
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
     {meta.tags.map((tag) => <meta {...tag} />)}
-    <script is:inline set:html={themeInitScript} />
+    <!-- Astro adds the Content Security Policy here, then the theme script (src/integrations/csp.ts). -->
   </head>
   <body class="bg-page text-fg antialiased">
     <slot />

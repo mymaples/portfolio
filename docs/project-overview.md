@@ -44,7 +44,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 - `src/pages/404.astro` – shown for an unknown address (`not_found_handling` in `wrangler.jsonc`)
 - `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
-- `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`) and the theme script
+- `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`). The build adds the Content Security Policy (`src/lib/csp.ts`) and the theme script (`src/integrations/csp.ts`)
 - `src/layouts/PageLayout.astro` – the frame of the Projects and Case library pages: site nav, heading
 - `src/components/` – Nav, PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
@@ -74,14 +74,14 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 ## Quick Commands
 
-Checked on 2026-12-12 (Test, Build), 2026-12-11 (the rest):
+Checked on 2026-12-12 (Test, Type check, Build), 2026-12-11 (the rest):
 
 | Action | Command | Result |
 | --- | --- | --- |
 | Install | `npm install` | – |
 | Dev | `npm run dev` | – |
-| Test | `npm test` | ✅ 27 files, 249 tests passed |
-| Type check | `npm run check` | ✅ 67 files, 0 errors/warnings |
+| Test | `npm test` | ✅ 30 files, 270 tests passed |
+| Type check | `npm run check` | ✅ 82 files, 0 errors/warnings |
 | Build | `npm run build` (`astro check && vitest run && astro build`) | ✅ 5 pages built, plus the Script download |
 | Preview | `npm run preview` | – |
 

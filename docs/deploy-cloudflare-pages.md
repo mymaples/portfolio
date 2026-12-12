@@ -12,6 +12,7 @@ The Portfolio is a static Astro build served from Cloudflare (a Worker with stat
 | Output directory | `dist` |
 | Long cache for content-hashed assets | `public/_headers` (`/_astro/*`) |
 | Security headers on every response | `public/_headers` (`/*`); see [Security headers](#security-headers) |
+| Content Security Policy in every page | `src/lib/csp.ts`; see [Content Security Policy](#content-security-policy) |
 | Worker name, static assets, 404 page, `workers.dev` off | `wrangler.jsonc` |
 | Wrangler version | `wrangler` in `package.json`, an exact version |
 
@@ -40,6 +41,16 @@ Once it has been live for 30 days without HTTPS trouble, raise it to one year:
 Don't add `includeSubDomains` or `preload` along the way. They also bind every subdomain of `mymaples.com`, and `preload` is slow to undo.
 
 To turn HSTS off, set `max-age=0` and keep HTTPS working. A browser forgets the rule only when it next visits over HTTPS and reads the new value.
+
+## Content Security Policy
+
+Each page allows only the Portfolio's own scripts, styles and images. The policy is in `src/lib/csp.ts`, and the build writes it into each page as a `<meta>` tag. Only `frame-ancestors` is in `public/_headers`, because browsers ignore it in a `<meta>` tag. The two policies apply together.
+
+Inline scripts are allowed by hash. The build works the hashes out, so editing a script needs nothing else. A new `is:inline` script must be added to the list in `src/lib/csp.ts`. The `csp` integration checks every built page, and the build fails if a page has an inline script or style its policy doesn't allow.
+
+`astro dev` has no policy. To see it at work, run `npm run build`, then `npx wrangler dev`, and look for messages in the browser's console.
+
+A third-party script, image or request is blocked, as ADR-0002 intends. That includes Cloudflare Web Analytics if it is turned on in the dashboard.
 
 ## Checklist
 

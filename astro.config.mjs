@@ -1,7 +1,9 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
+import { csp } from "./src/integrations/csp";
 import { scriptHeaders } from "./src/integrations/script-headers";
+import { contentSecurityPolicy } from "./src/lib/csp";
 
 export default defineConfig({
   // The one place the Portfolio's public URL is defined. Read it elsewhere via Astro.site.
@@ -10,7 +12,12 @@ export default defineConfig({
   // Hides Astro's dev toolbar in `astro dev`. It never ships in builds anyway.
   devToolbar: { enabled: false },
   // Serves each Case's Script download as text/plain on Cloudflare Pages (dist/_headers).
-  integrations: [scriptHeaders()],
+  // Then checks each built page against its Content Security Policy.
+  integrations: [scriptHeaders(), csp()],
+  // Astro puts the policy in each built page. `astro dev` has none.
+  security: { csp: contentSecurityPolicy },
+  // No page is written in Markdown. Left on, Astro warns that Shiki's inline styles don't fit the policy.
+  markdown: { syntaxHighlight: false },
   vite: {
     plugins: [tailwindcss()],
   },
