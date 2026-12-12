@@ -11,6 +11,9 @@ The Portfolio is a static Astro build served from Cloudflare (a Worker with stat
 | Build command | `npm run build` (runs `astro check`, then `astro build`) |
 | Output directory | `dist` |
 | Long cache for content-hashed assets | `public/_headers` (`/_astro/*`) |
+| Worker name, static assets, `workers.dev` off | `wrangler.jsonc` |
+
+Keep `wrangler.jsonc`. Cloudflare deploys with `npx wrangler deploy`, always the latest Wrangler. Without a config file, Wrangler sets the project up by itself on every deploy and adds the latest `@astrojs/cloudflare`. On 2026-12-12 a new version of that adapter rejected the generated setup and the deploy failed, although the site's own build had passed.
 
 The redirects are **not** in a `_redirects` file. Cloudflare Pages `_redirects` only matches paths, not hostnames, so it cannot redirect `www` or the `workers.dev` URL. Steps 4 and 5 handle them.
 
@@ -55,7 +58,7 @@ Zone `mymaples.com` → **Rules** → **Create rule** → **Redirect Rule** → 
 
 ### 5. Turn off the `workers.dev` URL
 
-`<worker>` → **Settings** → **Domains & Routes**: **Disable** `workers.dev`, and **Preview URLs** too. Without this, search engines can index a second copy of the site.
+`wrangler.jsonc` does this on every deploy (`workers_dev` and `preview_urls` are `false`). To do it by hand: `<worker>` → **Settings** → **Domains & Routes**: **Disable** `workers.dev`, and **Preview URLs** too. Without this, search engines can index a second copy of the site.
 
 The `workers.dev` hostname belongs to Cloudflare, not to this account's zone, so neither Redirect Rules nor Bulk Redirects can redirect it. The only way to send a 301 from it would be a Worker script that runs on every request. That gives up the purely static hosting chosen in ADR-0001, just for a URL nobody links to. Disabling it gives the same result: one canonical URL. The page already has `rel="canonical"` set to `https://mymaples.com/`.
 
