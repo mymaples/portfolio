@@ -13,7 +13,7 @@ function entry(overrides: Record<string, unknown> = {}): Record<string, unknown>
     tech: ["TypeScript"],
     image: "first.png",
     order: 1,
-    repoUrl: "https://github.com/owner/first",
+    demoUrl: "https://first.example.com",
     ...overrides,
   };
 }
@@ -36,57 +36,28 @@ describe("Project catalogue", () => {
         description: "Shown first.",
         tech: ["TypeScript", "Astro"],
         image: { src: "/img/first.png" },
-        actions: [
-          {
-            kind: "github",
-            label: "GitHub",
-            href: "https://github.com/owner/first",
-            accessibleName: "View source for First on GitHub (opens in a new tab)",
-          },
-        ],
-      },
-    ]);
-  });
-
-  describe("Actions", () => {
-    const kinds = (raw: Record<string, unknown>) => resolve([raw])[0]!.actions.map((a) => a.kind);
-
-    it("has only GitHub when the entry has only a repoUrl", () => {
-      expect(kinds(entry())).toEqual(["github"]);
-    });
-
-    it("has only Live demo when the entry has only a demoUrl", () => {
-      const project = resolve([without("repoUrl", { demoUrl: "https://first.example.com" })])[0]!;
-
-      expect(project.actions).toEqual([
-        {
-          kind: "demo",
+        action: {
           label: "Live demo",
           href: "https://first.example.com",
           accessibleName: "Open the live demo of First (opens in a new tab)",
         },
-      ]);
-    });
-
-    it("has Live demo then GitHub when the entry has both URLs", () => {
-      expect(kinds(entry({ demoUrl: "https://first.example.com" }))).toEqual(["demo", "github"]);
-    });
-
-    it("rejects an entry with neither repoUrl nor demoUrl, naming the entry", () => {
-      const resolveBare = () => resolve([without("repoUrl", { id: "bare" })]);
-
-      expect(resolveBare).toThrow(/Project "bare": has no Action.*`repoUrl`.*`demoUrl`/);
-    });
+      },
+    ]);
   });
 
-  it("accepts entries with only a repoUrl, only a demoUrl, or both", () => {
-    const projects = resolve([
-      entry({ id: "repo", order: 1 }),
-      without("repoUrl", { id: "demo", order: 2, demoUrl: "https://demo.example.com" }),
-      entry({ id: "both", order: 3, demoUrl: "https://demo.example.com/app?x=1" }),
-    ]);
+  describe("Action", () => {
+    it("is left out when the entry has no demoUrl, and the Project is still shown", () => {
+      const [project] = resolve([without("demoUrl")]);
 
-    expect(projects.map((p) => p.id)).toEqual(["repo", "demo", "both"]);
+      expect(project).toMatchObject({ id: "first" });
+      expect(project!.action).toBeUndefined();
+    });
+
+    it("rejects a repoUrl: Project cards don't link to source code", () => {
+      expect(() => resolve([entry({ repoUrl: "https://github.com/owner/first" })])).toThrow(
+        /Project "first".*unknown field `repoUrl`/,
+      );
+    });
   });
 
   it("orders Projects by `order` ascending, regardless of entry order", () => {
@@ -119,9 +90,9 @@ describe("Project catalogue", () => {
       expect(() => resolve([entry({ order: 1.5 })])).toThrow(/Project "first".*`order`/);
     });
 
-    it("rejects an unknown field, so a typo like `repoURL` can't silently drop a link", () => {
-      expect(() => resolve([entry({ repoURL: "https://github.com/owner/first" })])).toThrow(
-        /Project "first".*unknown field `repoURL`/,
+    it("rejects an unknown field, so a typo like `demoURL` can't silently drop a link", () => {
+      expect(() => resolve([entry({ demoURL: "https://first.example.com" })])).toThrow(
+        /Project "first".*unknown field `demoURL`/,
       );
     });
 
@@ -132,15 +103,15 @@ describe("Project catalogue", () => {
 
   describe("URLs", () => {
     it.each([
-      ["repoUrl", "github.com/owner/first"],
-      ["repoUrl", "not a url"],
-      ["demoUrl", "ftp://demo.example.com"],
-      ["demoUrl", "javascript:alert(1)"],
-    ])("rejects a malformed `%s` (%s) with a descriptive error", (field, url) => {
-      const resolveBad = () => resolve([entry({ [field]: url })]);
+      "first.example.com",
+      "not a url",
+      "ftp://demo.example.com",
+      "javascript:alert(1)",
+    ])("rejects a malformed `demoUrl` (%s) with a descriptive error", (demoUrl) => {
+      const resolveBad = () => resolve([entry({ demoUrl })]);
 
       expect(resolveBad).toThrow('Project "first"');
-      expect(resolveBad).toThrow(`\`${field}\``);
+      expect(resolveBad).toThrow("`demoUrl`");
       expect(resolveBad).toThrow("http(s) URL");
     });
   });

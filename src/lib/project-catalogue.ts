@@ -4,11 +4,9 @@
  * `Project` (the resolved shape), never on `ProjectEntry`.
  *
  * Every check the Owner relies on to never deploy a broken card lives here:
- * the schema, Projects with no Action, duplicate `id`s and `order`s, and
- * missing image files. It also works out each Project's Actions, so card
- * components hold no conditional link logic. All
- * problems are collected and thrown as one `ProjectCatalogueError`, which
- * fails the build.
+ * the schema, duplicate `id`s and `order`s, and missing image files. It also
+ * works out each Project's Action, if it has one. All problems are collected
+ * and thrown as one `ProjectCatalogueError`, which fails the build.
  *
  * Pure module: no Astro runtime imports, so it is unit-testable in Vitest.
  * The Astro adapter lives in `./projects.ts`.
@@ -25,7 +23,7 @@ const optionalUrl = z
     protocol: /^https?$/,
     hostname: z.regexes.domain,
     error: (issue) =>
-      `must be a full http(s) URL, such as https://github.com/you/project (got ${JSON.stringify(issue.input)})`,
+      `must be a full http(s) URL, such as https://you.github.io/project/ (got ${JSON.stringify(issue.input)})`,
   })
   .optional();
 
@@ -47,13 +45,10 @@ export const projectEntrySchema = z.strictObject(
     order: z.int({
       error: (issue) => (issue.input === undefined ? "is required" : "must be a whole number"),
     }),
-    repoUrl: optionalUrl,
     demoUrl: optionalUrl,
   },
   { error: (issue) => (issue.code === "invalid_type" ? "must be an object" : undefined) },
-).refine((entry) => entry.repoUrl !== undefined || entry.demoUrl !== undefined, {
-  error: "has no Action: add a `repoUrl`, a `demoUrl` or both",
-});
+);
 
 function techCountMessage(input: unknown): string {
   const count = Array.isArray(input) ? input.length : 0;
@@ -62,10 +57,9 @@ function techCountMessage(input: unknown): string {
 
 export type ProjectEntry = z.infer<typeof projectEntrySchema>;
 
-/** A link on a Project card that leaves the Portfolio. */
+/** The link on a Project card that leaves the Portfolio: the Project's Live demo. */
 export interface Action {
-  kind: "github" | "demo";
-  /** Visible text, e.g. "GitHub". */
+  /** Visible text: "Live demo". */
   label: string;
   href: string;
   /** Screen-reader name, including the Project title. */
@@ -79,11 +73,8 @@ export interface Project<Image = string> {
   description: string;
   tech: string[];
   image: Image;
-  /**
-   * Live demo first, then GitHub; only those whose URL exists. Never empty.
-   * The first is the card's primary Action.
-   */
-  actions: Action[];
+  /** Left out when the Project has no `demoUrl`. */
+  action?: Action;
 }
 
 export interface CatalogueOptions<Image> {
@@ -144,35 +135,22 @@ export function resolveProjects<Image>(
 
   return valid
     .sort((a, b) => a.entry.order - b.entry.order)
-    .map(({ entry: { id, title, description, tech, repoUrl, demoUrl }, image }) => ({
+    .map(({ entry: { id, title, description, tech, demoUrl }, image }) => ({
       id,
       title,
       description,
       tech,
       image: image as Image,
-      actions: actionsFor(title, repoUrl, demoUrl),
+      action: demoUrl === undefined ? undefined : liveDemo(title, demoUrl),
     }));
 }
 
-function actionsFor(title: string, repoUrl?: string, demoUrl?: string): Action[] {
-  const actions: Action[] = [];
-  if (demoUrl !== undefined) {
-    actions.push({
-      kind: "demo",
-      label: "Live demo",
-      href: demoUrl,
-      accessibleName: `Open the live demo of ${title} (opens in a new tab)`,
-    });
-  }
-  if (repoUrl !== undefined) {
-    actions.push({
-      kind: "github",
-      label: "GitHub",
-      href: repoUrl,
-      accessibleName: `View source for ${title} on GitHub (opens in a new tab)`,
-    });
-  }
-  return actions;
+function liveDemo(title: string, href: string): Action {
+  return {
+    label: "Live demo",
+    href,
+    accessibleName: `Open the live demo of ${title} (opens in a new tab)`,
+  };
 }
 
 /** Names an entry by its `id` when it has a usable one, otherwise by its position. */

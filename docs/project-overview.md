@@ -33,7 +33,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 ```
 
 - **Pure core, thin Astro layer.** Modules in `src/lib/*.ts` don't import Astro, so Vitest can test them directly. `projects.ts`, `profile.ts` and `cases.ts` are the only files that connect them to Astro.
-- **Content is checked in one place.** `content.config.ts` loads projects as `{ raw: unknown }` on purpose, so that `project-catalogue.ts` does all the checking. It collects every problem and throws a single `ProjectCatalogueError`. Checks include duplicate ids or order values, a project with no link, a description over 200 characters, 1–6 Tech items and missing image files.
+- **Content is checked in one place.** `content.config.ts` loads projects as `{ raw: unknown }` on purpose, so that `project-catalogue.ts` does all the checking. It collects every problem and throws a single `ProjectCatalogueError`. Checks include duplicate ids or order values, a description over 200 characters, 1–6 Tech items and missing image files.
 - **Backdrop rules (ADR-0004).** `backdrop.ts` → `shouldLoadBackdrop()` checks reduced motion and Save-Data *before* importing either scene (leaves or snow, both Canvas 2D, at any width). If either is set, the visitor sees a static image instead (`src/assets/backdrop/fallback-*.webp`). The scene code is `src/lib/maple/scene.ts`.
 - **Theme.** `<html data-theme>` defaults to dark. An inline script in `<head>` (`theme.ts`) restores the visitor's saved choice before the page is drawn, so the wrong theme never flashes. `theme-transition.ts` animates the switch as a circle that grows out of the toggle.
 
@@ -67,7 +67,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 ## Conventions
 
 - Names in code and docs follow `GLOSSARY.md` exactly (e.g. "Action", not "button"; "Backdrop", not "hero animation").
-- Logic goes in pure `src/lib` modules. Components contain no conditional link logic: the catalogue works out each project's `actions[]` in advance.
+- Logic goes in pure `src/lib` modules. The catalogue works out each project's `action` in advance; the card renders it only if there is one.
 - Content invalid → build fails with one clear message. Content is never skipped without a warning.
 - Each commit is one feature, written in plain English (e.g. "Theme switch: …"). "Commit and push" means fast-forward `main` and push, with no PRs.
 - Issues are markdown files under `.scratch/<feature>/issues/`.

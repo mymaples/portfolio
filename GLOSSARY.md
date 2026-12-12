@@ -60,15 +60,15 @@ _Avoid_: social link, contact
 
 ## Project
 
-A piece of software the Owner built, shown on the Portfolio. A Project links to something a Visitor can check: its source, a running deployment or both. Work with neither is not a Project.
+A piece of software the Owner built, shown on the Portfolio. A Project links to its running deployment when it has one.
 
 ## Project card
 
-How a single Project is presented on the Projects page (`/projects/`): its preview image, title, description, tech and actions.
+How a single Project is presented on the Projects page (`/projects/`): its preview image, title, description, Tech and Action.
 
 ## Action
 
-A link on a Project card that leaves the Portfolio. There are two kinds: **GitHub** (the Project's source) and **Live demo** (the running deployment). A Project has an Action only if the link it needs exists.
+The link on a Project card that leaves the Portfolio: **Live demo**, the running deployment. A Project with no deployment has no Action. Project cards never link to source code; the Owner's GitHub is a Profile link.
 
 _Avoid_: button (when you mean the concept rather than the widget)
 
