@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && vitest run && astro build",
+    "audit": "npm audit --audit-level=high",
+    "build": "npm run audit && astro check && vitest run && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",

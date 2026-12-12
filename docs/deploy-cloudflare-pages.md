@@ -8,7 +8,8 @@ The Portfolio is a static Astro build served from Cloudflare (a Worker with stat
 | --- | --- |
 | Public URL (canonical, Open Graph) | `site` in `astro.config.mjs` |
 | Node version for the Cloudflare build | `.node-version` (Astro needs Node ≥ 22.23.4) |
-| Build command | `npm run build` (runs `astro check`, then the tests, then `astro build`; a failure in any of them stops the deploy) |
+| Build command | `npm run build` (runs the dependency audit, `astro check`, the tests, then `astro build`; a failure in any of them stops the deploy) |
+| Dependency audit | `audit` in `package.json`; see [Dependency audit](#dependency-audit) |
 | Output directory | `dist` |
 | Long cache for content-hashed assets | `public/_headers` (`/_astro/*`) |
 | Security headers on every response | `public/_headers` (`/*`); see [Security headers](#security-headers) |
@@ -19,6 +20,28 @@ The Portfolio is a static Astro build served from Cloudflare (a Worker with stat
 Keep `wrangler.jsonc`. Cloudflare deploys with `npx wrangler deploy`, which runs the version in `package.json`. Before it was pinned there, every deploy used the latest Wrangler. To update it, install a release that is at least a few days old with `npm install --save-dev --save-exact wrangler@<version>`, then run `npm run build` and `npx wrangler deploy --dry-run`. Without a config file, Wrangler sets the project up by itself on every deploy and adds the latest `@astrojs/cloudflare`. On 2026-12-12 a new version of that adapter rejected the generated setup and the deploy failed, although the site's own build had passed.
 
 The redirects are **not** in a `_redirects` file. Cloudflare Pages `_redirects` only matches paths, not hostnames, so it cannot redirect `www` or the `workers.dev` URL. Steps 4 and 5 handle them.
+
+## Dependency audit
+
+A package with a known flaw is one of the few ways someone could change the live site without the Owner's accounts. So `npm run build` starts with `npm run audit` (`npm audit --audit-level=high`). It fails when any installed package, dev tools included, has a high or critical advisory, and that stops the deploy. Moderate and low advisories are listed but don't stop it. `src/lib/package-scripts.test.ts` checks that the build still starts with the audit.
+
+The audit checks the versions in `package-lock.json`, so Cloudflare must install exactly those. In a Cloudflare build log, the line that installs dependencies should say `npm clean-install` or `npm ci`. If it says `npm install`, change the build command to `npm ci && npm run build`.
+
+### When an advisory blocks a deploy
+
+A new advisory blocks every deploy, an urgent fix included, until the package is updated. To get past it:
+
+1. Run `npm audit` to see which package it is and whether a fix exists.
+2. Update the package: `npm audit fix`, or install a newer version of the package that depends on it. Don't use `npm audit fix --force` without reading what it changes: it can install an older major version, as it would for `astro` in December 2026.
+3. Run `npm run build`, then push.
+
+If no fix exists yet and the advisory only touches a dev tool that doesn't end up in the built site, skip dev tools for one deploy. Don't do this when the package is `wrangler` or one it depends on: `wrangler` uploads the site. `npm ls <package>` shows which packages depend on it. `--omit=dev` also hides every other dev advisory, so run `npm audit` first and check that this is the only high or critical one.
+
+1. Change `audit` in `package.json` to `npm audit --audit-level=high --omit=dev`, and the expected value in `src/lib/package-scripts.test.ts` to match.
+2. Commit, and say in the message which advisory it is and why it doesn't touch the site. Push.
+3. Change both back in the next commit.
+
+The audit also fails when it can't reach the npm registry. Then the build log shows an error from `npm audit` that names no advisory. This is on purpose: a check that passes whenever it can't run protects nothing. Wait and retry the deploy. If a fix can't wait, take `npm run audit && ` out of `build` for one deploy, mark the second test in `src/lib/package-scripts.test.ts` with `it.skip`, and undo both in the next commit.
 
 ## Security headers
 

@@ -4,12 +4,12 @@
 
 **Blocked by:** None - can start immediately
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] `package.json` has `"audit": "npm audit --audit-level=high"`, and `build` runs it first
-- [ ] The build fails on a high or critical advisory, and passes when there is none
+- [x] `package.json` has `"audit": "npm audit --audit-level=high"`, and `build` runs it first
+- [x] The build fails on a high or critical advisory, and passes when there is none
 - [ ] A Cloudflare build log shows the install step uses `npm ci` (or `npm clean-install`). If it doesn't, the deploy doc says how to change it
-- [ ] The deploy doc says what to do when an advisory blocks a deploy
+- [x] The deploy doc says what to do when an advisory blocks a deploy
 
 ## Decisions already made
 
@@ -22,3 +22,15 @@
 - Commit locally, then ask the Owner before pushing: a push to `main` deploys the live site.
 
 ## Comments
+
+**2026-12-12 (agent):** Done except the Cloudflare build log, which only the Owner can read.
+
+- **Test first:** `src/lib/package-scripts.test.ts` failed on both checks (no `audit` script; `build` didn't start with it), then passed once `package.json` had them.
+- **Audit today:** `npm audit --audit-level=high` exits 0. It lists 4 moderate advisories (`css-what` via `css-select`, `svgo` and `astro`), which don't block. `npm audit fix --force` would downgrade `astro` to 5.15.9, so leave them until `astro` ships a fix.
+- **Failing case:** a throwaway project (lockfile only, nothing installed) with `lodash@4.17.11` made `npm run audit` exit 1 on a critical advisory.
+- **Build:** `npm run build` exit 0: the audit ran first, 0 errors, 0 warnings, 273 tests passed.
+- **Review:** `/code-review medium` found two gaps in the deploy doc, both fixed there. It now warns against `--omit=dev` when the advisory is in `wrangler` or a package it depends on, and says that `--omit=dev` hides every other dev advisory too. It also says that an unreachable registry blocks a deploy on purpose, and how to get past it for one deploy. Build rerun after: exit 0, 273 tests. `security-review` not run: no headers, CSP, forms or Visitor input changed.
+- **Browser check:** skipped. No page, style or script changed.
+- **Deploy doc:** new section "Dependency audit": what to look for in the build log (`npm clean-install` or `npm ci`; if it says `npm install`, set the build command to `npm ci && npm run build`), and what to do when an advisory blocks a deploy.
+
+Left for the Owner: in the next Cloudflare build log, check the install line, along with the tests passing and `wrangler 4.171.1`. Then tick the third box and set the status to `done`.
