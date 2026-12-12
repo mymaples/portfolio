@@ -26,6 +26,8 @@ The `/*` rule in `public/_headers` sets them for every file and for the 404 page
 
 When two rules match a path and set the same header, Cloudflare joins the values with a comma (`nosniff, nosniff`). So set each header in one rule only, and not in the Cloudflare dashboard as well. `src/lib/headers.test.ts` checks the rules in the repo. It can't see the dashboard.
 
+`Permissions-Policy` turns off the camera, microphone, location, payments and USB, which the site never uses, so a script slipped into a page couldn't ask for them. It leaves the clipboard alone, for the Copy button on a Case page. `Cross-Origin-Opener-Policy: same-origin` gives a page from another site that opens the Portfolio no handle on its window. Before the site uses one of those features, remove it from `Permissions-Policy`.
+
 `astro dev` and `astro preview` ignore `_headers`. To see the headers locally, run `npm run build`, then `npx wrangler dev`.
 
 ### Raising HSTS
@@ -105,7 +107,7 @@ curl -s  https://mymaples.com | grep -o '<title>[^<]*'                          
 curl -sI "https://www.mymaples.com/x?y=1"        | grep -iE '^(HTTP|location|x-siteid)'  # 301 → https://mymaples.com/x?y=1, no x-siteid
 curl -sI https://portfolio.tkgoh228-7fc.workers.dev | head -1                       # not 200 (disabled)
 curl -sI http://mymaples.com                     | grep -iE '^(HTTP|location)'      # 301/308 → https
-curl -sI https://mymaples.com | grep -iE '^(strict-|x-content|referrer|x-frame|content-security)'  # the five security headers, once each
+curl -sI https://mymaples.com | grep -iE '^(strict-|x-content|referrer|x-frame|content-security|permissions-policy|cross-origin-opener)'  # the seven security headers, once each
 ```
 
 If `http://` does not redirect to `https://`, turn on zone → **SSL/TLS** → **Edge Certificates** → **Always Use HTTPS**.
