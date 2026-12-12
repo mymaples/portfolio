@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrance playground · 2 Decode</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+/* EFFECT 2, Decode: the name and headline flicker through random characters and lock in from
+   left to right, like a terminal resolving a value. Fits an IT Support Engineer. */
+.ch{display:inline-block;text-align:center;white-space:pre}
+.ch[data-state=wait]{opacity:0}
+.ch[data-state=scramble]{color:var(--accent);opacity:.75}
+.caret{display:inline-block;width:.55em;height:1.05em;margin-left:.15em;vertical-align:-.15em;background:var(--accent);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+</style>
+</head>
+<body>
+<script>
+const EFFECT = {
+  title: "2 Decode",
+  note: "The name, then the headline, flicker through random characters and lock in from left to right. A block caret blinks a few times after the headline, then the intro, CTA and Photo fade in. Technical and playful.",
+  schema: [{
+    legend: "Decode",
+    items: [
+      { key: "decodeDur", type: "range", label: "Name decode time", min: 300, max: 2400, step: 50, value: 1000, unit: " ms" },
+      { key: "flicker", type: "range", label: "Flicker interval", min: 20, max: 140, step: 5, value: 50, unit: " ms" },
+      { key: "charset", type: "seg", label: "Characters", options: [["symbols", "Symbols"], ["hex", "Hex"], ["binary", "Binary"], ["letters", "Letters"]], value: "symbols" },
+      { key: "caret", type: "check", label: "Blinking caret after the headline", value: true },
+    ],
+  }, {
+    legend: "The rest",
+    items: [
+      { key: "restStart", type: "range", label: "Starts at", min: 0, max: 2000, step: 50, value: 900, unit: " ms" },
+      { key: "restDur", type: "range", label: "Fade duration", min: 200, max: 1400, step: 50, value: 700, unit: " ms" },
+    ],
+  }],
+  play(layer, s, { t, anim, alive }) {
+    const glyphs = { symbols: "!<>-_\\/[]{}=+*^?#%&", hex: "0123456789ABCDEF", binary: "01", letters: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz" }[s.charset];
+    const pick = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+
+    // Splits an element into one fixed-width slot per character, so the flicker never shifts the layout.
+    function prepare(el, start, dur) {
+      const text = el.textContent;
+      el.setAttribute("aria-label", text);
+      el.innerHTML = [...text].map(c => `<span class="ch" aria-hidden="true">${c}</span>`).join("");
+      const slots = [...el.querySelectorAll(".ch")];
+      slots.forEach(sp => (sp.style.width = sp.getBoundingClientRect().width + "px"));
+      const n = slots.length;
+      return slots.map((sp, i) => ({
+        sp, final: text[i],
+        appear: start + (i / n) * dur * 0.25,
+        settle: start + dur * 0.35 + (i / n) * dur * 0.5 + Math.random() * dur * 0.15,
+      }));
+    }
+    const name = layer.querySelector(".name"), headline = layer.querySelector(".headline");
+    const headStart = s.decodeDur * 0.45, headDur = s.decodeDur * 0.8;
+    const slots = [...prepare(name, 0, s.decodeDur), ...prepare(headline, headStart, headDur)];
+    const end = Math.max(...slots.map(x => x.settle));
+    slots.forEach(x => (x.sp.dataset.state = "wait"));
+
+    let caret = null;
+    if (s.caret) {
+      caret = document.createElement("span");
+      caret.className = "caret";
+      caret.setAttribute("aria-hidden", "true");
+      caret.style.visibility = "hidden";
+      headline.append(caret);
+    }
+
+    const t0 = performance.now();
+    let tick = -1;
+    (function frame(now) {
+      if (!alive()) return;
+      const e = (now - t0) * s.speed; // design time
+      const step = Math.floor(e / s.flicker);
+      for (const x of slots) {
+        if (x.final === " " || e >= x.settle) {
+          if (x.sp.dataset.state !== "done") { x.sp.dataset.state = "done"; x.sp.textContent = x.final; }
+        } else if (e >= x.appear) {
+          x.sp.dataset.state = "scramble";
+          if (step !== tick) x.sp.textContent = pick();
+        }
+      }
+      tick = step;
+      if (caret && e >= headStart) caret.style.visibility = "";
+      if (e < end) requestAnimationFrame(frame);
+      else {
+        // Back to plain text, so kerning returns.
+        name.textContent = name.getAttribute("aria-label");
+        headline.querySelectorAll(".ch").forEach(sp => sp.remove());
+        headline.prepend(headline.getAttribute("aria-label"));
+        if (caret) anim(caret, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 2200 });
+      }
+    })(t0);
+
+    [layer.querySelector(".photo"), layer.querySelector(".intro"), layer.querySelector(".cta")].forEach((el, i) =>
+      anim(el, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }],
+        { duration: t(s.restDur), delay: t(s.restStart + i * 90), easing: "cubic-bezier(0.22, 1, 0.36, 1)" }));
+  },
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>

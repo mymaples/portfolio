@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrance playground · 3 Name to place</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+/* EFFECT 3, Name to place: the name appears alone, larger, in the centre of a plain page. After
+   a short hold it glides to its place while the sky opens behind it and the rest arrives.
+   The most cinematic of the three; content waits for the glide. */
+.name{transform-origin:center}
+</style>
+</head>
+<body>
+<script>
+const EFFECT = {
+  title: "3 Name to place",
+  note: "The name fades in alone, larger, in the centre of the screen. After a short hold it glides to its place while the page-coloured curtain lifts to show the sky, and the headline, Photo, intro and CTA arrive. Most cinematic, but the content waits about a second.",
+  schema: [{
+    legend: "Name",
+    items: [
+      { key: "scale", type: "range", label: "Start size", min: 1, max: 2.4, step: 0.05, value: 1.5, unit: "×" },
+      { key: "fadeIn", type: "range", label: "Fade in", min: 100, max: 1200, step: 50, value: 450, unit: " ms" },
+      { key: "hold", type: "range", label: "Hold in the centre", min: 0, max: 1500, step: 50, value: 350, unit: " ms" },
+      { key: "move", type: "range", label: "Glide duration", min: 400, max: 1800, step: 50, value: 900, unit: " ms" },
+    ],
+  }, {
+    legend: "Around it",
+    items: [
+      { key: "curtain", type: "check", label: "Plain page first, sky opens as the name glides", value: true },
+      { key: "restStart", type: "range", label: "Rest starts, after the glide begins", min: 0, max: 1200, step: 50, value: 350, unit: " ms" },
+      { key: "restDur", type: "range", label: "Rest fade duration", min: 200, max: 1400, step: 50, value: 700, unit: " ms" },
+    ],
+  }],
+  play(layer, s, { t, anim, site }) {
+    const name = layer.querySelector(".name");
+    const sr = site.getBoundingClientRect(), r = name.getBoundingClientRect();
+    const dx = sr.left + sr.width / 2 - (r.left + r.width / 2);
+    const dy = sr.top + sr.height / 2 - (r.top + r.height / 2);
+    const centre = `translate(${dx}px, ${dy}px) scale(${s.scale})`;
+    const total = s.fadeIn + s.hold + s.move;
+    const glideAt = s.fadeIn + s.hold;
+    anim(name, [
+      { offset: 0, transform: centre, opacity: 0, easing: "ease-out" },
+      { offset: s.fadeIn / total, transform: centre, opacity: 1 },
+      { offset: glideAt / total, transform: centre, opacity: 1, easing: "cubic-bezier(0.65, 0, 0.35, 1)" },
+      { offset: 1, transform: "none", opacity: 1 },
+    ], { duration: t(total) });
+
+    if (s.curtain) {
+      anim(layer.querySelector(".curtain"), [{ opacity: 1 }, { opacity: 0 }],
+        { duration: t(s.move), delay: t(glideAt), easing: "ease-in-out" });
+    }
+
+    [layer.querySelector(".headline"), layer.querySelector(".photo"), layer.querySelector(".intro"), layer.querySelector(".cta")].forEach((el, i) =>
+      anim(el, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+        { duration: t(s.restDur), delay: t(glideAt + s.restStart + i * 90), easing: "cubic-bezier(0.22, 1, 0.36, 1)" }));
+  },
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>

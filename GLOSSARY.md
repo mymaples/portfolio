@@ -26,6 +26,12 @@ The Owner's picture, shown on the right of the Personal background, beside the t
 
 _Avoid_: avatar, headshot, profile picture
 
+## Entrance
+
+How the Personal background arrives when the home page loads: the name rises word by word, the headline follows, a short maple rule draws under them, then the Photo, intro and CTA fade in. With reduced motion there is none. The Backdrop's own fade-in is not part of it.
+
+_Avoid_: intro animation, hero animation
+
 ## Backdrop
 
 The ambient, purely decorative animated scene behind the Personal background, including the nav at its top. It never carries content. Most of the year it shows falling maple leaves; in Winter it shows falling snow (ADR-0003). Both are Canvas 2D scenes (ADR-0004).
