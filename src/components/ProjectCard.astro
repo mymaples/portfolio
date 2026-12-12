@@ -39,7 +39,7 @@ const address = project.actions[0]!.href.replace(/^https?:\/\//, "").replace(/\/
       />
     </div>
     <div class="flex flex-1 flex-col px-2 pt-[18px] pb-1.5 [transform:translateZ(0.1px)]">
-      <h3 class="text-xl font-semibold tracking-tight">{project.title}</h3>
+      <h2 class="text-xl font-semibold tracking-tight">{project.title}</h2>
       <p class="mt-2 text-[15px] text-pretty text-fg-muted">{project.description}</p>
       <ul class="mt-3.5 flex flex-wrap gap-1.5" aria-label="Tech">
         {project.tech.map((tech) => <li class="chip">{tech}</li>)}

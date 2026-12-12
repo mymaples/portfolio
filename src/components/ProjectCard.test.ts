@@ -39,6 +39,14 @@ async function renderCard(actions: Action[], props: { priority?: boolean } = {})
 }
 
 describe("Project card", () => {
+  it("titles the card with an h2, the level right below the page's h1", async () => {
+    const page = await renderCard([github]);
+
+    expect([...page.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((h) => [h.tagName, h.textContent])).toEqual([
+      ["H2", "Demo App"],
+    ]);
+  });
+
   it("renders each Action as a new-tab link with the Project's accessible name", async () => {
     const page = await renderCard([github]);
     const links = [...page.querySelectorAll("a")];
