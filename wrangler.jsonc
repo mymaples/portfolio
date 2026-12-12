@@ -1,0 +1,11 @@
+{
+  // How Cloudflare serves the Portfolio: the static files in dist, no Worker script (docs/deploy-cloudflare-pages.md).
+  // Without this file, `wrangler deploy` sets the project up by itself and adds @astrojs/cloudflare, which a static site doesn't need.
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  // One canonical URL: https://mymaples.com, a custom domain set in the dashboard.
+  "workers_dev": false,
+  "preview_urls": false
+}
