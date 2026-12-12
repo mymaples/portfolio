@@ -26,6 +26,8 @@
   --color-accent: var(--theme-accent);
   --color-on-accent: var(--theme-on-accent);
   --color-glass: var(--theme-glass);
+  --color-shadow-wide: var(--theme-shadow-wide);
+  --color-shadow-close: var(--theme-shadow-close);
   --color-code: var(--theme-code-bg);
   --color-code-fg: var(--theme-code-fg);
   --color-code-com: var(--theme-code-com);
@@ -63,6 +65,8 @@
     --theme-accent: #f07a3c; /* maple: primary Actions, ambient glow */
     --theme-on-accent: var(--color-neutral-950); /* text on the accent */
     --theme-glass: color-mix(in oklab, var(--color-neutral-900) 40%, transparent); /* frosted Project cards */
+    --theme-shadow-wide: rgb(170 195 235 / 0.25); /* the Photo's shadow: a pale blue glow, as black hardly shows on the night sky */
+    --theme-shadow-close: transparent; /* the Photo's shadow, close to its edge: none, it would dim the glow */
     --theme-code-bg: #171717; /* code block background */
     --theme-code-fg: #e5e5e5; /* code text */
     --theme-code-com: #a3a3a3; /* code comments */
@@ -85,6 +89,8 @@
     --theme-accent: #b4321c;
     --theme-on-accent: var(--color-white);
     --theme-glass: color-mix(in oklab, var(--color-white) 40%, transparent);
+    --theme-shadow-wide: rgb(0 0 0 / 0.4);
+    --theme-shadow-close: rgb(0 0 0 / 0.24);
     --theme-code-bg: #f5f5f5;
     --theme-code-fg: #332a1e;
     --theme-code-com: #6d6051;
@@ -135,6 +141,8 @@
 @property --theme-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-on-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-glass { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-shadow-wide { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --theme-shadow-close { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-code-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-code-fg { syntax: "<color>"; inherits: true; initial-value: transparent; }
 @property --theme-code-com { syntax: "<color>"; inherits: true; initial-value: transparent; }
@@ -146,6 +154,7 @@
 [data-theme-switching="fade"] {
   transition-property: --theme-page, --theme-surface, --theme-raised, --theme-fg, --theme-fg-soft,
     --theme-fg-muted, --theme-line, --theme-line-strong, --theme-accent, --theme-on-accent, --theme-glass,
+    --theme-shadow-wide, --theme-shadow-close,
     --theme-code-bg, --theme-code-fg, --theme-code-com, --theme-code-str, --theme-code-kw, --theme-code-var, --theme-code-fn;
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);

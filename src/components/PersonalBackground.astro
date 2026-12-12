@@ -86,7 +86,7 @@ const nameWords = profile.name.split(/\s+/).filter(Boolean);
           width={288}
           densities={[1, 2]}
           loading="eager"
-          class="order-first size-32 shrink-0 rounded-full object-cover ring-2 ring-line-strong md:order-none md:size-64 lg:size-72"
+          class="order-first size-32 shrink-0 rounded-full object-cover md:order-none md:size-64 lg:size-72"
         />
       )
     }
@@ -94,6 +94,31 @@ const nameWords = profile.name.split(/\s+/).filter(Boolean);
 </section>
 
 <style>
+  /*
+    The Photo's outline, then its shadow: like a Project card's window on hover, a wide
+    layer below and a small one close to the edge, so the Photo floats in front of the
+    sky. In the dark theme the wide layer is a pale glow and the close one is off
+    (global.css: --theme-shadow-*). Tuned in playground/photo-shadow/01-floating.html (offset 13, blur 32, spread -3)
+    for the 288px Photo; --unit scales those lengths to its size at each breakpoint.
+  */
+  [data-photo] {
+    --unit: calc(128px / 288);
+    box-shadow:
+      0 0 0 2px var(--color-line-strong),
+      0 calc(13 * var(--unit)) calc(32 * var(--unit)) calc(-3 * var(--unit)) var(--color-shadow-wide),
+      0 calc(8 * var(--unit)) calc(16 * var(--unit)) calc(-8 * var(--unit)) var(--color-shadow-close);
+  }
+  @media (min-width: 48rem) {
+    [data-photo] {
+      --unit: calc(256px / 288);
+    }
+  }
+  @media (min-width: 64rem) {
+    [data-photo] {
+      --unit: 1px;
+    }
+  }
+
   /*
     The Entrance, "masked rise": each word of the name rises from behind an
     invisible line, the headline follows, the maple rule draws under them, and

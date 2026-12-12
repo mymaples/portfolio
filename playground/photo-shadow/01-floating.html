@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo shadow playground · A Floating</title>
+<link rel="stylesheet" href="../entrance/shell.css">
+</head>
+<body>
+<script>
+// A, Floating: the Project card's two-layer hover shadow (src/components/ProjectCard.astro), at rest
+// on the Photo. A wide soft shadow falls below; a small one sits close to the edge. In the dark theme
+// the wide one is a pale blue glow and the close one is off. The defaults are what the site uses
+// (src/components/PersonalBackground.astro, and --theme-shadow-* in src/styles/global.css).
+const EFFECT = {
+  title: "A Floating",
+  note: "The same two-layer shadow a Project card's window gets on hover. Light comes from above, so the Photo floats in front of the sky. In the dark theme the shadow is a soft blue-grey glow instead, because black hardly shows on a sky that is nearly black. This is the version the site uses.",
+  schema: [{
+    legend: "Wide shadow",
+    items: [
+      { key: "y", type: "range", label: "Offset down", min: 0, max: 80, step: 1, value: 13, unit: " px" },
+      { key: "blur", type: "range", label: "Blur", min: 0, max: 120, step: 1, value: 32, unit: " px" },
+      { key: "spread", type: "range", label: "Spread", min: -60, max: 20, step: 1, value: -3, unit: " px" },
+      { key: "wideLight", type: "range", label: "Strength, light theme", min: 0, max: 1, step: 0.02, value: 0.4 },
+      { key: "wideDark", type: "range", label: "Glow strength, dark theme", min: 0, max: 1, step: 0.01, value: 0.25 },
+    ],
+  }, {
+    legend: "Close shadow (0 8px 16px -8px)",
+    items: [
+      { key: "closeLight", type: "range", label: "Strength, light theme", min: 0, max: 1, step: 0.02, value: 0.24 },
+      { key: "closeDark", type: "range", label: "Strength, dark theme (dims the glow)", min: 0, max: 1, step: 0.02, value: 0 },
+    ],
+  }],
+  shadow(s, theme, px) {
+    const dark = theme === "dark";
+    return [
+      `0 ${px(s.y)} ${px(s.blur)} ${px(s.spread)} ${dark ? `rgb(170 195 235 / ${s.wideDark})` : `rgb(0 0 0 / ${s.wideLight})`}`,
+      `0 ${px(8)} ${px(16)} ${px(-8)} rgb(0 0 0 / ${dark ? s.closeDark : s.closeLight})`,
+    ];
+  },
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>
