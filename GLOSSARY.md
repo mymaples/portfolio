@@ -2,7 +2,7 @@
 
 ## Portfolio
 
-The owner's personal site: a home page, a Projects page at `/projects/` and the Case library. The home page is the Personal background. It has no posts.
+The owner's personal site: a home page, a Projects page at `/projects/`, the Case library and the Info page. The home page is the Personal background. It has no posts.
 
 _Avoid_: blog, website (when you mean this site specifically)
 
@@ -111,3 +111,15 @@ _Avoid_: snippet, tool
 The SHA-256 shown for a Script, so a Visitor can check that the file they downloaded is the one on the page. It is computed from the same bytes as the download.
 
 _Avoid_: checksum, hash (in copy shown to Visitors)
+
+## Info page
+
+The part of the Portfolio at `/info/`: IT news the Owner has been reading, as a list of Articles, newest first. Its nav label is "Info".
+
+_Avoid_: news feed, blog
+
+## Article
+
+A piece of IT news on another site that the Owner shares on the Info page: its original title, its source, the date the Owner shared it and, optionally, a one-line note from the Owner. It links to the full text on its own site, in a new tab; the Portfolio keeps no copy of it.
+
+_Avoid_: post, news item, link

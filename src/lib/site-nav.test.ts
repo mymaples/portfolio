@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { currentState, movedSectionHref, navLinks } from "./site-nav";
 
 describe("navLinks", () => {
-  it("links to Home, then the Projects and Case library pages", () => {
+  it("links to Home, then the Projects, Case library and Info pages", () => {
     expect(navLinks()).toEqual([
       { label: "Home", href: "/" },
       { label: "Projects", href: "/projects/" },
       { label: "Scripts", href: "/scripts/" },
+      { label: "Info", href: "/info/" },
     ]);
   });
 });
@@ -16,6 +17,7 @@ describe("currentState", () => {
     expect(currentState("/", "/")).toBe("page");
     expect(currentState("/projects/", "/projects/")).toBe("page");
     expect(currentState("/projects/", "/projects")).toBe("page");
+    expect(currentState("/info/", "/info/")).toBe("page");
   });
 
   it("marks the Case library as the section of a Case page", () => {
@@ -31,6 +33,7 @@ describe("currentState", () => {
     expect(currentState("/scripts/", "/projects/")).toBeUndefined();
     expect(currentState("/projects/", "/")).toBeUndefined();
     expect(currentState("/scripts/", "/scripts-old/")).toBeUndefined();
+    expect(currentState("/info/", "/scripts/")).toBeUndefined();
   });
 });
 

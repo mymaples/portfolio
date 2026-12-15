@@ -5,6 +5,7 @@ const css = readFileSync(new URL("./global.css", import.meta.url), "utf8");
 const projectsPage = readFileSync(new URL("../pages/projects/index.astro", import.meta.url), "utf8");
 const caseLibraryPage = readFileSync(new URL("../pages/scripts/index.astro", import.meta.url), "utf8");
 const casePage = readFileSync(new URL("../pages/scripts/[slug]/index.astro", import.meta.url), "utf8");
+const infoPage = readFileSync(new URL("../pages/info/index.astro", import.meta.url), "utf8");
 
 describe("page change transitions", () => {
   it("opt every page in only when reduced motion is off, tagged page-enter", () => {
@@ -34,5 +35,11 @@ describe("page change transitions", () => {
     expect(caseLibraryPage).toMatch(/:has\(\[data-case-library-intro\]\)::view-transition-new\(root\)/);
     expect(caseLibraryPage).toMatch(/:has\(\[data-case-library-intro\]\)::view-transition-old\(\*\)/);
     expect(casePage).not.toMatch(/view-transition/);
+  });
+
+  it("animate on the Info page, which marks its intro", () => {
+    expect(infoPage).toMatch(/<p data-info-intro/);
+    expect(infoPage).toMatch(/:has\(\[data-info-intro\]\)::view-transition-new\(root\)/);
+    expect(infoPage).toMatch(/:has\(\[data-info-intro\]\)::view-transition-old\(\*\)/);
   });
 });

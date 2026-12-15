@@ -59,6 +59,7 @@ describe("Response header rules", () => {
   it.each([
     ["the home page", "/"],
     ["the Projects page", "/projects/"],
+    ["the Info page", "/info/"],
     ["a Case page", "/scripts/windows-update-reset/"],
     ["a Script download", SCRIPT],
     ["an /_astro/ file", "/_astro/page.B1x2.css"],
@@ -96,6 +97,7 @@ describe("Response header rules", () => {
     expect(headersFor("/scripts/")["x-robots-tag"]).toBe("noindex");
     expect(headersFor(SCRIPT)["x-robots-tag"]).toBe("noindex");
     expect(headersFor("/")).not.toHaveProperty("x-robots-tag");
+    expect(headersFor("/info/")).not.toHaveProperty("x-robots-tag");
   });
 
   it("serves a Script download as plain text", () => {

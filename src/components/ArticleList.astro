@@ -1,0 +1,76 @@
+---
+import type { Article } from "../lib/info-catalogue";
+
+interface Props {
+  /** Newest first, as `resolveArticles` returns them. */
+  articles: Article[];
+}
+
+const { articles } = Astro.props;
+---
+
+<!--
+  The Info page's list of Articles: layout B, "Index", chosen in
+  playground/info-page/ (docs/superpowers/specs/2026-12-16-info-page-design.md).
+  Each row is one link to the Article on its own site, in a new tab. The
+  title comes first in the markup, so a screen reader reads it first; the
+  grid puts the date before it on screen: above it on phones, in a left
+  column from sm up. The link's name ends with the date, then "(opens in a new tab)".
+  noreferrer: the Article's site is not told which page the Visitor came from.
+-->
+{
+  articles.length === 0 ? (
+    <p data-article-empty class="mt-12 text-fg-muted">
+      Nothing shared yet.
+    </p>
+  ) : (
+    <ul data-article-list class="mt-10 border-t border-line">
+      {articles.map((article) => (
+        <li class="border-b border-line">
+          <a
+            href={article.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group -mx-3 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 rounded-xl px-3 py-5 transition-colors duration-200 hover:bg-raised/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg motion-reduce:transition-none sm:grid-cols-[7.5rem_1fr_auto] sm:items-baseline"
+          >
+            <div class="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+              <h2
+                lang={article.titleLang}
+                class="text-[19px] leading-snug font-semibold tracking-tight text-pretty [&:lang(zh)]:tracking-normal"
+              >
+                {article.title}
+              </h2>
+              <p data-article-source lang={article.sourceLang} class="mt-1 text-sm text-fg-soft">
+                {article.source}
+              </p>
+              {article.note && (
+                <p data-article-note class="mt-1.5 text-[15px] text-pretty text-fg-muted">
+                  {article.note}
+                </p>
+              )}
+            </div>
+            <time
+              datetime={article.sharedOn}
+              class="col-start-1 row-start-1 text-[13px] text-fg-muted tabular-nums"
+            >
+              {article.sharedOnLabel}
+            </time>
+            <span class="sr-only">{" (opens in a new tab)"}</span>
+            <svg
+              class="col-start-2 row-start-1 size-4 self-center text-fg-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg motion-reduce:transition-none sm:col-start-3 sm:self-start sm:mt-1.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

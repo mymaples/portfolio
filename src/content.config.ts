@@ -9,4 +9,10 @@ const projects = defineCollection({
   schema: z.object({ raw: z.unknown() }),
 });
 
-export const collections = { projects };
+// Articles for the Info page, checked by src/lib/info-catalogue.ts in the same way.
+const info = defineCollection({
+  loader: jsonArrayLoader("src/data/info.json"),
+  schema: z.object({ raw: z.unknown() }),
+});
+
+export const collections = { projects, info };

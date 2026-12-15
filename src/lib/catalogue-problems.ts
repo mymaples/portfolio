@@ -38,3 +38,19 @@ export function problemsMessage(catalogue: string, problems: readonly string[]):
     problems.map((problem) => `  - ${problem}`).join("\n")
   );
 }
+
+/** One message per key that more than one item shares, worded by `describe`. */
+export function findDuplicates<T, K>(
+  items: readonly T[],
+  keyOf: (item: T) => K,
+  describe: (key: K, clashing: T[]) => string,
+): string[] {
+  const groups = new Map<K, T[]>();
+  for (const item of items) {
+    const key = keyOf(item);
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  return [...groups]
+    .filter(([, group]) => group.length > 1)
+    .map(([key, group]) => describe(key, group));
+}

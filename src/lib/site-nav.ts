@@ -10,9 +10,10 @@ export interface NavLink {
 const HOME_PAGE = "/";
 const PROJECTS_PAGE = "/projects/";
 const CASE_LIBRARY_PAGE = "/scripts/";
+const INFO_PAGE = "/info/";
 
 /**
- * Home (the Personal background), Projects and the Case library. The links are
+ * Home (the Personal background), Projects, the Case library and the Info page. The links are
  * the same on every page, so the nav is the way home from anywhere.
  */
 export function navLinks(): NavLink[] {
@@ -20,6 +21,7 @@ export function navLinks(): NavLink[] {
     { label: "Home", href: HOME_PAGE },
     { label: "Projects", href: PROJECTS_PAGE },
     { label: "Scripts", href: CASE_LIBRARY_PAGE },
+    { label: "Info", href: INFO_PAGE },
   ];
 }
 

@@ -25,7 +25,7 @@ function currentMarks(page: Awaited<ReturnType<typeof render>>) {
 }
 
 describe("Site nav", () => {
-  it("links to Home, Projects and Scripts, in that order", async () => {
+  it("links to Home, Projects, Scripts and Info, in that order", async () => {
     const page = await render();
 
     const links = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => ({
@@ -36,6 +36,7 @@ describe("Site nav", () => {
       { text: "Home", href: "/" },
       { text: "Projects", href: "/projects/" },
       { text: "Scripts", href: "/scripts/" },
+      { text: "Info", href: "/info/" },
     ]);
   });
 
@@ -44,6 +45,7 @@ describe("Site nav", () => {
       ["Home", "page"],
       ["Projects", null],
       ["Scripts", null],
+      ["Info", null],
     ]);
   });
 
@@ -52,6 +54,16 @@ describe("Site nav", () => {
       ["Home", null],
       ["Projects", null],
       ["Scripts", "true"],
+      ["Info", null],
+    ]);
+  });
+
+  it("marks Info as the current page on the Info page", async () => {
+    expect(currentMarks(await render("/info/"))).toEqual([
+      ["Home", null],
+      ["Projects", null],
+      ["Scripts", null],
+      ["Info", "page"],
     ]);
   });
 

@@ -12,7 +12,7 @@
  * The Astro adapter lives in `./projects.ts`.
  */
 import { z } from "astro/zod";
-import { describeIssue, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
+import { describeIssue, findDuplicates, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
 
 const MAX_DESCRIPTION_LENGTH = 200;
 const MIN_TECH = 1;
@@ -157,19 +157,4 @@ function liveDemo(title: string, href: string): Action {
 function describeEntry(raw: unknown, position: number): string {
   const id = typeof raw === "object" && raw !== null ? (raw as { id?: unknown }).id : undefined;
   return typeof id === "string" && id.trim() !== "" ? `Project "${id}"` : `entry #${position}`;
-}
-
-function findDuplicates<T, K>(
-  items: readonly T[],
-  keyOf: (item: T) => K,
-  describe: (key: K, clashing: T[]) => string,
-): string[] {
-  const groups = new Map<K, T[]>();
-  for (const item of items) {
-    const key = keyOf(item);
-    groups.set(key, [...(groups.get(key) ?? []), item]);
-  }
-  return [...groups]
-    .filter(([, group]) => group.length > 1)
-    .map(([key, group]) => describe(key, group));
 }

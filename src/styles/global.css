@@ -173,9 +173,10 @@
   page opts in here, unless the Visitor asks for reduced motion. The
   `page-enter` type marks these transitions apart from the theme switch's.
 
-  Only entering Projects animates: the Projects page holds that animation
-  (src/pages/projects/index.astro). Everywhere else the page swaps at once,
-  as without a View Transition.
+  Only entering Projects, the Case library list or the Info page animates:
+  each of those pages holds its own animation (src/pages/projects/index.astro,
+  src/pages/scripts/index.astro, src/pages/info/index.astro). Everywhere else
+  the page swaps at once, as without a View Transition.
 */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {

@@ -1,6 +1,6 @@
 # Info page (资讯分享) design
 
-Date: 2026-12-16. Status: approved approach; card layout to be chosen in the playground.
+Date: 2026-12-16. Status: approved by the Owner (2026-12-16), with layout B.
 
 ## Intent
 
@@ -43,9 +43,9 @@ Visitors to the Portfolio see the IT news the Owner follows. The Owner shares li
 - Titles containing Chinese text carry `lang="zh"`.
 - Enter transition: the calm rise used by Projects and the Case library.
 - Empty state: "Nothing shared yet."
+- Layout B, "Index" (chosen from `playground/info-page/` on branch `prototype/info-page`): one column with quiet dividers; the date in a left column from 640px up, above the title on phones; title, then source, then the note; a small arrow on the right. The whole row is one link, and its accessible name ends "(opens in a new tab)".
 
 ## Left to the builder
 
-- Card layout: chosen by the Owner from `playground/info-page/` (branch `prototype/info-page`).
 - Intro line wording under the heading.
 - Display date format, matching the rest of the site.

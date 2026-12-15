@@ -1,17 +1,17 @@
 # Project: mymaples-portfolio
 
-_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page, the removal of Interests, the removal of the About nav link and the nav's Home link updated 2026-12-11. The Backdrop moved to Canvas 2D on 2026-12-11._
+_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page, the removal of Interests, the removal of the About nav link and the nav's Home link updated 2026-12-11. The Backdrop moved to Canvas 2D on 2026-12-11. The Info page added 2026-12-16._
 
 ## Overview
 
-This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/` and the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships). The home page is the Personal background; the nav's Home link leads to it. Behind it sits an optional Canvas 2D scene of falling maple leaves (snow in Winter), called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/`, the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships) and the Info page at `/info/` (links to IT news Articles on other sites). The home page is the Personal background; the nav's Home link leads to it. Behind it sits an optional Canvas 2D scene of falling maple leaves (snow in Winter), called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 
 | Category | Technology |
 | --- | --- |
 | Language | TypeScript 6 (`astro/tsconfigs/strict`) |
-| Framework | Astro 7, `output: "static"`: the home page, the Projects page, the Case library home and one page per Case |
+| Framework | Astro 7, `output: "static"`: the home page, the Projects page, the Case library home, one page per Case and the Info page |
 | Styling | Tailwind CSS 4 via `@tailwindcss/vite`, with colour names like `bg-page` and `text-fg-muted` that change with the theme |
 | Content | JSON files in `src/data/` and Case folders in `src/content/cases/`, checked with Zod (`astro/zod`) |
 | Testing | Vitest 5 + happy-dom, plus Astro's container API to render components |
@@ -25,15 +25,16 @@ This is a fully static developer portfolio served at `https://mymaples.com`: a h
 src/data/*.json ──► src/lib (pure, testable) ──► Astro adapters ──► components ──► pages/index.astro,
  projects.json       project-catalogue.ts         projects.ts (getCollection
  profile.json        profile-content.ts            + image glob)                   pages/projects/
-                                                   profile.ts
+ info.json           info-catalogue.ts             profile.ts                      pages/info/
+                                                   info.ts (getCollection)
                      Any invalid entry throws ──► the build fails
 
 src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import.meta.glob ?raw) ──► pages/scripts/
  case.json + one Script        script-highlight.ts
 ```
 
-- **Pure core, thin Astro layer.** Modules in `src/lib/*.ts` don't import Astro, so Vitest can test them directly. `projects.ts`, `profile.ts` and `cases.ts` are the only files that connect them to Astro.
-- **Content is checked in one place.** `content.config.ts` loads projects as `{ raw: unknown }` on purpose, so that `project-catalogue.ts` does all the checking. It collects every problem and throws a single `ProjectCatalogueError`. Checks include duplicate ids or order values, a description over 200 characters, 1–6 Tech items and missing image files.
+- **Pure core, thin Astro layer.** Modules in `src/lib/*.ts` don't import Astro, so Vitest can test them directly. `projects.ts`, `profile.ts`, `info.ts` and `cases.ts` are the only files that connect them to Astro.
+- **Content is checked in one place.** `content.config.ts` loads projects as `{ raw: unknown }` on purpose, so that `project-catalogue.ts` does all the checking. It collects every problem and throws a single `ProjectCatalogueError`. Checks include duplicate ids or order values, a description over 200 characters, 1–6 Tech items and missing image files. Articles for the Info page get the same treatment in `info-catalogue.ts`: https links only, real `YYYY-MM-DD` dates, notes of at most 160 characters, no duplicate ids or links.
 - **Backdrop rules (ADR-0004).** `backdrop.ts` → `shouldLoadBackdrop()` checks reduced motion and Save-Data *before* importing either scene (leaves or snow, both Canvas 2D, at any width). If either is set, the visitor sees a static image instead (`src/assets/backdrop/fallback-*.webp`). The scene code is `src/lib/maple/scene.ts`.
 - **Theme.** `<html data-theme>` defaults to dark. An inline script in `<head>` (`theme.ts`) restores the visitor's saved choice before the page is drawn, so the wrong theme never flashes. `theme-transition.ts` animates the switch as a circle that grows out of the toggle.
 
@@ -41,14 +42,15 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 - `src/pages/index.astro` – the home page: the Personal background
 - `src/pages/projects/index.astro` – the Projects page
+- `src/pages/info/index.astro` – the Info page: Articles newest first, each linking out in a new tab
 - `src/pages/404.astro` – shown for an unknown address (`not_found_handling` in `wrangler.jsonc`)
 - `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`). The build adds the Content Security Policy (`src/lib/csp.ts`) and the theme script (`src/integrations/csp.ts`)
-- `src/layouts/PageLayout.astro` – the frame of the Projects and Case library pages: site nav, heading
+- `src/layouts/PageLayout.astro` – the frame of the Projects, Case library and Info pages: site nav, heading
 - `src/components/` – Nav, PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
-- `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`)
+- `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`, `info.json`). Articles reach `info.json` through `.scratch/info/requests.md`
 - `src/assets/projects/` – project preview images, referenced by file name in `projects.json`
 - `src/img/` – the Owner's Photo, referenced by file name in `profile.json` (`personalBackground.photo`)
 - `playground/maple-backdrop.html` – a separate page with sliders for tuning the Backdrop. It isn't part of the build.
@@ -59,7 +61,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 ## Entry Points
 
-- Pages: `src/pages/index.astro`, `src/pages/projects/`, `src/pages/scripts/`
+- Pages: `src/pages/index.astro`, `src/pages/projects/`, `src/pages/scripts/`, `src/pages/info/`
 - Content collection: `src/content.config.ts`
 - Backdrop island: `src/components/Backdrop.astro`, which loads `src/lib/maple/scene.ts`
 - Tests: `src/**/*.test.ts`
