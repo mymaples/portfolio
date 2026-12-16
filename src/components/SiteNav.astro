@@ -197,6 +197,26 @@ const links = navLinks().map((link) => {
         background: transparent;
       }
     }
+    /*
+      Safari drops a popover the moment it closes, dim and all, so the drawer
+      couldn't slide away there. lib/site-menu.ts marks it data-closing until
+      the slide ends: this keeps it shown, and a shadow stands in for the dim.
+    */
+    @media (width < 40rem) {
+      .site-menu[data-closing] {
+        display: block;
+        pointer-events: none;
+        animation: site-menu-dim-out 240ms forwards;
+      }
+    }
+    @keyframes site-menu-dim-out {
+      from {
+        box-shadow: 0 0 0 100vmax var(--theme-scrim, rgb(0 0 0 / 0.45));
+      }
+      to {
+        box-shadow: 0 0 0 100vmax transparent;
+      }
+    }
 
     /* Reduced motion: the drawer doesn't move; it fades in over 150ms. */
     @media (prefers-reduced-motion: reduce) {
@@ -225,6 +245,9 @@ const links = navLinks().map((link) => {
           background-color 150ms,
           overlay 150ms allow-discrete,
           display 150ms allow-discrete;
+      }
+      .site-menu[data-closing] {
+        animation-duration: 150ms;
       }
     }
   }

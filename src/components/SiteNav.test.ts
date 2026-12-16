@@ -148,7 +148,7 @@ describe("Site nav", () => {
 describe("Site menu drawer motion", () => {
   const source = readFileSync(new URL("./SiteNav.astro", import.meta.url), "utf8");
   const rule = (selector: string) =>
-    source.match(new RegExp(`\\n\\s*${selector.replace(/[.:]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    source.match(new RegExp(`\\n\\s*${selector.replace(/[.:[\]]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
 
   it("closes in 240ms, easing in and out, so the Visitor sees it slide away", () => {
     const closed = rule(".site-menu");
@@ -167,12 +167,21 @@ describe("Site menu drawer motion", () => {
   it("with reduced motion, fades the drawer and the dimmed page together in 150ms", () => {
     const reduced = source.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n {4}\}/)?.[1] ?? "";
     const inReduced = (selector: string) =>
-      reduced.match(new RegExp(`\\n\\s*${selector.replace(/[.:]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+      reduced.match(new RegExp(`\\n\\s*${selector.replace(/[.:[\]]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
     expect(inReduced(".site-menu")).toMatch(/opacity 150ms/);
     const backdrop = inReduced(".site-menu::backdrop");
     expect(backdrop).toMatch(/background-color 150ms/);
     expect(backdrop).toMatch(/overlay 150ms allow-discrete/);
     expect(backdrop).toMatch(/display 150ms allow-discrete/);
+    expect(inReduced(".site-menu[data-closing]")).toMatch(/animation-duration: 150ms/);
+  });
+
+  it("in Safari, keeps the closing drawer shown and fades a stand-in dim over 240ms", () => {
+    const closing = rule(".site-menu[data-closing]");
+    expect(closing).toMatch(/display: block/);
+    expect(closing).toMatch(/pointer-events: none/);
+    expect(closing).toMatch(/animation: site-menu-dim-out 240ms/);
+    expect(source).toMatch(/@keyframes site-menu-dim-out/);
   });
 
   it("still opens in 240ms, slowing as it arrives", () => {
