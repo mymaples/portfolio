@@ -23,11 +23,32 @@ describe("Contact page", () => {
     expect(email?.textContent?.trim()).toBe("chris.goh@mymaples.com");
   });
 
+  it("asks a question for each way to reach the Owner", () => {
+    expect([...page.querySelectorAll("main [data-contact-item] h2")].map((h) => h.textContent?.trim())).toEqual([
+      "Have an IT problem?",
+      "Want to see my work?",
+      "Want to try a fix yourself?",
+    ]);
+  });
+
   it("links to the Owner's Profile links, opening in a new tab", () => {
     const github = page.querySelector('main a[href="https://github.com/mymaples"]');
     expect(github?.textContent?.trim()).toBe("GitHub");
     expect(github?.getAttribute("target")).toBe("_blank");
     expect(github?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(github?.getAttribute("aria-label")).toBe("Chris Goh on GitHub (opens in a new tab)");
+  });
+
+  it("links to the Case library, for a fix the Visitor can run", () => {
+    expect(page.querySelector('main [data-contact-item] a[href="/scripts/"]')?.textContent?.trim()).toBe("Scripts");
+  });
+
+  it("says what to put in an email, and not to send passwords", () => {
+    const tips = page.querySelector("main aside[aria-labelledby]");
+    const heading = page.getElementById(tips?.getAttribute("aria-labelledby") ?? "");
+    expect(heading?.textContent?.trim()).toBe("What to put in your email");
+    expect(tips?.querySelectorAll("ol > li")).toHaveLength(4);
+    expect(tips?.textContent).toContain("Please don't send passwords.");
   });
 
   it("has no form, and search engines may list it", () => {

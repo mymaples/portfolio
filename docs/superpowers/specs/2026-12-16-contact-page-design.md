@@ -20,7 +20,7 @@ Clients (small offices without IT, see `.scratch/case-library/spec.md`) had no w
 ## Design
 
 - `profile.json` gains a required `email`, validated in `profile-content.ts`.
-- `/contact/` uses `PageLayout`: an intro, then the email as a `mailto:` link and the Profile links. No form, no script, no enter transition. It is indexed.
+- `/contact/` uses `PageLayout`. It shows the email as a `mailto:` link and the Profile links (layout below). No form, no script, no enter transition. It is indexed.
 - Site menu (`SiteNav.astro`): one element, `#site-menu`, with the `popover` attribute.
   - Below 640px it is the drawer:
     - width `min(78vw, 300px)`;
@@ -35,7 +35,23 @@ Clients (small offices without IT, see `.scratch/case-library/spec.md`) had no w
     - closes a drawer left open when the screen widens to 640px.
 - New theme tokens: `--theme-panel` (drawer background) and `--theme-scrim`.
 
+## Layout (added later the same day)
+
+The Owner asked which FlyonUI "Contact us" block suits the site and chose
+two columns, based on the left half of "Contact Us 10", in the
+`prototype/contact-layout` playground (variant B). The other options were the
+first version, and the same items in one column. Only the layout was borrowed:
+no FlyonUI code, and the site's own colours and type.
+
+- **From md, two columns** under the heading. On phones it is one column, with the card last.
+- **Left:** the intro, then each way to reach the Owner as an icon, a question and the detail:
+  - "Have an IT problem?" with the email;
+  - "Want to see my work?" with the Profile links;
+  - "Want to try a fix yourself?" with the Case library (Scripts).
+- **Right:** a card, "What to put in your email": the device and its system, the exact error or a screenshot, when it started, and how many people it stops. It ends with "Please don't send passwords". If a form comes later, it can take the card's place.
+- The page's `h1` stays in `PageLayout`, so the columns start under it. In the playground the card was level with the heading.
+
 ## Left to the builder
 
-- Copy: the intro is a draft for the Owner to edit.
+- Copy: the intro, the three questions and the email tips are drafts for the Owner to edit.
 - The drawer background is `neutral-900` in dark theme. The playground used `#121212`, a little darker.
