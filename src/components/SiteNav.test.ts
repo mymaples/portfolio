@@ -98,6 +98,21 @@ describe("Site nav", () => {
     expect(menu?.querySelectorAll('nav[aria-label="Site"] a')).toHaveLength(5);
   });
 
+  // The Owner chose this in the prototype/nav-equal-width playground: equal columns take the widest label, Projects.
+  it("from sm up, makes every link as wide as the widest one, its label centred", async () => {
+    const page = await render();
+
+    const list = page.querySelector('nav[aria-label="Site"] ul');
+    expect(list?.getAttribute("class")).toMatch(/\bsm:grid\b/);
+    expect(list?.getAttribute("class")).toMatch(/\bsm:grid-flow-col\b/);
+    expect(list?.getAttribute("class")).toMatch(/\bsm:auto-cols-fr\b/);
+
+    for (const link of page.querySelectorAll('nav[aria-label="Site"] a')) {
+      expect(link.getAttribute("class")).toMatch(/\bsm:justify-center\b/);
+      expect(link.getAttribute("class")).not.toMatch(/\bsm:inline-flex\b/);
+    }
+  });
+
   it("has a close button inside the menu", async () => {
     const page = await render();
 
