@@ -4,6 +4,20 @@
     "title": "Microsoft admits it broke Windows Office auth by mistake leading to auto sign-outs",
     "url": "https://www.neowin.net/news/microsoft-admits-it-broke-windows-office-auth-by-mistake-leading-to-auto-sign-outs/",
     "source": "Neowin",
-    "sharedOn": "2026-12-16"
+    "sharedOn": "2026-12-16",
+    "solution": [
+      {
+        "text": "Close every Microsoft 365 app, Outlook and Teams included. On a work PC, check with your IT team first: this is a community workaround, not an official Microsoft fix."
+      },
+      {
+        "text": "In File Explorer, type `%localappdata%\\Microsoft\\` in the address bar and press Enter."
+      },
+      {
+        "text": "Rename the `OneAuth` and `IdentityCache` folders by adding `.bak` to the end of each name."
+      },
+      {
+        "text": "Open Word or another Microsoft 365 app and sign in again, so it saves fresh credentials. Every Microsoft 365 app on this PC will ask you to sign in."
+      }
+    ]
   }
 ]
