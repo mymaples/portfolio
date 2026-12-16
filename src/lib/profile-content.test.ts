@@ -12,6 +12,7 @@ function entry({
   ] as Record<string, unknown>[],
   personalBackground = {} as Record<string, unknown>,
   seo = { description: "Portfolio of a frontend developer." } as unknown,
+  email = "owner@example.com" as unknown,
 } = {}) {
   return {
     personalBackground: {
@@ -22,6 +23,7 @@ function entry({
       ...personalBackground,
     },
     profileLinks,
+    email,
     seo,
   };
 }
@@ -163,7 +165,22 @@ describe("Profile content", () => {
     ]);
   });
 
-  it("accepts the Owner's Profile content", () => {
-    expect(() => resolveProfile(rawProfile)).not.toThrow();
+  it("resolves the email address", () => {
+    expect(resolveProfile(entry()).email).toBe("owner@example.com");
+  });
+
+  it("rejects a missing, empty or malformed email address", () => {
+    const { email: _email, ...withoutEmail } = entry();
+    expect(problemsOf(withoutEmail)).toEqual(["`email` is required"]);
+    expect(problemsOf(entry({ email: " " }))).toEqual([
+      '`email` must be an email address, such as you@example.com (got " ")',
+    ]);
+    expect(problemsOf(entry({ email: "owner.example.com" }))).toEqual([
+      '`email` must be an email address, such as you@example.com (got "owner.example.com")',
+    ]);
+  });
+
+  it("accepts the Owner's Profile content, with the address Visitors write to", () => {
+    expect(resolveProfile(rawProfile).email).toBe("chris.goh@mymaples.com");
   });
 });

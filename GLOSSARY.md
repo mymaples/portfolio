@@ -2,7 +2,7 @@
 
 ## Portfolio
 
-The owner's personal site: a home page, a Projects page at `/projects/`, the Case library and the Info page. The home page is the Personal background. It has no posts.
+The owner's personal site: a home page, a Projects page at `/projects/`, the Case library, the Info page and the Contact page. The home page is the Personal background. It has no posts.
 
 _Avoid_: blog, website (when you mean this site specifically)
 
@@ -123,3 +123,15 @@ _Avoid_: news feed, blog
 A piece of IT news on another site that the Owner shares on the Info page: its original title, its source, the date the Owner shared it and, optionally, a one-line note from the Owner. It links to the full text on its own site, in a new tab; the Portfolio keeps no copy of it.
 
 _Avoid_: post, news item, link
+
+## Contact page
+
+The part of the Portfolio at `/contact/`: how to reach the Owner, by email or through a Profile link. Contact details only, with no form. Its nav label is "Contact".
+
+_Avoid_: contact form, contact section
+
+## Site menu
+
+Below 640px, the drawer that holds the nav's links. The Menu button at the top left opens it; it slides in from the left over the dimmed page. From 640px up the links sit inline in the nav and there is no Site menu.
+
+_Avoid_: hamburger menu, sidebar

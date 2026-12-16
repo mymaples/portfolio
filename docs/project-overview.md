@@ -1,10 +1,10 @@
 # Project: mymaples-portfolio
 
-_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page, the removal of Interests, the removal of the About nav link and the nav's Home link updated 2026-12-11. The Backdrop moved to Canvas 2D on 2026-12-11. The Info page added 2026-12-16._
+_Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of Projects to its own page, the removal of Interests, the removal of the About nav link and the nav's Home link updated 2026-12-11. The Backdrop moved to Canvas 2D on 2026-12-11. The Info page added 2026-12-16. The Contact page and the Site menu added 2026-12-16._
 
 ## Overview
 
-This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/`, the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships) and the Info page at `/info/` (links to IT news Articles on other sites). The home page is the Personal background; the nav's Home link leads to it. Behind it sits an optional Canvas 2D scene of falling maple leaves (snow in Winter), called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/`, the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships) the Info page at `/info/` (links to IT news Articles on other sites) and the Contact page at `/contact/` (the Owner's email address and Profile links; no form). The home page is the Personal background; the nav's Home link leads to it. Behind it sits an optional Canvas 2D scene of falling maple leaves (snow in Winter), called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 
@@ -43,12 +43,13 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 - `src/pages/index.astro` – the home page: the Personal background
 - `src/pages/projects/index.astro` – the Projects page
 - `src/pages/info/index.astro` – the Info page: Articles newest first, each linking out in a new tab
+- `src/pages/contact/index.astro` – the Contact page: the email address from `profile.json` and the Profile links
 - `src/pages/404.astro` – shown for an unknown address (`not_found_handling` in `wrangler.jsonc`)
 - `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`). The build adds the Content Security Policy (`src/lib/csp.ts`) and the theme script (`src/integrations/csp.ts`)
-- `src/layouts/PageLayout.astro` – the frame of the Projects, Case library and Info pages: site nav, heading
-- `src/components/` – Nav, PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
+- `src/layouts/PageLayout.astro` – the frame of the Projects, Case library, Info and Contact pages: site nav, heading
+- `src/components/` – Nav (below 640px its links sit in the Site menu, a drawer; `src/lib/site-menu.ts`), PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
 - `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`, `info.json`). Articles reach `info.json` through `.scratch/info/requests.md`
 - `src/assets/projects/` – project preview images, referenced by file name in `projects.json`
@@ -61,7 +62,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 
 ## Entry Points
 
-- Pages: `src/pages/index.astro`, `src/pages/projects/`, `src/pages/scripts/`, `src/pages/info/`
+- Pages: `src/pages/index.astro`, `src/pages/projects/`, `src/pages/scripts/`, `src/pages/info/`, `src/pages/contact/`
 - Content collection: `src/content.config.ts`
 - Backdrop island: `src/components/Backdrop.astro`, which loads `src/lib/maple/scene.ts`
 - Tests: `src/**/*.test.ts`

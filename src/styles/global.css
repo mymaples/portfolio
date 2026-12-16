@@ -65,6 +65,8 @@
     --theme-accent: #f07a3c; /* maple: primary Actions, ambient glow */
     --theme-on-accent: var(--color-neutral-950); /* text on the accent */
     --theme-glass: color-mix(in oklab, var(--color-neutral-900) 40%, transparent); /* frosted Project cards */
+    --theme-panel: var(--color-neutral-900); /* the site menu's drawer */
+    --theme-scrim: rgb(0 0 0 / 0.55); /* dims the page behind the drawer */
     --theme-shadow-wide: rgb(170 195 235 / 0.25); /* the Photo's shadow: a pale blue glow, as black hardly shows on the night sky */
     --theme-shadow-close: transparent; /* the Photo's shadow, close to its edge: none, it would dim the glow */
     --theme-code-bg: #171717; /* code block background */
@@ -89,6 +91,8 @@
     --theme-accent: #b4321c;
     --theme-on-accent: var(--color-white);
     --theme-glass: color-mix(in oklab, var(--color-white) 40%, transparent);
+    --theme-panel: var(--color-white);
+    --theme-scrim: rgb(0 0 0 / 0.3);
     --theme-shadow-wide: rgb(0 0 0 / 0.4);
     --theme-shadow-close: rgb(0 0 0 / 0.24);
     --theme-code-bg: #f5f5f5;

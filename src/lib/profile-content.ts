@@ -1,6 +1,6 @@
 /**
  * Profile content: owns the schema for the Owner's own content (the Personal
- * background and the Profile links) and turns the raw data into
+ * background, the Profile links and the email address) and turns the raw data into
  * the shape the page renders. Components depend only on `Profile`, never on `ProfileEntry`.
  *
  * Every check lives here: the schema, duplicate Profile link `id`s, CTA
@@ -31,6 +31,14 @@ const externalUrl = z.url({
   hostname: z.regexes.domain,
   error: (issue) =>
     `must be a full http(s) URL, such as https://github.com/you (got ${JSON.stringify(issue.input)})`,
+});
+
+/** The address Visitors write to, shown on the Contact page. */
+const emailAddress = z.email({
+  error: (issue) =>
+    issue.input === undefined
+      ? "is required"
+      : `must be an email address, such as you@example.com (got ${JSON.stringify(issue.input)})`,
 });
 
 /** Search engines cut a meta description at roughly this many characters. */
@@ -77,6 +85,7 @@ export const profileEntrySchema = object({
   profileLinks: z
     .array(profileLinkSchema, { error: "must be a list of Profile links" })
     .min(1, "must list at least one Profile link"),
+  email: emailAddress,
   /** How the Portfolio describes itself to search engines and link previews. */
   seo: object({
     description: requiredText.max(MAX_SEO_DESCRIPTION_LENGTH, {
@@ -113,6 +122,8 @@ export interface Profile<Image = unknown> {
   cta: { primary: Link; secondary: Link[] };
   /** In the order written. The CTA links to them. */
   profileLinks: ProfileLink[];
+  /** The address Visitors write to, e.g. on the Contact page. */
+  email: string;
   /** The page's meta and link-preview description. */
   seo: { description: string };
 }
@@ -148,7 +159,7 @@ export function resolveProfile(
   if (!result.success) {
     throw new ProfileContentError(result.error.issues.map(describeIssue));
   }
-  const { personalBackground, profileLinks: rawLinks, seo } = result.data;
+  const { personalBackground, profileLinks: rawLinks, email, seo } = result.data;
   const { name } = personalBackground;
   const problems: string[] = [];
 
@@ -203,6 +214,7 @@ export function resolveProfile(
       secondary,
     },
     profileLinks,
+    email,
     seo,
   };
 }

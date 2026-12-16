@@ -15,6 +15,7 @@
   "profileLinks": [
     { "id": "github", "label": "GitHub", "url": "https://github.com/mymaples" }
   ],
+  "email": "chris.goh@mymaples.com",
   "seo": {
     "description": "Chris Goh, IT Support Engineer: practical IT automation and small, dependable web tools. See the projects and try the live demos."
   }

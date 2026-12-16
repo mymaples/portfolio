@@ -25,7 +25,7 @@ function currentMarks(page: Awaited<ReturnType<typeof render>>) {
 }
 
 describe("Site nav", () => {
-  it("links to Home, Projects, Scripts and Info, in that order", async () => {
+  it("links to Home, Projects, Scripts, Info and Contact, in that order", async () => {
     const page = await render();
 
     const links = [...page.querySelectorAll('nav[aria-label="Site"] a')].map((a) => ({
@@ -37,6 +37,7 @@ describe("Site nav", () => {
       { text: "Projects", href: "/projects/" },
       { text: "Scripts", href: "/scripts/" },
       { text: "Info", href: "/info/" },
+      { text: "Contact", href: "/contact/" },
     ]);
   });
 
@@ -46,6 +47,7 @@ describe("Site nav", () => {
       ["Projects", null],
       ["Scripts", null],
       ["Info", null],
+      ["Contact", null],
     ]);
   });
 
@@ -55,6 +57,7 @@ describe("Site nav", () => {
       ["Projects", null],
       ["Scripts", "true"],
       ["Info", null],
+      ["Contact", null],
     ]);
   });
 
@@ -64,7 +67,43 @@ describe("Site nav", () => {
       ["Projects", null],
       ["Scripts", null],
       ["Info", "page"],
+      ["Contact", null],
     ]);
+  });
+
+  it("marks Contact as the current page on the Contact page", async () => {
+    expect(currentMarks(await render("/contact/"))).toEqual([
+      ["Home", null],
+      ["Projects", null],
+      ["Scripts", null],
+      ["Info", null],
+      ["Contact", "page"],
+    ]);
+  });
+
+  it("below sm, holds the links in a menu that a Menu button opens", async () => {
+    const page = await render();
+
+    const button = page.querySelector("button[data-menu-button]");
+    expect(button?.getAttribute("type")).toBe("button");
+    expect(button?.getAttribute("popovertarget")).toBe("site-menu");
+    expect(button?.getAttribute("aria-controls")).toBe("site-menu");
+    expect(button?.getAttribute("aria-expanded")).toBe("false");
+    expect(button?.querySelector(".sr-only")?.textContent?.trim()).toBe("Menu");
+    expect(button?.getAttribute("class")).toMatch(/\bsm:hidden\b/);
+
+    const menu = page.getElementById("site-menu");
+    expect(menu?.hasAttribute("popover")).toBe(true);
+    expect(menu?.querySelectorAll('nav[aria-label="Site"] a')).toHaveLength(5);
+  });
+
+  it("has a close button inside the menu", async () => {
+    const page = await render();
+
+    const close = page.querySelector('#site-menu button[popovertargetaction="hide"]');
+    expect(close?.getAttribute("type")).toBe("button");
+    expect(close?.getAttribute("popovertarget")).toBe("site-menu");
+    expect(close?.querySelector(".sr-only")?.textContent?.trim()).toBe("Close menu");
   });
 
   it("scrolls with the page instead of staying fixed to the top", async () => {
