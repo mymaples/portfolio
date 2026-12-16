@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -140,5 +141,43 @@ describe("Site nav", () => {
     expect(moon?.getAttribute("class")).toContain("dark:hidden");
     expect(sun?.getAttribute("aria-hidden")).toBe("true");
     expect(moon?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+// The drawer's motion, from the playground the Owner chose it in (prototype/menu-close).
+describe("Site menu drawer motion", () => {
+  const source = readFileSync(new URL("./SiteNav.astro", import.meta.url), "utf8");
+  const rule = (selector: string) =>
+    source.match(new RegExp(`\\n\\s*${selector.replace(/[.:]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+
+  it("closes in 240ms, easing in and out, so the Visitor sees it slide away", () => {
+    const closed = rule(".site-menu");
+    expect(closed).toMatch(/translate 240ms cubic-bezier\(0\.4, 0, 0\.2, 1\)/);
+    expect(closed).toMatch(/overlay 240ms allow-discrete/);
+    expect(closed).toMatch(/display 240ms allow-discrete/);
+  });
+
+  it("fades the dimmed page out over the same 240ms", () => {
+    const backdrop = rule(".site-menu::backdrop");
+    expect(backdrop).toMatch(/background-color 240ms/);
+    expect(backdrop).toMatch(/overlay 240ms allow-discrete/);
+    expect(backdrop).toMatch(/display 240ms allow-discrete/);
+  });
+
+  it("with reduced motion, fades the drawer and the dimmed page together in 150ms", () => {
+    const reduced = source.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n {4}\}/)?.[1] ?? "";
+    const inReduced = (selector: string) =>
+      reduced.match(new RegExp(`\\n\\s*${selector.replace(/[.:]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+    expect(inReduced(".site-menu")).toMatch(/opacity 150ms/);
+    const backdrop = inReduced(".site-menu::backdrop");
+    expect(backdrop).toMatch(/background-color 150ms/);
+    expect(backdrop).toMatch(/overlay 150ms allow-discrete/);
+    expect(backdrop).toMatch(/display 150ms allow-discrete/);
+  });
+
+  it("still opens in 240ms, slowing as it arrives", () => {
+    const open = rule(".site-menu:popover-open");
+    expect(open).toMatch(/transition-duration: 240ms/);
+    expect(open).toMatch(/transition-timing-function: cubic-bezier\(0\.2, 0, 0, 1\)/);
   });
 });

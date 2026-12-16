@@ -145,8 +145,9 @@ const links = navLinks().map((link) => {
 <style>
   /*
     Below sm: the drawer. It slides in from the left in 240ms, slowing as it
-    arrives, and leaves in 160ms, speeding up; the page behind dims. The
-    playground the Owner chose this from is on the prototype/mobile-nav branch.
+    arrives, and leaves in 240ms, easing in and out, slow enough to see; the
+    page behind dims. The Owner chose the drawer in the prototype/mobile-nav
+    playground and its closing in the prototype/menu-close one.
     Only where the browser has the Popover API: elsewhere see the fallback below.
   */
   @supports selector(:popover-open) {
@@ -165,9 +166,9 @@ const links = navLinks().map((link) => {
       color: var(--theme-fg);
       translate: -100% 0;
       transition:
-        translate 160ms cubic-bezier(0.4, 0, 1, 1),
-        overlay 160ms allow-discrete,
-        display 160ms allow-discrete;
+        translate 240ms cubic-bezier(0.4, 0, 0.2, 1),
+        overlay 240ms allow-discrete,
+        display 240ms allow-discrete;
     }
     .site-menu:popover-open {
       translate: 0 0;
@@ -182,9 +183,9 @@ const links = navLinks().map((link) => {
     .site-menu::backdrop {
       background: transparent;
       transition:
-        background-color 160ms,
-        overlay 160ms allow-discrete,
-        display 160ms allow-discrete;
+        background-color 240ms,
+        overlay 240ms allow-discrete,
+        display 240ms allow-discrete;
     }
     /* Older browsers don't pass custom properties to ::backdrop: the fallback keeps the dim. */
     .site-menu:popover-open::backdrop {
@@ -217,6 +218,13 @@ const links = navLinks().map((link) => {
         .site-menu:popover-open {
           opacity: 0;
         }
+      }
+      /* The dim fades with the drawer, so it doesn't cut off when the drawer goes. */
+      .site-menu::backdrop {
+        transition:
+          background-color 150ms,
+          overlay 150ms allow-discrete,
+          display 150ms allow-discrete;
       }
     }
   }
