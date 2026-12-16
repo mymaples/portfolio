@@ -14,14 +14,23 @@ export const requiredText = z
 export function describeIssue(issue: z.core.$ZodIssue): string {
   if (issue.code === "unrecognized_keys") {
     const unknown = `unknown field${issue.keys.length === 1 ? "" : "s"} ${issue.keys.map((k) => `\`${k}\``).join(", ")}`;
-    return issue.path.length > 0 ? `\`${issue.path.join(".")}\` has ${unknown}` : unknown;
+    return issue.path.length > 0 ? `${describePath(issue.path)} has ${unknown}` : unknown;
   }
   if (issue.path.length === 0) return issue.message;
+  return `${describePath(issue.path)} ${issue.message}`;
+}
 
-  const [field, ...rest] = issue.path;
-  const item = rest.length > 0 && typeof rest[0] === "number" ? ` item ${rest[0] + 1}` : "";
-  const nested = rest.length > 0 && typeof rest[0] === "string" ? `.${rest[0]}` : "";
-  return `\`${String(field)}${nested}\`${item} ${issue.message}`;
+/**
+ * Names where an issue is: "`tech`", "`story.symptom`", "`tech` item 2", or,
+ * for a field of a list item, "`solution` item 1 `text`".
+ */
+function describePath(path: readonly PropertyKey[]): string {
+  const [field, next, last] = path;
+  if (typeof next === "number") {
+    const item = `\`${String(field)}\` item ${next + 1}`;
+    return typeof last === "string" ? `${item} \`${last}\`` : item;
+  }
+  return typeof next === "string" ? `\`${String(field)}.${next}\`` : `\`${String(field)}\``;
 }
 
 /** "a", "a and b", "a, b and c". */

@@ -1,5 +1,6 @@
 ---
 import type { Article } from "../lib/info-catalogue";
+import InlineCode from "./InlineCode.astro";
 
 interface Props {
   /** Newest first, as `resolveArticles` returns them. */
@@ -17,6 +18,12 @@ const { articles } = Astro.props;
   grid puts the date before it on screen: above it on phones, in a left
   column from sm up. The link's name ends with the date, then "(opens in a new tab)".
   noreferrer: the Article's site is not told which page the Visitor came from.
+
+  A row with a Solution adds "View solution" under the link, outside it: layout
+  A, "Below", chosen in playground/info-solution/
+  (docs/superpowers/specs/2026-12-16-info-solution-design.md). A native
+  <details> opens it, without JavaScript and by keyboard. From sm up it lines
+  up with the title column: 7.5rem of date plus the 1.5rem gap.
 -->
 {
   articles.length === 0 ? (
@@ -69,8 +76,74 @@ const { articles } = Astro.props;
               <path d="M7 17 17 7M8 7h9v9" />
             </svg>
           </a>
+          {article.solution && (
+            <details data-solution class="group/solution -mt-2 pb-5 sm:ml-[9rem]">
+              <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg text-sm font-medium text-accent underline-offset-3 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg [&::-webkit-details-marker]:hidden">
+                View solution
+                <!-- The title tells apart several "View solution" controls in a screen reader's list. -->
+                <span class="sr-only">
+                  {" for "}<span lang={article.titleLang}>{article.title}</span>
+                </span>
+                <svg
+                  class="size-4 flex-none transition-transform duration-200 group-open/solution:rotate-180 motion-reduce:transition-none"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <ol class="mt-1.5 grid gap-3.5">
+                {article.solution.map((step, index) => (
+                  <li class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-2.5">
+                    <span
+                      aria-hidden="true"
+                      class="mt-px grid size-6 place-items-center rounded-full bg-raised text-[13px] font-semibold text-fg-soft tabular-nums"
+                    >
+                      {index + 1}
+                    </span>
+                    <p class="text-[15px] text-pretty text-fg-soft">
+                      <InlineCode text={step.text} />
+                    </p>
+                    {step.command && (
+                      <div class="relative col-start-2 mt-2">
+                        {/* Room above the command, so the Copy button never covers it. */}
+                        <pre
+                          tabindex="0"
+                          class="overflow-x-auto rounded-2xl bg-code px-4 pt-[46px] pb-3.5 font-mono text-[13px] leading-relaxed text-code-fg"><code>{step.command}</code></pre>
+                        <!-- Shown by the script below only when the clipboard can be used. No display utility, so `hidden` wins. -->
+                        <button
+                          type="button"
+                          hidden
+                          data-copy
+                          data-step={index + 1}
+                          class="absolute top-2 right-2 min-h-8 cursor-pointer rounded-full border border-fg/10 bg-fg/5 px-3 text-[13px] text-fg hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+                        >
+                          Copy<span class="sr-only">{` the command in step ${index + 1}`}</span>
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <p role="status" aria-live="polite" class="mt-2.5 min-h-5 text-sm text-fg-muted"></p>
+            </details>
+          )}
         </li>
       ))}
     </ul>
   )
 }
+
+<script>
+  import { setUpSolutionCopy } from "../lib/info-client";
+
+  const clipboard = navigator.clipboard && isSecureContext ? navigator.clipboard : undefined;
+  for (const solution of document.querySelectorAll<HTMLElement>("[data-solution]")) {
+    setUpSolutionCopy(solution, clipboard);
+  }
+</script>

@@ -115,4 +115,19 @@ describe("setUpCopy", () => {
     await flush();
     expect(status.textContent).toBe("Couldn’t copy. Open “Show the full script” and select the text instead.");
   });
+
+  it("reports in the words it is given, for pages other than a Case", async () => {
+    const messages = { copied: "Copied. Read it before you run it.", failed: "Couldn’t copy. Select the text instead." };
+    const ok = copyFixture();
+    setUpCopy(ok.button, ok.code, ok.status, { writeText: async () => {} }, messages);
+    ok.button.click();
+    await flush();
+    expect(ok.status.textContent).toBe(messages.copied);
+
+    const denied = copyFixture();
+    setUpCopy(denied.button, denied.code, denied.status, { writeText: () => Promise.reject(new Error("denied")) }, messages);
+    denied.button.click();
+    await flush();
+    expect(denied.status.textContent).toBe(messages.failed);
+  });
 });

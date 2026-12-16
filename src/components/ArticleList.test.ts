@@ -25,6 +25,16 @@ const chinese: Article = {
   sharedOnLabel: "9 Dec 2026",
 };
 
+const withSolution: Article = {
+  ...english,
+  id: "spooler-stuck",
+  solution: [
+    { text: "Open PowerShell as administrator." },
+    { text: "Stop the spooler and clear the stuck jobs:", command: 'Stop-Service -Name Spooler -Force\nRemove-Item "$env:SystemRoot\\System32\\spool\\PRINTERS\\*"' },
+    { text: "Start it again from `services.msc` or:", command: "Start-Service -Name Spooler" },
+  ],
+};
+
 let container: AstroContainer;
 beforeAll(async () => {
   container = await AstroContainer.create();
@@ -93,6 +103,95 @@ describe("Article list", () => {
     expect(first!.querySelector("[data-article-source]")?.hasAttribute("lang")).toBe(false);
     expect(second!.querySelector("h2")?.getAttribute("lang")).toBe("zh");
     expect(second!.querySelector("[data-article-source]")?.getAttribute("lang")).toBe("zh");
+  });
+
+  describe("Solution", () => {
+    it("adds a closed View solution beside the Article link, not inside it", async () => {
+      const page = await render([withSolution]);
+
+      const row = page.querySelector("[data-article-list] > li")!;
+      const details = row.querySelector("details[data-solution]")!;
+      expect(details).not.toBeNull();
+      expect(details.hasAttribute("open")).toBe(false);
+      const summary = details.querySelector("summary")!;
+      expect(summary.textContent?.replace(/\s+/g, " ").trim()).toBe(`View solution for ${withSolution.title}`);
+      // Only "View solution" shows; the title is for screen readers listing the page's controls.
+      expect(summary.querySelector(".sr-only")?.textContent?.trim()).toBe(`for ${withSolution.title}`);
+      const link = row.querySelector("a")!;
+      expect(link.getAttribute("href")).toBe(withSolution.url);
+      expect(link.contains(details)).toBe(false);
+      expect(row.querySelectorAll("a")).toHaveLength(1);
+    });
+
+    it("marks a Chinese title in the control's name as Chinese", async () => {
+      const page = await render([{ ...chinese, solution: [{ text: "Run it." }] }]);
+
+      const hidden = page.querySelector("details[data-solution] summary .sr-only")!;
+      expect(hidden.querySelector("[lang=zh]")?.textContent).toBe(chinese.title);
+    });
+
+    it("numbers each Copy button with its step", async () => {
+      const page = await render([withSolution]);
+
+      const buttons = [...page.querySelectorAll("details[data-solution] button[data-copy]")];
+      expect(buttons.map((b) => b.getAttribute("data-step"))).toEqual(["2", "3"]);
+    });
+
+    it("numbers the steps in order and shows backtick text as code", async () => {
+      const page = await render([withSolution]);
+
+      const steps = [...page.querySelectorAll("details[data-solution] ol > li")];
+      expect(steps).toHaveLength(3);
+      expect(steps[0]!.textContent).toContain("Open PowerShell as administrator.");
+      expect(steps[2]!.querySelector("p code")?.textContent).toBe("services.msc");
+    });
+
+    it("shows each command exactly, with a Copy button that waits for the clipboard", async () => {
+      const page = await render([withSolution]);
+
+      const steps = [...page.querySelectorAll("details[data-solution] ol > li")];
+      expect(steps[0]!.querySelector("pre")).toBeNull();
+      expect(steps[1]!.querySelector("pre code")?.textContent).toBe(withSolution.solution![1]!.command);
+      expect(steps[2]!.querySelector("pre code")?.textContent).toBe("Start-Service -Name Spooler");
+
+      const buttons = [...page.querySelectorAll("details[data-solution] button[data-copy]")];
+      expect(buttons).toHaveLength(2);
+      for (const button of buttons) {
+        expect(button.getAttribute("type")).toBe("button");
+        expect(button.hasAttribute("hidden")).toBe(true);
+      }
+      // Two Copy buttons in one fix: each name says which command it copies.
+      expect(buttons.map((b) => b.textContent?.replace(/\s+/g, " ").trim())).toEqual([
+        "Copy the command in step 2",
+        "Copy the command in step 3",
+      ]);
+    });
+
+    it("lets a long command scroll inside its block instead of widening the step", async () => {
+      const page = await render([withSolution]);
+
+      // A plain 1fr column grows to the longest line; minmax(0,1fr) keeps the block in the list.
+      for (const step of page.querySelectorAll("details[data-solution] ol > li")) {
+        expect(step.getAttribute("class")).toContain("grid-cols-[1.5rem_minmax(0,1fr)]");
+      }
+    });
+
+    it("has one status line per Solution for the Copy result", async () => {
+      const page = await render([withSolution]);
+
+      const status = page.querySelectorAll("details[data-solution] [role=status]");
+      expect(status).toHaveLength(1);
+      expect(status[0]!.getAttribute("aria-live")).toBe("polite");
+    });
+
+    it("leaves a row without a Solution as it was", async () => {
+      const page = await render([english, withSolution]);
+
+      const [plain, fixed] = [...page.querySelectorAll("[data-article-list] > li")];
+      expect(plain!.querySelector("details")).toBeNull();
+      expect(plain!.querySelector("button")).toBeNull();
+      expect(fixed!.querySelector("details[data-solution]")).not.toBeNull();
+    });
   });
 
   it("says nothing is shared yet when there are no Articles", async () => {

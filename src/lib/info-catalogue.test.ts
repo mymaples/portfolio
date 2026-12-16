@@ -81,6 +81,79 @@ describe("Info catalogue", () => {
     expect(article).toMatchObject({ title: "Spaced title", source: "Example" });
   });
 
+  describe("Solution", () => {
+    const steps = [
+      { text: "Open PowerShell as administrator." },
+      { text: "Restart the spooler:", command: "Stop-Service -Name Spooler -Force\nStart-Service -Name Spooler" },
+    ];
+
+    it("passes a Solution's steps through, commands exactly as written", () => {
+      const [article] = resolveArticles([entry({ solution: steps })]);
+      expect(article!.solution).toEqual(steps);
+    });
+
+    it("leaves the Solution out when an Article has none", () => {
+      const [article] = resolveArticles([entry()]);
+      expect(article!.solution).toBeUndefined();
+    });
+
+    it("trims step text", () => {
+      const [article] = resolveArticles([entry({ solution: [{ text: "  Restart.  " }] })]);
+      expect(article!.solution).toEqual([{ text: "Restart." }]);
+    });
+
+    it("needs 1 to 8 steps", () => {
+      expect(problemsOf([entry({ solution: [] })])).toEqual([
+        'Article "remote-tools-mfa": `solution` must have 1 to 8 steps (got 0)',
+      ]);
+      expect(problemsOf([entry({ solution: Array(9).fill({ text: "Step." }) })])).toEqual([
+        'Article "remote-tools-mfa": `solution` must have 1 to 8 steps (got 9)',
+      ]);
+      expect(() => resolveArticles([entry({ solution: Array(8).fill({ text: "Step." }) })])).not.toThrow();
+    });
+
+    it("needs text in every step, at most 240 characters", () => {
+      expect(problemsOf([entry({ solution: [{ command: "ipconfig /all" }] })])).toEqual([
+        'Article "remote-tools-mfa": `solution` item 1 `text` is required',
+      ]);
+      expect(problemsOf([entry({ solution: [{ text: "ok" }, { text: "x".repeat(241) }] })])).toEqual([
+        'Article "remote-tools-mfa": `solution` item 2 `text` must be at most 240 characters (got 241)',
+      ]);
+      expect(() => resolveArticles([entry({ solution: [{ text: "x".repeat(240) }] })])).not.toThrow();
+    });
+
+    it("limits a command to 20 lines and rejects a blank one", () => {
+      expect(problemsOf([entry({ solution: [{ text: "Run:", command: Array(21).fill("dir").join("\n") }] })])).toEqual([
+        'Article "remote-tools-mfa": `solution` item 1 `command` must be at most 20 lines (got 21)',
+      ]);
+      expect(problemsOf([entry({ solution: [{ text: "Run:", command: "  " }] })])).toEqual([
+        'Article "remote-tools-mfa": `solution` item 1 `command` must not be empty',
+      ]);
+      expect(() =>
+        resolveArticles([entry({ solution: [{ text: "Run:", command: Array(20).fill("dir").join("\n") }] })]),
+      ).not.toThrow();
+    });
+
+    it("drops blank lines around a command, so pasting it never runs it straight away", () => {
+      const [article] = resolveArticles([
+        entry({ solution: [{ text: "Run:", command: "\n  \r\nStart-Service -Name Spooler\r\n\n" }] }),
+      ]);
+      expect(article!.solution![0]!.command).toBe("Start-Service -Name Spooler");
+    });
+
+    it("keeps a command's own indentation and inner lines", () => {
+      const command = "if ($x) {\n    Restart-Service Spooler\n}";
+      const [article] = resolveArticles([entry({ solution: [{ text: "Run:", command }] })]);
+      expect(article!.solution![0]!.command).toBe(command);
+    });
+
+    it("rejects unknown fields in a step, such as a shell name", () => {
+      expect(problemsOf([entry({ solution: [{ text: "Run:", command: "dir", shell: "cmd" }] })])).toEqual([
+        'Article "remote-tools-mfa": `solution` item 1 has unknown field `shell`',
+      ]);
+    });
+  });
+
   describe("problems", () => {
     it("requires id, title, url, source and sharedOn", () => {
       for (const key of ["id", "title", "url", "source", "sharedOn"]) {

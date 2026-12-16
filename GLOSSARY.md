@@ -120,9 +120,15 @@ _Avoid_: news feed, blog
 
 ## Article
 
-A piece of IT news on another site that the Owner shares on the Info page: its original title, its source, the date the Owner shared it and, optionally, a one-line note from the Owner. It links to the full text on its own site, in a new tab; the Portfolio keeps no copy of it.
+A piece of IT news on another site that the Owner shares on the Info page: its original title, its source, the date the Owner shared it and, optionally, a one-line note from the Owner. It links to the full text on its own site, in a new tab; the Portfolio keeps no copy of it. It may have a Solution.
 
 _Avoid_: post, news item, link
+
+## Solution
+
+The Owner's short fix for the problem an Article reports: up to eight numbered steps in plain English, any of which may carry a command the Visitor can copy. It is optional, written on the Info page under its Article, and opens from "View solution". The Owner writes it; Claude never invents one.
+
+_Avoid_: workaround, answer, guide
 
 ## Contact page
 

@@ -32,16 +32,29 @@ export function setUpFilters(bar: HTMLElement, cards: HTMLElement[], count: HTML
   });
 }
 
+/** What the Copy status line says after a copy works or fails. */
+export interface CopyMessages {
+  copied: string;
+  failed: string;
+}
+
+/** The Case page's wording: its Script is long and sits in a closed panel. */
+const SCRIPT_COPY_MESSAGES: CopyMessages = {
+  copied: "Copied. Paste it into a text editor and read it before you run it.",
+  failed: "Couldn’t copy. Open “Show the full script” and select the text instead.",
+};
+
 /**
  * Shows the Copy button only when a clipboard exists (pass `undefined` when
  * the page is not a secure context). Clicking writes the text of `code` and
- * reports the outcome in `status`.
+ * reports the outcome in `status`, in the words of `messages`.
  */
 export function setUpCopy(
   button: HTMLButtonElement,
   code: HTMLElement,
   status: HTMLElement | null,
   clipboard: Pick<Clipboard, "writeText"> | undefined,
+  messages: CopyMessages = SCRIPT_COPY_MESSAGES,
 ): void {
   if (!clipboard) return;
   button.hidden = false;
@@ -49,10 +62,10 @@ export function setUpCopy(
   button.addEventListener("click", () => {
     clipboard.writeText(code.textContent ?? "").then(
       () => {
-        if (status) status.textContent = "Copied. Paste it into a text editor and read it before you run it.";
+        if (status) status.textContent = messages.copied;
       },
       () => {
-        if (status) status.textContent = "Couldn’t copy. Open “Show the full script” and select the text instead.";
+        if (status) status.textContent = messages.failed;
       },
     );
   });
