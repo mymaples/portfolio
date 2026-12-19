@@ -15,9 +15,7 @@
 $dateStr = Get-Date -Format "yyyyMMdd_HHmm"
 # Reports go next to the script. When the code is pasted into a console, they go to the
 # user's own folder (C:\Users\<name>), which OneDrive folder backup does not upload.
-$base = if ($PSScriptRoot) { $PSScriptRoot }
-        elseif ($env:USERPROFILE) { $env:USERPROFILE }
-        else { (Get-Location -PSProvider FileSystem).ProviderPath }
+$base = if ($PSScriptRoot) { $PSScriptRoot } elseif ($env:USERPROFILE) { $env:USERPROFILE } else { (Get-Location -PSProvider FileSystem).ProviderPath }
 $outFile = Join-Path $base "$($env:COMPUTERNAME)_01_Hardware_$dateStr.txt"
 $sb = [System.Text.StringBuilder]::new()
 function Add-Line($text = "") { [void]$sb.AppendLine($text) }
