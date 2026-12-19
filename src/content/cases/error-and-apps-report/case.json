@@ -1,0 +1,29 @@
+{
+  "title": "List a PC's recent crashes, errors and installed apps",
+  "category": "diagnostics",
+  "summary": "Collects 30 days of crashes and system errors, plus every installed app, in one text file.",
+  "changesSystem": false,
+  "needsAdmin": false,
+  "platforms": [
+    "Windows 10 / 11"
+  ],
+  "does": [
+    "Lists blue-screen crash files (`.dmp`) from the last 30 days",
+    "Lists crash and unexpected shutdown events (IDs 41, 1001 and 6008) from the System log",
+    "Shows the 15 most frequent system errors of the last 30 days",
+    "Lists every installed app with its version, publisher and install date",
+    "Saves everything to a `.txt` report in the same folder as the script"
+  ],
+  "neverDoes": [
+    "Change any setting, uninstall anything or delete any file",
+    "Clear or edit the event logs",
+    "Send anything over the internet: the report stays on the PC"
+  ],
+  "tips": [
+    "It runs in a normal PowerShell. Open PowerShell with “Run as administrator” to also list the crash files in `C:\\Windows\\Minidump`.",
+    "Windows may block scripts downloaded from the internet. After you have read it, unblock this one file with `Unblock-File .\\error-and-apps-report.ps1`. Don’t lower the execution policy for the whole PC.",
+    "The report lists every app on the PC. Check it before you send it to anyone.",
+    "Read the code first. Download or copy it, open it in a text editor, and run it only if you understand what it does."
+  ],
+  "order": 3
+}

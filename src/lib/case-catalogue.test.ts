@@ -49,6 +49,12 @@ function problemsOf(folders: CaseFolder[], includeDrafts = false): readonly stri
 }
 
 describe("resolveCases", () => {
+  it("accepts the Diagnostics category", () => {
+    const [found] = resolveCases([folder({ json: { category: "diagnostics" } })], { includeDrafts: false });
+    expect(found.category).toBe("diagnostics");
+    expect(found.categoryLabel).toBe("Diagnostics");
+  });
+
   it("resolves a valid folder with derived values", () => {
     const [found, ...others] = resolveCases([folder()], { includeDrafts: false });
     expect(others).toEqual([]);
@@ -267,5 +273,12 @@ describe("filterCategories", () => {
     expect(
       filterCategories([{ category: "login" }, { category: "network" }, { category: "login" }]),
     ).toEqual(["network", "login"]);
+  });
+
+  it("offers Diagnostics after Windows Update", () => {
+    expect(filterCategories([{ category: "diagnostics" }, { category: "updates" }])).toEqual([
+      "updates",
+      "diagnostics",
+    ]);
   });
 });

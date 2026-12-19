@@ -23,7 +23,7 @@ const SCRIPT_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(ps1|sh)$/;
 const PLACEHOLDER = "[To fill in";
 
 /** Every Category, in the order the filter chips show them. */
-const CATEGORIES = ["network", "printing", "updates", "login"] as const;
+const CATEGORIES = ["network", "printing", "updates", "login", "diagnostics"] as const;
 
 export type CaseCategory = (typeof CATEGORIES)[number];
 
@@ -32,6 +32,7 @@ export const CATEGORY_LABELS: Record<CaseCategory, string> = {
   printing: "Printing",
   updates: "Windows Update",
   login: "Login & accounts",
+  diagnostics: "Diagnostics",
 };
 
 /** A Case folder as read from disk: every file except `case.json`. */

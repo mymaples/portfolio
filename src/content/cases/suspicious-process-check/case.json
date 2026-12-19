@@ -1,0 +1,30 @@
+{
+  "title": "Spot programs on a PC that need a second look",
+  "category": "diagnostics",
+  "summary": "Lists unsigned or oddly placed programs, startup entries and open connections, for a person to check.",
+  "changesSystem": false,
+  "needsAdmin": false,
+  "platforms": [
+    "Windows 10 / 11"
+  ],
+  "does": [
+    "Lists running programs that are unsigned or run from Temp, Downloads or `Users\\Public`",
+    "Gives each one's SHA-256 and a VirusTotal link, so you can check the file by hand",
+    "Lists the programs set to start with Windows (the `Run` registry keys)",
+    "Lists up to 15 open connections to other computers, with the program behind each",
+    "Saves everything to a `.txt` report in the same folder as the script"
+  ],
+  "neverDoes": [
+    "Stop, quarantine or delete any program",
+    "Change startup entries or any other setting",
+    "Upload anything: the VirusTotal links are only written into the report"
+  ],
+  "tips": [
+    "A program on this list is not proof of malware. Many safe programs are unsigned. Use the list to decide what to look at.",
+    "It runs in a normal PowerShell and takes about a minute. Open PowerShell with “Run as administrator” to also see the paths of system programs.",
+    "Windows may block scripts downloaded from the internet. After you have read it, unblock this one file with `Unblock-File .\\suspicious-process-check.ps1`. Don’t lower the execution policy for the whole PC.",
+    "The report shows the programs you run and the addresses they connect to. Check it before you send it to anyone.",
+    "Read the code first. Download or copy it, open it in a text editor, and run it only if you understand what it does."
+  ],
+  "order": 4
+}
