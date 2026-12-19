@@ -11,17 +11,18 @@
     "Lists the Windows version, CPU, motherboard and each memory stick",
     "Shows each disk's health, and its wear and temperature when run as administrator",
     "Shows battery health, and saves the Windows battery report from `powercfg /batteryreport` as an `.html` file",
-    "Saves everything to a `.txt` report in the same folder as the script, or on the Desktop if you paste the code into PowerShell"
+    "Saves everything to a `.txt` report in the same folder as the script, or in your user folder (`C:\\Users\\<name>`) if you paste the code into PowerShell"
   ],
   "neverDoes": [
     "Change any setting or delete any file",
     "Open a browser or any other window",
-    "Send anything over the internet: the reports stay on the PC"
+    "Send anything over the internet: the script itself uploads nothing"
   ],
   "tips": [
     "It runs in a normal PowerShell. Open PowerShell with “Run as administrator” to also see disk wear, disk temperature and battery capacity.",
     "Windows may block scripts downloaded from the internet. After you have read it, unblock this one file with `Unblock-File .\\hardware-check.ps1`. Don’t lower the execution policy for the whole PC.",
     "The report includes the motherboard serial number. Check it before you send it to anyone.",
+    "If the script is in a folder that OneDrive or another cloud service syncs, such as the Desktop or Documents, the report is synced too. Keep it in a local folder, such as `Downloads`, if the report should stay on the PC.",
     "Read the code first. Download or copy it, open it in a text editor, and run it only if you understand what it does."
   ],
   "order": 2

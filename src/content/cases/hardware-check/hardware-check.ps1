@@ -4,8 +4,8 @@
 .DESCRIPTION
   READ-ONLY: changes no settings and deletes nothing.
   Lists Windows version, CPU, motherboard, memory sticks, disk health and
-  battery health. Saves <PC>_01_Hardware_<date>.txt next to this script (or on
-  the Desktop when pasted into a console), and
+  battery health. Saves <PC>_01_Hardware_<date>.txt next to this script (or in
+  C:\Users\<name> when pasted into a console), and
   a Windows battery report (<PC>_Battery_<date>.html) from powercfg.
   Works in a normal PowerShell. Opened with "Run as administrator", it can
   also read disk wear, disk temperature and battery capacity.
@@ -13,8 +13,11 @@
   .\hardware-check.ps1
 #>
 $dateStr = Get-Date -Format "yyyyMMdd_HHmm"
-# Reports go next to the script, or to the Desktop when the code is pasted into a console.
-$base = if ($PSScriptRoot) { $PSScriptRoot } else { [Environment]::GetFolderPath('Desktop') }
+# Reports go next to the script. When the code is pasted into a console, they go to the
+# user's own folder (C:\Users\<name>), which OneDrive folder backup does not upload.
+$base = if ($PSScriptRoot) { $PSScriptRoot }
+        elseif ($env:USERPROFILE) { $env:USERPROFILE }
+        else { (Get-Location -PSProvider FileSystem).ProviderPath }
 $outFile = Join-Path $base "$($env:COMPUTERNAME)_01_Hardware_$dateStr.txt"
 $sb = [System.Text.StringBuilder]::new()
 function Add-Line($text = "") { [void]$sb.AppendLine($text) }
@@ -86,6 +89,8 @@ if ($bat -and $batFull -and @($bat).Count -eq @($batFull).Count) {
 if ($design -gt 0 -and $full -gt 0) {
     $health = [math]::Round(($full / $design) * 100, 1)
     Add-Line "Batteries: $(@($bat).Count) | Design: $design mWh | Full Charge: $full mWh | Health: $health%"
+} elseif ($bat -and $batFull) {
+    Add-Line "Battery data incomplete: $(@($bat).Count) design entries, $(@($batFull).Count) full-charge entries. See the HTML battery report."
 } else {
     Add-Line "Battery capacity not readable: no battery, or open PowerShell with Run as administrator"
 }

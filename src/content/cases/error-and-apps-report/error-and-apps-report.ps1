@@ -6,7 +6,7 @@
   Lists blue-screen crash files (.dmp) from the last 30 days, crash and
   unexpected shutdown events (IDs 41, 1001, 6008), the 15 most frequent system
   errors, and every installed app with its version and publisher.
-  Saves <PC>_02_ErrorApps_<date>.txt next to this script (or on the Desktop
+  Saves <PC>_02_ErrorApps_<date>.txt next to this script (or in C:\Users\<name>
   when pasted into a console).
   Works in a normal PowerShell. Opened with "Run as administrator", it can
   also list the crash files in C:\Windows\Minidump.
@@ -14,8 +14,11 @@
   .\error-and-apps-report.ps1
 #>
 $dateStr = Get-Date -Format "yyyyMMdd_HHmm"
-# Reports go next to the script, or to the Desktop when the code is pasted into a console.
-$base = if ($PSScriptRoot) { $PSScriptRoot } else { [Environment]::GetFolderPath('Desktop') }
+# Reports go next to the script. When the code is pasted into a console, they go to the
+# user's own folder (C:\Users\<name>), which OneDrive folder backup does not upload.
+$base = if ($PSScriptRoot) { $PSScriptRoot }
+        elseif ($env:USERPROFILE) { $env:USERPROFILE }
+        else { (Get-Location -PSProvider FileSystem).ProviderPath }
 $outFile = Join-Path $base "$($env:COMPUTERNAME)_02_ErrorApps_$dateStr.txt"
 $sb = [System.Text.StringBuilder]::new()
 function Add-Line($text = "") { [void]$sb.AppendLine($text) }

@@ -12,17 +12,18 @@
     "Lists crash and unexpected shutdown events (IDs 41, 1001 and 6008) from the System log",
     "Shows the 15 most frequent system errors of the last 30 days",
     "Lists every installed app with its version, publisher and install date",
-    "Saves everything to a `.txt` report in the same folder as the script, or on the Desktop if you paste the code into PowerShell"
+    "Saves everything to a `.txt` report in the same folder as the script, or in your user folder (`C:\\Users\\<name>`) if you paste the code into PowerShell"
   ],
   "neverDoes": [
     "Change any setting, uninstall anything or delete any file",
     "Clear or edit the event logs",
-    "Send anything over the internet: the report stays on the PC"
+    "Send anything over the internet: the script itself uploads nothing"
   ],
   "tips": [
     "It runs in a normal PowerShell. Open PowerShell with “Run as administrator” to also list the crash files in `C:\\Windows\\Minidump`.",
     "Windows may block scripts downloaded from the internet. After you have read it, unblock this one file with `Unblock-File .\\error-and-apps-report.ps1`. Don’t lower the execution policy for the whole PC.",
     "The report lists every app on the PC. Check it before you send it to anyone.",
+    "If the script is in a folder that OneDrive or another cloud service syncs, such as the Desktop or Documents, the report is synced too. Keep it in a local folder, such as `Downloads`, if the report should stay on the PC.",
     "Read the code first. Download or copy it, open it in a text editor, and run it only if you understand what it does."
   ],
   "order": 3
