@@ -12,7 +12,7 @@
     "Lists crash and unexpected shutdown events (IDs 41, 1001 and 6008) from the System log",
     "Shows the 15 most frequent system errors of the last 30 days",
     "Lists every installed app with its version, publisher and install date",
-    "Saves everything to a `.txt` report in the same folder as the script"
+    "Saves everything to a `.txt` report in the same folder as the script, or in the current folder if you paste the code into PowerShell"
   ],
   "neverDoes": [
     "Change any setting, uninstall anything or delete any file",

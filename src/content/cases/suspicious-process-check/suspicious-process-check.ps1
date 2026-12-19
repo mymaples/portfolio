@@ -5,17 +5,20 @@
   READ-ONLY: changes no settings, stops no programs and deletes nothing.
   Lists running programs that are unsigned or run from Temp, Downloads or
   Users\Public, with each file's SHA-256 and a VirusTotal link to check it by
-  hand. Also lists the programs set to start with Windows (Run keys) and up to
-  15 open connections to other computers.
+  hand. Also lists the programs set to start with Windows (the Run and RunOnce
+  keys, 64-bit and 32-bit) and up to 15 open connections to other computers.
   Nothing is uploaded: the links are only written into the report.
-  Saves <PC>_03_Suspicious_<date>.txt next to this script.
+  Saves <PC>_03_Suspicious_<date>.txt next to this script (or in the current
+  folder when pasted into a console).
   Works in a normal PowerShell. Opened with "Run as administrator", it can
   also see the paths of system programs.
 .EXAMPLE
   .\suspicious-process-check.ps1
 #>
 $dateStr = Get-Date -Format "yyyyMMdd_HHmm"
-$outFile = Join-Path $PSScriptRoot "$($env:COMPUTERNAME)_03_Suspicious_$dateStr.txt"
+# Reports go next to the script, or to the current folder when the code is pasted into a console.
+$base = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+$outFile = Join-Path $base "$($env:COMPUTERNAME)_03_Suspicious_$dateStr.txt"
 $sb = [System.Text.StringBuilder]::new()
 function Add-Line($text = "") { [void]$sb.AppendLine($text) }
 
@@ -26,26 +29,26 @@ Add-Line ""
 # 1. Risky Paths or Unsigned Processes + SHA256
 Add-Line "[1. Risky Path or Unsigned Running Processes]"
 $suspectPaths = @('\Temp\', '\AppData\Local\Temp\', '\Downloads\', '\Users\Public\')
-$runningProcs = Get-Process | Where-Object { $_.Path } | Select-Object -Unique Name, Id, Path
+# One entry per program file, so a program with many processes cannot fill the list.
+$programs = Get-Process | Where-Object { $_.Path } | Group-Object Path
 $flaggedProcs = @()
-$hashCache = @{}
 
-foreach ($p in $runningProcs) {
+foreach ($g in $programs) {
+    $path = $g.Name
+    $name = $g.Group[0].Name
+    $ids = ($g.Group.Id | Sort-Object) -join ', '
     $inRiskDir = $false
     foreach ($sp in $suspectPaths) {
-        if ($p.Path -like "*$sp*") { $inRiskDir = $true; break }
+        if ($path -like "*$sp*") { $inRiskDir = $true; break }
     }
-    $sig = Get-AuthenticodeSignature -FilePath $p.Path -ErrorAction SilentlyContinue
+    $sig = Get-AuthenticodeSignature -FilePath $path -ErrorAction SilentlyContinue
     $sigStatus = if ($sig) { $sig.Status } else { "Unknown" }
 
     if ($inRiskDir -or ($sigStatus -ne "Valid")) {
-        if (-not $hashCache.ContainsKey($p.Path)) {
-            $fh = Get-FileHash -Path $p.Path -Algorithm SHA256 -ErrorAction SilentlyContinue
-            $hashCache[$p.Path] = if ($fh) { $fh.Hash } else { "Unreadable (Access denied or locked)" }
-        }
-        $sha256 = $hashCache[$p.Path]
+        $fh = Get-FileHash -Path $path -Algorithm SHA256 -ErrorAction SilentlyContinue
+        $sha256 = if ($fh) { $fh.Hash } else { "Unreadable (Access denied or locked)" }
         $vtLine = if ($sha256 -match "^[A-Fa-f0-9]{64}$") { " | VT: https://www.virustotal.com/gui/file/$sha256" } else { "" }
-        $flaggedProcs += "  - [$($p.Id)] $($p.Name) | Sig: $sigStatus`r`n      Path: $($p.Path)`r`n      SHA256: $sha256$vtLine"
+        $flaggedProcs += "  - $name (PID $ids) | Sig: $sigStatus`r`n      Path: $path`r`n      SHA256: $sha256$vtLine"
     }
 }
 if ($flaggedProcs) {
@@ -57,16 +60,22 @@ if ($flaggedProcs) {
 Add-Line ""
 
 # 2. Startup Run Keys
-Add-Line "[2. Startup Entries (Run Registry)]"
+Add-Line "[2. Startup Entries (Run and RunOnce Registry)]"
 $runKeys = @(
     "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run",
-    "HKLM:\Software\Microsoft\Windows\CurrentVersion\Run"
+    "HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce",
+    "HKLM:\Software\Microsoft\Windows\CurrentVersion\Run",
+    "HKLM:\Software\Microsoft\Windows\CurrentVersion\RunOnce",
+    "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run",
+    "HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\RunOnce"
 )
 foreach ($rk in $runKeys) {
-    if (Test-Path $rk) {
-        $props = (Get-ItemProperty -Path $rk).PSObject.Properties | Where-Object { $_.Name -notmatch "^PS" }
-        foreach ($prop in $props) {
-            Add-Line "  - [$rk] $($prop.Name) => $($prop.Value)"
+    # Read the registry values themselves, so no entry is mistaken for a PowerShell property.
+    $key = Get-Item -Path $rk -ErrorAction SilentlyContinue
+    if ($key) {
+        foreach ($valueName in $key.GetValueNames()) {
+            $label = if ($valueName) { $valueName } else { "(Default)" }
+            Add-Line "  - [$rk] $label => $($key.GetValue($valueName))"
         }
     }
 }
@@ -75,7 +84,7 @@ Add-Line ""
 # 3. Active External Connections
 Add-Line "[3. Active External Connections (Top 15 Established)]"
 $conns = Get-NetTCPConnection -State Established -ErrorAction SilentlyContinue |
-    Where-Object { $_.RemoteAddress -notmatch "^(127\.|::1|0\.0\.0\.0|::)" } |
+    Where-Object { $_.RemoteAddress -notmatch "^(127\.|::ffff:127\.|::1$|::$|0\.0\.0\.0$)" } |
     Select-Object -First 15
 foreach ($c in $conns) {
     $owner = (Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue).Name
