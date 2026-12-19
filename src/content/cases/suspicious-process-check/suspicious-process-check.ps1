@@ -8,16 +8,16 @@
   hand. Also lists the programs set to start with Windows (the Run and RunOnce
   keys, 64-bit and 32-bit) and up to 15 open connections to other computers.
   Nothing is uploaded: the links are only written into the report.
-  Saves <PC>_03_Suspicious_<date>.txt next to this script (or in the current
-  folder when pasted into a console).
+  Saves <PC>_03_Suspicious_<date>.txt next to this script (or on the Desktop
+  when pasted into a console).
   Works in a normal PowerShell. Opened with "Run as administrator", it can
   also see the paths of system programs.
 .EXAMPLE
   .\suspicious-process-check.ps1
 #>
 $dateStr = Get-Date -Format "yyyyMMdd_HHmm"
-# Reports go next to the script, or to the current folder when the code is pasted into a console.
-$base = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+# Reports go next to the script, or to the Desktop when the code is pasted into a console.
+$base = if ($PSScriptRoot) { $PSScriptRoot } else { [Environment]::GetFolderPath('Desktop') }
 $outFile = Join-Path $base "$($env:COMPUTERNAME)_03_Suspicious_$dateStr.txt"
 $sb = [System.Text.StringBuilder]::new()
 function Add-Line($text = "") { [void]$sb.AppendLine($text) }

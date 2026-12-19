@@ -6,16 +6,16 @@
   Lists blue-screen crash files (.dmp) from the last 30 days, crash and
   unexpected shutdown events (IDs 41, 1001, 6008), the 15 most frequent system
   errors, and every installed app with its version and publisher.
-  Saves <PC>_02_ErrorApps_<date>.txt next to this script (or in the current
-  folder when pasted into a console).
+  Saves <PC>_02_ErrorApps_<date>.txt next to this script (or on the Desktop
+  when pasted into a console).
   Works in a normal PowerShell. Opened with "Run as administrator", it can
   also list the crash files in C:\Windows\Minidump.
 .EXAMPLE
   .\error-and-apps-report.ps1
 #>
 $dateStr = Get-Date -Format "yyyyMMdd_HHmm"
-# Reports go next to the script, or to the current folder when the code is pasted into a console.
-$base = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+# Reports go next to the script, or to the Desktop when the code is pasted into a console.
+$base = if ($PSScriptRoot) { $PSScriptRoot } else { [Environment]::GetFolderPath('Desktop') }
 $outFile = Join-Path $base "$($env:COMPUTERNAME)_02_ErrorApps_$dateStr.txt"
 $sb = [System.Text.StringBuilder]::new()
 function Add-Line($text = "") { [void]$sb.AppendLine($text) }
@@ -30,17 +30,19 @@ $startDate = (Get-Date).AddDays(-30)
 Add-Line "[1. BSOD Minidump Files (.dmp)]"
 $dumpDir = 'C:\Windows\Minidump'
 $dumps = @()
-$dumpDenied = $false
+$dumpError = $null
 if (Test-Path -LiteralPath $dumpDir) {
     # Without admin rights the folder is often unreadable: say so, rather than "none found".
     try {
         $dumps = @([IO.DirectoryInfo]::new($dumpDir).GetFiles('*.dmp') | Where-Object { $_.LastWriteTime -ge $startDate })
     } catch [UnauthorizedAccessException] {
-        $dumpDenied = $true
+        $dumpError = "Open PowerShell with Run as administrator to list crash files."
+    } catch {
+        $dumpError = $_.Exception.Message
     }
 }
-if ($dumpDenied) {
-    Add-Line "Could not read $dumpDir. Open PowerShell with Run as administrator to list crash files."
+if ($dumpError) {
+    Add-Line "Could not read $dumpDir. $dumpError"
 } elseif ($dumps) {
     Add-Line "Found $($dumps.Count) .dmp file(s):"
     foreach ($dmp in $dumps | Sort-Object LastWriteTime -Descending) {

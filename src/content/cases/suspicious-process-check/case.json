@@ -12,7 +12,7 @@
     "Gives each one's SHA-256 and a VirusTotal link, so you can check the file by hand",
     "Lists the programs set to start with Windows (the `Run` and `RunOnce` registry keys, 64-bit and 32-bit)",
     "Lists up to 15 open connections to other computers, with the program behind each",
-    "Saves everything to a `.txt` report in the same folder as the script, or in the current folder if you paste the code into PowerShell"
+    "Saves everything to a `.txt` report in the same folder as the script, or on the Desktop if you paste the code into PowerShell"
   ],
   "neverDoes": [
     "Stop, quarantine or delete any program",

@@ -4,8 +4,8 @@
 .DESCRIPTION
   READ-ONLY: changes no settings and deletes nothing.
   Lists Windows version, CPU, motherboard, memory sticks, disk health and
-  battery health. Saves <PC>_01_Hardware_<date>.txt next to this script (or in
-  the current folder when pasted into a console), and
+  battery health. Saves <PC>_01_Hardware_<date>.txt next to this script (or on
+  the Desktop when pasted into a console), and
   a Windows battery report (<PC>_Battery_<date>.html) from powercfg.
   Works in a normal PowerShell. Opened with "Run as administrator", it can
   also read disk wear, disk temperature and battery capacity.
@@ -13,8 +13,8 @@
   .\hardware-check.ps1
 #>
 $dateStr = Get-Date -Format "yyyyMMdd_HHmm"
-# Reports go next to the script, or to the current folder when the code is pasted into a console.
-$base = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+# Reports go next to the script, or to the Desktop when the code is pasted into a console.
+$base = if ($PSScriptRoot) { $PSScriptRoot } else { [Environment]::GetFolderPath('Desktop') }
 $outFile = Join-Path $base "$($env:COMPUTERNAME)_01_Hardware_$dateStr.txt"
 $sb = [System.Text.StringBuilder]::new()
 function Add-Line($text = "") { [void]$sb.AppendLine($text) }
@@ -76,8 +76,13 @@ Add-Line "[6. Battery Health]"
 $bat = Get-CimInstance -Namespace root\wmi -ClassName BatteryStaticData -ErrorAction SilentlyContinue
 $batFull = Get-CimInstance -Namespace root\wmi -ClassName BatteryFullChargedCapacity -ErrorAction SilentlyContinue
 # A laptop can have two batteries: add their capacities up.
-$design = if ($bat) { ($bat | Measure-Object DesignedCapacity -Sum).Sum } else { 0 }
-$full = if ($batFull) { ($batFull | Measure-Object FullChargedCapacity -Sum).Sum } else { 0 }
+# Only when both lists cover the same batteries, or the result is wrong.
+$design = 0
+$full = 0
+if ($bat -and $batFull -and @($bat).Count -eq @($batFull).Count) {
+    $design = ($bat | Measure-Object DesignedCapacity -Sum).Sum
+    $full = ($batFull | Measure-Object FullChargedCapacity -Sum).Sum
+}
 if ($design -gt 0 -and $full -gt 0) {
     $health = [math]::Round(($full / $design) * 100, 1)
     Add-Line "Batteries: $(@($bat).Count) | Design: $design mWh | Full Charge: $full mWh | Health: $health%"
