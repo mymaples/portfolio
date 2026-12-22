@@ -1,5 +1,5 @@
 import { Window } from "happy-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { NAV_PRESS_STORAGE_KEY, initNavPress, navPressInitScript } from "./nav-press";
 
 /**
@@ -27,7 +27,7 @@ function page(stored: string | null = null) {
   const pressed = (s: string) => $(s).hasAttribute("data-pressed");
   const runInline = (sessionStorage: Pick<Storage, "getItem"> = storage) =>
     new Function("document", "sessionStorage", navPressInitScript)(document, sessionStorage);
-  const init = () => initNavPress($("[data-site-nav]") as unknown as Element, storage);
+  const init = () => initNavPress($("[data-site-nav]") as unknown as Element, () => storage);
   return { window, document, storage, $, pressed, runInline, init };
 }
 
@@ -162,6 +162,52 @@ describe("A click on the link to this page", () => {
   it("still goes up to the section's page from a page under it", () => {
     const { window, $ } = onPage("true");
     expect(click(window, $('a[href="/projects/"]'))).toBe(true);
+  });
+});
+
+describe("When the browser blocks storage", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  afterEach(() => {
+    if (original) Object.defineProperty(globalThis, "sessionStorage", original);
+    else Reflect.deleteProperty(globalThis, "sessionStorage");
+  });
+
+  /** The nav wired as SiteNav.astro wires it, on a page whose `sessionStorage` is whatever `get` returns or throws. */
+  const wire = (get: () => unknown) => {
+    Object.defineProperty(globalThis, "sessionStorage", { configurable: true, get });
+    const p = page();
+    const errors: string[] = [];
+    p.window.addEventListener("error", (event) => errors.push((event as unknown as ErrorEvent).message));
+    initNavPress(p.$("[data-site-nav]") as unknown as Element);
+    return { ...p, errors };
+  };
+
+  /** Site data blocked: reading `window.sessionStorage` itself throws. */
+  const denied = () => {
+    throw new DOMException("Access is denied for this document.", "SecurityError");
+  };
+  /** Storage that can be read, but is full. */
+  const full = () => ({
+    getItem: () => null,
+    removeItem: () => {},
+    setItem: () => {
+      throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    },
+  });
+
+  it("still wires the nav when reading storage throws", () => {
+    const { window, $, pressed } = wire(denied);
+    click(window, $("[data-theme-toggle]"));
+    expect(pressed("[data-theme-toggle]")).toBe(true);
+  });
+
+  it.each([
+    ["reading storage throws", denied],
+    ["writing to storage throws", full],
+  ])("still follows a clicked link, with no error, when %s", (_, get) => {
+    const { window, $, errors } = wire(get);
+    expect(click(window, $('a[href="/"]'))).toBe(true);
+    expect(errors).toEqual([]);
   });
 });
 

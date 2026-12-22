@@ -60,12 +60,36 @@ function opensPageHere(link: HTMLAnchorElement): boolean {
   return /^https?:$/.test(link.protocol) && !link.target && !link.hasAttribute("download");
 }
 
-/** Wires the links and the theme toggle inside `nav`. */
-export function initNavPress(nav: Element, storage: Storage = sessionStorage): void {
+/** Takes the href the last page saved, so it marks a link only once. Null when there is none, or storage is blocked. */
+function takePressedHref(getStorage: () => Storage): string | null {
+  try {
+    const storage = getStorage();
+    const href = storage.getItem(NAV_PRESS_STORAGE_KEY);
+    storage.removeItem(NAV_PRESS_STORAGE_KEY);
+    return href;
+  } catch {
+    return null;
+  }
+}
+
+/** Saves the clicked link's href for the next page. */
+function savePressedHref(getStorage: () => Storage, href: string): void {
+  try {
+    getStorage().setItem(NAV_PRESS_STORAGE_KEY, href);
+  } catch {
+    // Blocked or full: the highlight just won't carry over to the next page.
+  }
+}
+
+/**
+ * Wires the links and the theme toggle inside `nav`. Storage is passed as a
+ * getter because merely reading `window.sessionStorage` can throw (e.g.
+ * blocked cookies); the nav works without it.
+ */
+export function initNavPress(nav: Element, getStorage: () => Storage = () => sessionStorage): void {
   const links = [...nav.querySelectorAll<HTMLAnchorElement>(LINK_SELECTOR)];
 
-  const pressedHref = storage.getItem(NAV_PRESS_STORAGE_KEY);
-  storage.removeItem(NAV_PRESS_STORAGE_KEY);
+  const pressedHref = takePressedHref(getStorage);
   const pressed = links.find((a) => a.getAttribute("href") === pressedHref);
   if (pressed) holdPressed(pressed);
 
@@ -91,7 +115,7 @@ export function initNavPress(nav: Element, storage: Storage = sessionStorage): v
         event.preventDefault();
         return;
       }
-      storage.setItem(NAV_PRESS_STORAGE_KEY, link.getAttribute("href") ?? "");
+      savePressedHref(getStorage, link.getAttribute("href") ?? "");
     });
   }
   nav.querySelector("[data-theme-toggle]")?.addEventListener("click", (event) => {
