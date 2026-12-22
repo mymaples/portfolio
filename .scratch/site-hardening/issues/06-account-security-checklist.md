@@ -4,14 +4,14 @@
 
 **Blocked by:** None - can start immediately
 
-**Status:** ready-for-human (the agent writes the doc; only the Owner can change the settings)
+**Status:** done
 
-- [ ] GitHub, Cloudflare and the registrar: a passkey or hardware key as the second factor, recovery codes stored offline
-- [ ] GitHub: `main` protected against force pushes and deletion; SSH keys, deploy keys and authorised apps checked, unknown ones removed
-- [ ] Cloudflare: members and API tokens checked; the Worker builds from this repo only
-- [ ] Domain: registrar transfer lock on, DNSSEC on
-- [ ] DNS: a CAA record that allows only the certificate authorities Cloudflare uses
-- [ ] The Owner has ticked each item in the doc
+- [x] GitHub, Cloudflare and the registrar: a passkey or hardware key as the second factor, recovery codes stored offline
+- [x] GitHub: `main` protected against force pushes and deletion; SSH keys, deploy keys and authorised apps checked, unknown ones removed
+- [x] Cloudflare: members and API tokens checked; the Worker builds from this repo only
+- [x] Domain: registrar transfer lock on, DNSSEC on
+- [x] DNS: a CAA record that allows only the certificate authorities Cloudflare uses
+- [x] The Owner has ticked each item in the doc
 
 ## Decisions already made
 
