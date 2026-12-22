@@ -24,5 +24,14 @@
     "image": "calculator.png",
     "order": 3,
     "demoUrl": "https://mymaples.github.io/calculator/"
+  },
+  {
+    "id": "four-am-bread",
+    "title": "Four A.M. Bread",
+    "description": "A loaf's story told by scrolling: flour, proofing, scoring, the oven, then torn open at dawn. The loaf is real-time 3D, and scrolling back runs it in reverse. Text in Chinese.",
+    "tech": ["TypeScript", "Three.js", "GLSL", "Vite", "Vitest"],
+    "image": "four-am-bread.webp",
+    "order": 4,
+    "demoUrl": "https://bread.mymaples.com/"
   }
 ]
