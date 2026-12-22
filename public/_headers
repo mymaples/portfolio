@@ -15,8 +15,3 @@
 # Files under /_astro/ have a content hash in their name, so they never change.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
-
-# Keeps the Case library out of search engines. Remove this rule at go-live,
-# together with the meta noindex on its pages.
-/scripts/*
-  X-Robots-Tag: noindex

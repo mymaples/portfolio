@@ -8,7 +8,7 @@ import { scriptHeaderRules } from "../lib/script-headers";
 const COMMENT = "# Script downloads (added at build time by the script-headers integration)";
 
 /**
- * After the build, adds a `text/plain; charset=utf-8` rule to `dist/_headers`
+ * After the build, adds a rule to `dist/_headers` (src/lib/script-headers.ts)
  * for every Script written to `scripts/<slug>/<file>.ps1|.sh`. Leaves the file
  * alone when the build has no Scripts (every Case is a draft).
  */

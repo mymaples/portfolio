@@ -82,6 +82,14 @@ describe("resolveCases", () => {
     );
   });
 
+  it("lets search engines list a Case unless `searchable` is false", () => {
+    const [plain] = resolveCases([folder()], { includeDrafts: false });
+    expect(plain.searchable).toBe(true);
+    const [kept] = resolveCases([folder({ json: { searchable: false } })], { includeDrafts: false });
+    expect(kept.searchable).toBe(false);
+    expect(problemsOf([folder({ json: { searchable: "no" } })]).join()).toContain("`searchable` must be true or false");
+  });
+
   it("accepts the Diagnostics category", () => {
     const [found] = resolveCases([folder({ json: { category: "diagnostics" } })], { includeDrafts: false });
     expect(found.category).toBe("diagnostics");

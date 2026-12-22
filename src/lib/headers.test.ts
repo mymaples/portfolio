@@ -93,11 +93,11 @@ describe("Response header rules", () => {
     expect(headersFor("/")).not.toHaveProperty("cache-control");
   });
 
-  it("keeps the Case library out of search engines, and nothing else", () => {
-    expect(headersFor("/scripts/")["x-robots-tag"]).toBe("noindex");
+  it("keeps Script downloads out of search engines, and no page", () => {
     expect(headersFor(SCRIPT)["x-robots-tag"]).toBe("noindex");
-    expect(headersFor("/")).not.toHaveProperty("x-robots-tag");
-    expect(headersFor("/info/")).not.toHaveProperty("x-robots-tag");
+    for (const page of ["/", "/info/", "/scripts/", "/scripts/windows-update-reset/"]) {
+      expect(headersFor(page), page).not.toHaveProperty("x-robots-tag");
+    }
   });
 
   it("serves a Script download as plain text", () => {

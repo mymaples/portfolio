@@ -27,6 +27,7 @@ const sample: Case = {
   neverDoes: ["Deletes drivers"],
   tips: ["Run it with `-WhatIf` first."],
   draft: false,
+  searchable: true,
   script: {
     fileName: "printer-queue.ps1",
     language: "powershell",

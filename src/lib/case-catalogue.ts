@@ -94,6 +94,8 @@ export interface Case {
   neverDoes: string[];
   tips: string[];
   draft: boolean;
+  /** Whether search engines may list the Case's page. False for a published Case the Owner wants seen only by way of the site. */
+  searchable: boolean;
   script: Script;
 }
 
@@ -134,6 +136,7 @@ const caseSchema = z.strictObject(
       error: (issue) => (issue.input === undefined ? "is required" : "must be a whole number"),
     }),
     draft: requiredFlag.default(false),
+    searchable: requiredFlag.default(true),
   },
   { error: (issue) => (issue.code === "invalid_type" ? "must be an object" : undefined) },
 );
@@ -297,6 +300,7 @@ function toCase(slug: string, entry: CaseEntry, script: Script): Case {
     neverDoes: entry.neverDoes,
     tips: entry.tips,
     draft: entry.draft,
+    searchable: entry.searchable,
     script,
   };
 }

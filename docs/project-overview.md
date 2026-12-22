@@ -4,7 +4,7 @@ _Analysis as of 2026-12-03 (commit `3f76a95`). Case library parts, the move of P
 
 ## Overview
 
-This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/`, the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; `noindex` until the contact form ships) the Info page at `/info/` (links to IT news Articles on other sites) and the Contact page at `/contact/` (the Owner's email address and Profile links; no form). The home page is the Personal background; the nav's Home link leads to it. Behind it sits an optional Canvas 2D scene of falling maple leaves (snow in Winter), called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
+This is a fully static developer portfolio served at `https://mymaples.com`: a home page, a Projects page at `/projects/`, the Case library at `/scripts/` (real IT problems the Owner solved, each with its Script; search engines may list it, except a Case with `searchable: false`), the Info page at `/info/` (links to IT news Articles on other sites) and the Contact page at `/contact/` (the Owner's email address and Profile links; no form). The home page is the Personal background; the nav's Home link leads to it. Behind it sits an optional Canvas 2D scene of falling maple leaves (snow in Winter), called the Backdrop. It isn't a blog, despite the folder name: `GLOSSARY.md` says the site has no posts.
 
 ## Tech Stack
 

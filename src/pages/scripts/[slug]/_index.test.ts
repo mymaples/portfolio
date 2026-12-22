@@ -72,6 +72,14 @@ describe("Case page", () => {
     expect(mainText(page)).not.toContain("This checks this file only");
   });
 
+  it("may be listed by search engines, unless the Case says otherwise", async () => {
+    const robots = async (json: Record<string, unknown>) =>
+      (await renderCase(json)).querySelector('meta[name="robots"]')?.getAttribute("content");
+
+    expect(await robots({})).toBeUndefined();
+    expect(await robots({ searchable: false })).toBe("noindex");
+  });
+
   it("opens a Script of 10 lines, not one of 11", async () => {
     const opened = async (lines: number) =>
       (await renderCase({}, lines)).querySelector("#code")?.closest("details")?.hasAttribute("open");

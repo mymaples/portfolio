@@ -47,7 +47,7 @@ The audit also fails when it can't reach the npm registry. Then the build log sh
 
 ## Security headers
 
-The `/*` rule in `public/_headers` sets them for every file and for the 404 page. The build copies that file to `dist/_headers`, and the `script-headers` integration adds a `Content-Type` rule for each Script. The `www` and `http` redirects don't carry these headers, because Cloudflare answers them before it reaches the static files.
+The `/*` rule in `public/_headers` sets them for every file and for the 404 page. The build copies that file to `dist/_headers`, and the `script-headers` integration adds a rule for each Script (`Content-Type`, `X-Robots-Tag`). The `www` and `http` redirects don't carry these headers, because Cloudflare answers them before it reaches the static files.
 
 When two rules match a path and set the same header, Cloudflare joins the values with a comma (`nosniff, nosniff`). So set each header in one rule only, and not in the Cloudflare dashboard as well. `src/lib/headers.test.ts` checks the rules in the repo. It can't see the dashboard.
 
@@ -78,6 +78,12 @@ Inline scripts are allowed by hash. The build works the hashes out, so editing a
 `astro dev` has no policy. To see it at work, run `npm run build`, then `npx wrangler dev`, and look for messages in the browser's console.
 
 A third-party script, image or request is blocked, as ADR-0002 intends. That includes Cloudflare Web Analytics if it is turned on in the dashboard.
+
+## Search engines
+
+Search engines may list every page except the 404 page and Cases with `"searchable": false` in their `case.json`. The build writes the listed ones to `dist/sitemap.xml` (`src/integrations/sitemap.ts`), so a new page is added by itself.
+
+Tell Google about it once: add `mymaples.com` in [Google Search Console](https://search.google.com/search-console), prove you own the domain with the DNS `TXT` record it gives you (Cloudflare → **DNS** → **Records**), then **Sitemaps** → `https://mymaples.com/sitemap.xml`. Google decides when to list a page, and whether to.
 
 ## Checklist
 
