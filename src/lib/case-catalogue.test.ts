@@ -70,7 +70,7 @@ describe("resolveCases", () => {
     expect(problemsOf([folder({ json: { howTo: ["[To fill in: step]"] } })]).join()).toContain("To fill in");
   });
 
-  it.each(["http://github.com/x", "javascript:alert(1)", "github.com/x"])("rejects thirdParty url %s", (url) => {
+  it.each(["http://github.com/x", "javascript:alert(1)", "github.com/x", "https:github.com/x"])("rejects thirdParty url %s", (url) => {
     expect(problemsOf([folder({ json: { thirdParty: { ...TOOL, url } } })]).join()).toContain(
       "`thirdParty.url` must be a full https URL",
     );

@@ -17,16 +17,22 @@ export const requiredText = z
  */
 const DOMAIN = /^(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
 
-/** A full https link. `example` is the one the error message shows. */
-export const httpsUrl = (example: string) =>
-  z.url({
-    protocol: /^https$/,
-    hostname: DOMAIN,
-    error: (issue) =>
-      issue.input === undefined
-        ? "is required"
-        : `must be a full https URL, such as ${example} (got ${JSON.stringify(issue.input)})`,
-  });
+/**
+ * A full https link. `example` is the one the error message shows. The slashes
+ * are checked apart: the URL parser accepts `https:example.com`, which a
+ * browser on an https page reads as a relative link.
+ */
+export const httpsUrl = (example: string) => {
+  const mustBe = (input: unknown) => `must be a full https URL, such as ${example} (got ${JSON.stringify(input)})`;
+  return z
+    .url({
+      protocol: /^https$/,
+      hostname: DOMAIN,
+      abort: true,
+      error: (issue) => (issue.input === undefined ? "is required" : mustBe(issue.input)),
+    })
+    .refine((url) => /^https:\/\//i.test(url), { error: (issue) => mustBe(issue.input) });
+};
 
 /** Words one schema issue for the Owner, e.g. "`tech` item 2 must be text". */
 export function describeIssue(issue: z.core.$ZodIssue): string {

@@ -7,9 +7,9 @@
   "platforms": ["Windows 10 / 11"],
   "howTo": [
     "Save your work and back up important files.",
-    "Open PowerShell, paste the command from “The script” below and press Enter.",
-    "Accept the administrator prompt. The Win11Debloat window opens.",
-    "Choose “Custom Mode”. Untick any app you want to keep, then pick your settings.",
+    "Open PowerShell. Read the short script under “The script” below, then paste it and press Enter.",
+    "Accept the administrator prompt. The Win11Debloat window opens. Leave PowerShell open until you finish.",
+    "Choose “Custom Mode”. Tick the apps you want to remove, then pick your settings.",
     "Keep both backup options ticked, select “Apply Changes”, then restart the PC."
   ],
   "thirdParty": {
@@ -25,13 +25,14 @@
   ],
   "neverDoes": [
     "Change anything before you select “Apply Changes”",
-    "Stay installed: it deletes its files when you close it, except logs and backups",
+    "Stay installed: it deletes its program files when you close it, and keeps only logs, backups and saved settings",
     "Bring removed apps back when you restore a backup"
   ],
   "tips": [
-    "The default selection also removes apps that many people use, such as Quick Assist, Sticky Notes, Microsoft Teams, Clipchamp and Spotify. Untick the ones you want to keep.",
+    "“Default Mode” ticks a long list of apps for you, including some that many people use, such as Quick Assist, Sticky Notes, Microsoft Teams, Clipchamp and Spotify. Check that list before you apply it.",
     "The command downloads the newest version from GitHub each time and runs it as administrator, so the code can change after this page was written. Run it only if you trust the project.",
-    "To undo settings, run the command again and choose “Restore backup” in the menu at the top right. This does not bring apps back: reinstall those from the Microsoft Store.",
+    "The easiest way is to copy and paste the command. If you download the file instead, Windows may block it. After you have read it, unblock this one file with `Unblock-File .\\win11debloat.ps1`. Don’t lower the execution policy for the whole PC.",
+    "To undo settings, run the command again and choose “Restore backup” in the menu at the top right. This does not bring apps back, but you can reinstall almost all of them from the Microsoft Store.",
     "On a work or school PC, ask your IT team first."
   ],
   "order": 5,

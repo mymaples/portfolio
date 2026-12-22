@@ -116,6 +116,24 @@ describe("setUpCopy", () => {
     expect(status.textContent).toBe("Couldn’t copy. Open “Show the full script” and select the text instead.");
   });
 
+  it("doesn’t send the Visitor to a text editor or a closed panel when the Script is already open", async () => {
+    const ok = copyFixture();
+    const denied = copyFixture();
+    for (const { code } of [ok, denied]) {
+      const panel = code.ownerDocument.createElement("details");
+      panel.setAttribute("open", "");
+      code.replaceWith(panel);
+      panel.append(code);
+    }
+    setUpCopy(ok.button, ok.code, ok.status, { writeText: async () => {} });
+    setUpCopy(denied.button, denied.code, denied.status, { writeText: () => Promise.reject(new Error("denied")) });
+    ok.button.click();
+    denied.button.click();
+    await flush();
+    expect(ok.status.textContent).toBe("Copied. Read it before you run it.");
+    expect(denied.status.textContent).toBe("Couldn’t copy. Select the text of the script below instead.");
+  });
+
   it("reports in the words it is given, for pages other than a Case", async () => {
     const messages = { copied: "Copied. Read it before you run it.", failed: "Couldn’t copy. Select the text instead." };
     const ok = copyFixture();

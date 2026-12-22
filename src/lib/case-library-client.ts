@@ -38,34 +38,42 @@ export interface CopyMessages {
   failed: string;
 }
 
-/** The Case page's wording: its Script is long and sits in a closed panel. */
-const SCRIPT_COPY_MESSAGES: CopyMessages = {
+/** The Case page's wording while the Script's panel is closed, so the Visitor may not have read it. */
+const CLOSED_SCRIPT_MESSAGES: CopyMessages = {
   copied: "Copied. Paste it into a text editor and read it before you run it.",
   failed: "Couldn’t copy. Open “Show the full script” and select the text instead.",
+};
+
+/** The Case page's wording while the panel is open: a short Script starts that way. */
+const OPEN_SCRIPT_MESSAGES: CopyMessages = {
+  copied: "Copied. Read it before you run it.",
+  failed: "Couldn’t copy. Select the text of the script below instead.",
 };
 
 /**
  * Shows the Copy button only when a clipboard exists (pass `undefined` when
  * the page is not a secure context). Clicking writes the text of `code` and
- * reports the outcome in `status`, in the words of `messages`.
+ * reports the outcome in `status`, in the words of `messages`, or in the Case
+ * page's own when none are given.
  */
 export function setUpCopy(
   button: HTMLButtonElement,
   code: HTMLElement,
   status: HTMLElement | null,
   clipboard: Pick<Clipboard, "writeText"> | undefined,
-  messages: CopyMessages = SCRIPT_COPY_MESSAGES,
+  messages?: CopyMessages,
 ): void {
   if (!clipboard) return;
   button.hidden = false;
 
   button.addEventListener("click", () => {
+    const words = messages ?? (code.closest("details[open]") ? OPEN_SCRIPT_MESSAGES : CLOSED_SCRIPT_MESSAGES);
     clipboard.writeText(code.textContent ?? "").then(
       () => {
-        if (status) status.textContent = messages.copied;
+        if (status) status.textContent = words.copied;
       },
       () => {
-        if (status) status.textContent = messages.failed;
+        if (status) status.textContent = words.failed;
       },
     );
   });

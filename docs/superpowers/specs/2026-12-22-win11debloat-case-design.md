@@ -16,7 +16,7 @@ The chosen look is preview A: https://claude.ai/artifact/P2vr1tn2ozJy5s7h9TEp5t 
 
 ## What gets built
 
-1. **Case:** `src/content/cases/win11debloat/`, with `case.json` and `win11debloat.ps1` (four comment lines, a blank line, the command). Text as in preview A. `changesSystem` and `needsAdmin` are true, no story, `order` 5.
+1. **Case:** `src/content/cases/win11debloat/`, with `case.json` and `win11debloat.ps1` (four comment lines, a blank line, the command). Text as in preview A, corrected against the tool's source after review. `changesSystem` and `needsAdmin` are true, no story, `order` 5.
 2. **`howTo` (optional list of texts):** shown as numbered steps under "How to use it", above "Before you run it". Without it, a Case page does not change.
 3. **`thirdParty` (optional, `{ name, author, url }`, https only):** shows who wrote the tool, with a link to it, and a line under the Fingerprint: "This checks this file only, not the version of Win11Debloat it downloads."
 4. **Category:** `cleanup`, labelled "Windows cleanup".
@@ -38,9 +38,10 @@ A Guide page type, screenshots, command-line parameters, and any change to noind
 The Case stays `draft: true`, so it shows in `npm run dev` only, until these are checked in a virtual machine or on a spare PC:
 
 - The order of the steps, and that the button names match.
+- “Custom Mode” starts with no apps ticked, and “Default Mode” ticks its own list.
 - Both backup options are ticked by default.
 - Nothing changes before "Apply Changes" is selected.
-- Closing the window deletes the tool's files, except logs and backups.
+- Closing the window deletes the tool's program files, and keeps only logs, backups and saved settings.
 - "Restore backup" undoes the settings.
 
 ## Tests
