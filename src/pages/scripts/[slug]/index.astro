@@ -15,9 +15,11 @@ interface Props {
 }
 
 const { item } = Astro.props;
-const { script } = item;
+const { script, thirdParty } = item;
 const title = `${item.title} — Troubleshooting cases`;
 const { steps } = item;
+// A Script this short is quicker to read than to open.
+const SHORT_SCRIPT_LINES = 10;
 const safetyLists = [
   { heading: "What it does", items: item.does, icon: "M5 12.5l4.5 4.5L19 7" },
   { heading: "What it never does", items: item.neverDoes, icon: "M6 6l12 12M18 6L6 18" },
@@ -68,7 +70,25 @@ const button =
         </ol>
       )}
 
-      <h2 id="before-you-run" class:list={["text-2xl font-bold tracking-tight", steps.length > 0 ? "mt-16" : "mt-10"]}>Before you run it</h2>
+      {item.howTo.length > 0 && (
+        <>
+          <h2 id="how-to-use" class:list={["text-2xl font-bold tracking-tight", steps.length > 0 ? "mt-16" : "mt-10"]}>How to use it</h2>
+          <ol class="glass-panel mt-6 space-y-4 p-6">
+            {item.howTo.map((text, index) => (
+              <li class="flex gap-3 text-pretty text-fg-soft">
+                <span aria-hidden="true" class="grid size-7 flex-none place-items-center rounded-full bg-fg/10 text-sm font-bold text-fg-soft">
+                  {index + 1}
+                </span>
+                <span class="min-w-0">
+                  <InlineCode text={text} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+
+      <h2 id="before-you-run" class:list={["text-2xl font-bold tracking-tight", steps.length > 0 || item.howTo.length > 0 ? "mt-16" : "mt-10"]}>Before you run it</h2>
       <div class="glass-panel mt-6 p-6">
         <div class="grid gap-8 sm:grid-cols-2">
           {
@@ -92,8 +112,22 @@ const button =
           }
         </div>
         {
-          item.tips.length > 0 && (
+          (thirdParty || item.tips.length > 0) && (
             <div class="mt-8 space-y-3 border-t border-line pt-6">
+              {thirdParty && (
+                <p class="text-pretty text-fg-soft">
+                  {thirdParty.name} is made by {thirdParty.author}. I did not write it.{" "}
+                  <a
+                    href={thirdParty.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="See the project (opens in a new tab)"
+                    class="relative after:absolute after:-inset-x-1 after:-inset-y-3 font-medium text-fg-soft underline decoration-line-strong underline-offset-4 hover:text-fg hover:decoration-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+                  >
+                    See the project
+                  </a>
+                </p>
+              )}
               {item.tips.map((text) => (
                 <p class="text-pretty text-fg-soft">
                   <InlineCode text={text} />
@@ -133,6 +167,11 @@ const button =
         <div class="mt-4 border-t border-line pt-4">
           <p class="text-sm font-semibold text-fg-soft">SHA-256 fingerprint</p>
           <code class="mt-1 block font-mono text-sm break-all text-fg">{script.fingerprint}</code>
+          {thirdParty && (
+            <p class="mt-2 text-sm text-pretty text-fg-muted">
+              This checks this file only, not the version of {thirdParty.name} it downloads.
+            </p>
+          )}
           <details class="group mt-3">
             <summary class="min-h-11 cursor-pointer py-2 text-sm font-medium text-fg-soft hover:text-fg">
               How to check your download
@@ -146,7 +185,7 @@ const button =
           </details>
         </div>
 
-        <details class="mt-2 border-t border-line pt-2">
+        <details open={script.lines <= SHORT_SCRIPT_LINES} class="mt-2 border-t border-line pt-2">
           <summary class="min-h-11 cursor-pointer py-2 text-sm font-medium text-fg-soft hover:text-fg">
             Show the full script ({script.lines} lines)
           </summary>
