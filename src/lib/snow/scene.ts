@@ -5,7 +5,7 @@
  * pauses when off-screen or when the tab is hidden.
  */
 import { startSceneLoop } from "../scene-loop";
-import { currentTheme } from "../theme";
+import { currentTheme, THEME_SWITCHING_ATTR } from "../theme";
 
 /** One depth layer: radius and fall speed ranges (CSS px, px/s), opacity, share of flakes. */
 interface Layer {
@@ -184,8 +184,9 @@ export function startSnowScene(container: HTMLElement): SnowScene {
   resizeObserver.observe(container);
 
   const themeObserver = new MutationObserver(() => {
+    // Eased only while the theme switch animates: a page brought back with Back changes at once.
     // A paused scene still shows the new colour, without moving the flakes.
-    if (!loop.running) {
+    if (!loop.running || !root.hasAttribute(THEME_SWITCHING_ATTR)) {
       easeColour(1);
       draw();
     }

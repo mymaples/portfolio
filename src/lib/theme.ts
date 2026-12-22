@@ -5,9 +5,11 @@ export type Theme = "dark" | "light";
 export const THEME_STORAGE_KEY = "theme";
 
 /**
- * Set on <html> while the theme switch animates (src/lib/theme-transition.ts),
- * to its mode: "reveal" (a View Transition over the whole page) or "fade".
- * global.css then transitions the theme colours instead of jumping.
+ * Set on <html> while the theme changes (src/lib/theme-transition.ts). While
+ * the theme switch animates it holds the mode: "reveal" (a View Transition
+ * over the whole page) or "fade" (global.css transitions the theme colours
+ * instead of jumping). "instant" holds every transition off instead, for a
+ * page brought back with Back.
  */
 export const THEME_SWITCHING_ATTR = "data-theme-switching";
 
@@ -23,6 +25,16 @@ export const themeInitScript = `try{if(localStorage.getItem(${JSON.stringify(THE
 /** The theme currently applied to the page. */
 export function currentTheme(root: HTMLElement): Theme {
   return root.dataset.theme === "light" ? "light" : "dark";
+}
+
+/** The theme the Visitor chose, or null when none is saved, the value is unknown or storage is blocked. */
+export function savedTheme(getStorage: () => Pick<Storage, "getItem">): Theme | null {
+  try {
+    const saved = getStorage().getItem(THEME_STORAGE_KEY);
+    return saved === "light" || saved === "dark" ? saved : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

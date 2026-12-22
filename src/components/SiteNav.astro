@@ -133,7 +133,7 @@ const links = navLinks().map((link) => {
 <script>
   import { initNavPress } from "../lib/nav-press";
   import { initSiteMenu } from "../lib/site-menu";
-  import { switchThemeFrom } from "../lib/theme-transition";
+  import { initThemeRestore, switchThemeFrom } from "../lib/theme-transition";
 
   const nav = document.querySelector("[data-site-nav]");
   if (nav) initNavPress(nav);
@@ -142,6 +142,7 @@ const links = navLinks().map((link) => {
   const menuButton = document.querySelector<HTMLElement>("[data-menu-button]");
   if (menu && menuButton) initSiteMenu(menu, menuButton);
 
+  initThemeRestore();
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", (event) => {
     switchThemeFrom(event.currentTarget as Element);
   });

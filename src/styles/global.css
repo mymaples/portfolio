@@ -123,7 +123,7 @@
 
 /*
   Theme switch (src/lib/theme-transition.ts). <html data-theme-switching>
-  is set while it animates, to one of two modes:
+  is set while it animates, to one of these two modes:
 
   - reveal: a View Transition. The new page grows over a snapshot of the old
     one as a circle from the toggle. Used on pages without a running
@@ -131,6 +131,9 @@
   - fade: no View Transitions, or the Backdrop's scene is running (the home
     page). Only the sky grows as a circle, live, and every colour on the
     page fades to the new theme, so the snow or leaves never stop.
+
+  A page brought back with Back takes the saved theme at once: "instant"
+  holds every transition off while it does, those of cards and links too.
 
   The theme colours are registered as colours so they can be transitioned.
 */
@@ -162,6 +165,13 @@
     --theme-code-bg, --theme-code-fg, --theme-code-com, --theme-code-str, --theme-code-kw, --theme-code-var, --theme-code-fn;
   transition-duration: 600ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme-switching="instant"],
+[data-theme-switching="instant"] *,
+[data-theme-switching="instant"] ::before,
+[data-theme-switching="instant"] ::after {
+  transition: none !important;
 }
 
 /* The theme switch's View Transition: the new page is clipped to the growing circle (by script) over the old. */

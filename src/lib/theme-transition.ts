@@ -1,4 +1,4 @@
-import { currentTheme, THEME_SWITCHING_ATTR, toggleTheme, type Theme } from "./theme";
+import { currentTheme, savedTheme, THEME_SWITCHING_ATTR, toggleTheme, type Theme } from "./theme";
 
 /** Matches the colour transitions in global.css ([data-theme-switching]). */
 const DURATION_MS = 600;
@@ -68,6 +68,9 @@ function growSky(next: Theme, origin: Element): () => void {
 
 let finishSwitch: (() => void) | undefined;
 
+/** How many times a page brought back has taken the saved theme (initThemeRestore). */
+let restores = 0;
+
 /**
  * Switches the theme from the toggle button `origin`. The new theme grows
  * out of the button as a circle: over the whole page where View Transitions
@@ -113,8 +116,10 @@ export function switchThemeFrom(origin: Element): Theme {
 
   // The update callback runs a frame later; the theme it will apply.
   const next: Theme = currentTheme(root) === "dark" ? "light" : "dark";
+  const restoresAtClick = restores;
   transition = document.startViewTransition(() => {
-    toggleTheme(root, storage);
+    // Skipping a transition still runs this: after a restore it would undo the restored theme.
+    if (restores === restoresAtClick) toggleTheme(root, storage);
   });
   transition.ready
     .then(() => {
@@ -134,4 +139,26 @@ export function switchThemeFrom(origin: Element): Theme {
   };
   transition.finished.then(done, done);
   return next;
+}
+
+/**
+ * Back and Forward can bring a page back as it was left (the back/forward
+ * cache), without running the inline script again. It then takes the theme
+ * the Visitor chose since, at once: a switch left halfway ends, and no
+ * element fades its colours. With no valid theme saved it keeps its own.
+ */
+export function initThemeRestore(getStorage: () => Pick<Storage, "getItem"> = () => window.localStorage): void {
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    const root = document.documentElement;
+    const saved = savedTheme(getStorage);
+    if (!saved || saved === currentTheme(root)) return;
+    restores++;
+    finishSwitch?.();
+    root.setAttribute(THEME_SWITCHING_ATTR, "instant" satisfies SwitchMode);
+    root.dataset.theme = saved;
+    // Applies the new colours now, while global.css holds the transitions off.
+    void root.offsetHeight;
+    root.removeAttribute(THEME_SWITCHING_ATTR);
+  });
 }
