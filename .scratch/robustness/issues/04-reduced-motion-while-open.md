@@ -24,9 +24,9 @@
 
 ## Comments
 
-**2026-12-22 (agent):** Done. Commit: 9d16ccf (`Backdrop: stops when reduced motion is turned on`). `runBackdropIsland` now listens for the setting from the moment the page's script runs, and stops the scene through its own `dispose`. The 6 new tests failed first, then passed. `npm run build` passes (409 tests). Checked on the production build in Chromium and WebKit, both scenes, both themes: turned on while running, while loading and before loading, then off, the theme toggle and a reload. The first frame after the change already shows the fallback. The live site, still on the old code, failed the same check. In Chromium, a page brought back with Back after the setting changed also shows the fallback from its first frame. `/code-review medium` found nothing important.
+**2026-12-22 (agent):** Done. Commit: 9d16ccf (`Backdrop: stops when reduced motion is turned on`). `runBackdropIsland` now listens for the setting from the moment the page's script runs, and stops the scene through its own `dispose`. The 6 new tests failed first, then passed. `npm run build` passes (409 tests). Checked on the production build in Chromium and WebKit, both scenes, both themes: turned on while running, while loading and before loading, then off, the theme toggle and a reload. The first frame after the change already shows the fallback. Before the push, the live site, still on the old code, failed the same check. In Chromium, a page brought back with Back after the setting changed also shows the fallback from its first frame. `/code-review medium` found nothing important.
 
-Not checked on a real phone or in real Safari. Not pushed.
+Pushed on 2026-12-22 and live about 84 seconds later. The same check then passed on https://mymaples.com in Chromium and WebKit, both scenes, both themes. Not checked on a real phone or in real Safari.
 
 The fallback image is only downloaded when it is first shown, so on a slow connection the page colour shows until it arrives (10 to 19 KB).
 
