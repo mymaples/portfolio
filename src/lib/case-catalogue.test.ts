@@ -48,7 +48,40 @@ function problemsOf(folders: CaseFolder[], includeDrafts = false): readonly stri
   return [];
 }
 
+const TOOL = { name: "Win11Debloat", author: "Raphire", url: "https://github.com/Raphire/Win11Debloat" };
+
 describe("resolveCases", () => {
+  it("accepts the Windows cleanup category", () => {
+    const [found] = resolveCases([folder({ json: { category: "cleanup" } })], { includeDrafts: false });
+    expect(found.categoryLabel).toBe("Windows cleanup");
+  });
+
+  it("passes on howTo and thirdParty, and lets both be left out", () => {
+    const [found] = resolveCases([folder({ json: { howTo: ["Open it"], thirdParty: TOOL } })], { includeDrafts: false });
+    expect(found.howTo).toEqual(["Open it"]);
+    expect(found.thirdParty).toEqual(TOOL);
+    const [plain] = resolveCases([folder()], { includeDrafts: false });
+    expect(plain.howTo).toEqual([]);
+    expect(plain.thirdParty).toBeUndefined();
+  });
+
+  it("rejects an empty howTo and one with placeholder text", () => {
+    expect(problemsOf([folder({ json: { howTo: [] } })]).join()).toContain("`howTo` must have at least one item");
+    expect(problemsOf([folder({ json: { howTo: ["[To fill in: step]"] } })]).join()).toContain("To fill in");
+  });
+
+  it.each(["http://github.com/x", "javascript:alert(1)", "github.com/x"])("rejects thirdParty url %s", (url) => {
+    expect(problemsOf([folder({ json: { thirdParty: { ...TOOL, url } } })]).join()).toContain(
+      "`thirdParty.url` must be a full https URL",
+    );
+  });
+
+  it("rejects thirdParty without its author", () => {
+    expect(problemsOf([folder({ json: { thirdParty: { ...TOOL, author: undefined } } })]).join()).toContain(
+      "`thirdParty.author` is required",
+    );
+  });
+
   it("accepts the Diagnostics category", () => {
     const [found] = resolveCases([folder({ json: { category: "diagnostics" } })], { includeDrafts: false });
     expect(found.category).toBe("diagnostics");

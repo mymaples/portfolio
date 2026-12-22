@@ -1,5 +1,5 @@
 /**
- * Pieces shared by the Project and Case catalogues: the text schema, how a
+ * Pieces shared by the catalogues: the text and link schemas, how a
  * schema issue is worded, and the message of the error that lists every
  * problem found. Pure module: no Astro runtime imports.
  */
@@ -9,6 +9,24 @@ export const requiredText = z
   .string({ error: (issue) => (issue.input === undefined ? "is required" : "must be text") })
   .trim()
   .min(1, "must not be empty");
+
+/**
+ * A domain name with a dot, as the URL parser hands it over: Chinese names
+ * arrive in punycode, so the last label may be letters (com, cn) or `xn--…`
+ * (中国 → xn--fiqs8s). Zod's own domain pattern rejects the latter.
+ */
+const DOMAIN = /^(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
+
+/** A full https link. `example` is the one the error message shows. */
+export const httpsUrl = (example: string) =>
+  z.url({
+    protocol: /^https$/,
+    hostname: DOMAIN,
+    error: (issue) =>
+      issue.input === undefined
+        ? "is required"
+        : `must be a full https URL, such as ${example} (got ${JSON.stringify(issue.input)})`,
+  });
 
 /** Words one schema issue for the Owner, e.g. "`tech` item 2 must be text". */
 export function describeIssue(issue: z.core.$ZodIssue): string {

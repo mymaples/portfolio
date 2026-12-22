@@ -16,6 +16,7 @@ const sample: Case = {
     { heading: "How I tracked it down", text: "The spooler.", result: false },
     { heading: "Result", text: "Fixed.", result: true },
   ],
+  howTo: [],
   tags: [
     { label: "Changes system", warn: true },
     { label: "Needs admin", warn: true },

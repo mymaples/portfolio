@@ -11,7 +11,7 @@
  * The Astro adapter lives in `./info.ts`.
  */
 import { z } from "astro/zod";
-import { describeIssue, findDuplicates, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
+import { describeIssue, findDuplicates, httpsUrl, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
 
 const MAX_NOTE_LENGTH = 160;
 const MAX_STEPS = 8;
@@ -19,21 +19,7 @@ const MAX_STEP_LENGTH = 240;
 const MAX_COMMAND_LINES = 20;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/**
- * A domain name with a dot, as the URL parser hands it over: Chinese names
- * arrive in punycode, so the last label may be letters (com, cn) or `xn--…`
- * (中国 → xn--fiqs8s). Zod's own domain pattern rejects the latter.
- */
-const DOMAIN = /^(?:(?!-)[a-z0-9-]{1,63}(?<!-)\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i;
-
-const articleUrl = z.url({
-  protocol: /^https$/,
-  hostname: DOMAIN,
-  error: (issue) =>
-    issue.input === undefined
-      ? "is required"
-      : `must be a full https URL, such as https://example.com/article (got ${JSON.stringify(issue.input)})`,
-});
+const articleUrl = httpsUrl("https://example.com/article");
 
 const sharedOnDate = requiredText.refine(isRealDate, {
   error: (issue) => `must be a real date written YYYY-MM-DD (got ${JSON.stringify(issue.input)})`,

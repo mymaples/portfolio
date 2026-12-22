@@ -7,7 +7,7 @@
  * which fails the build.
  */
 import { z } from "astro/zod";
-import { describeIssue, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
+import { describeIssue, httpsUrl, joinNames, problemsMessage, requiredText } from "./catalogue-problems";
 import {
   fingerprint,
   highlight,
@@ -23,7 +23,7 @@ const SCRIPT_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(ps1|sh)$/;
 const PLACEHOLDER = "[To fill in";
 
 /** Every Category, in the order the filter chips show them. */
-const CATEGORIES = ["network", "printing", "updates", "login", "diagnostics"] as const;
+const CATEGORIES = ["network", "printing", "updates", "login", "diagnostics", "cleanup"] as const;
 
 export type CaseCategory = (typeof CATEGORIES)[number];
 
@@ -33,6 +33,7 @@ export const CATEGORY_LABELS: Record<CaseCategory, string> = {
   updates: "Windows Update",
   login: "Login & accounts",
   diagnostics: "Diagnostics",
+  cleanup: "Windows cleanup",
 };
 
 /** A Case folder as read from disk: every file except `case.json`. */
@@ -66,6 +67,14 @@ export interface StoryStep {
   result: boolean;
 }
 
+/** The tool a Case's Script opens, when someone else made it (ADR-0002). */
+export interface ThirdParty {
+  name: string;
+  author: string;
+  /** Where its source is; https only. */
+  url: string;
+}
+
 export interface Case {
   slug: string;
   title: string;
@@ -76,6 +85,10 @@ export interface Case {
   summary: string;
   /** Symptom, how it was tracked down, result. Empty until the Owner writes the story; the Case page then starts at "Before you run it". */
   steps: StoryStep[];
+  /** How to use it, step by step. Empty when left out; the Case page then has no such section. */
+  howTo: string[];
+  /** Set only when the Script opens a tool the Owner did not write; the Case page then credits it. */
+  thirdParty?: ThirdParty;
   tags: CaseTag[];
   does: string[];
   neverDoes: string[];
@@ -104,6 +117,11 @@ const caseSchema = z.strictObject(
     }),
     story: z.strictObject(
       { symptom: requiredText, trackedDown: requiredText, result: requiredText },
+      { error: (issue) => (issue.code === "invalid_type" ? "must be an object" : undefined) },
+    ).optional(),
+    howTo: textList(1).optional(),
+    thirdParty: z.strictObject(
+      { name: requiredText, author: requiredText, url: httpsUrl("https://github.com/owner/project") },
       { error: (issue) => (issue.code === "invalid_type" ? "must be an object" : undefined) },
     ).optional(),
     changesSystem: requiredFlag,
@@ -263,6 +281,8 @@ function toCase(slug: string, entry: CaseEntry, script: Script): Case {
           { heading: "Result", text: entry.story.result, result: true },
         ]
       : [],
+    howTo: entry.howTo ?? [],
+    thirdParty: entry.thirdParty,
     tags: [
       entry.changesSystem
         ? { label: "Changes system", warn: true }
