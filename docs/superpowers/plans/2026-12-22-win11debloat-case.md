@@ -157,7 +157,7 @@ it("rejects thirdParty without its author", () => {
   ],
   "tips": [
     "“Default Mode” ticks a long list of apps for you, including some that many people use, such as Quick Assist, Sticky Notes, Microsoft Teams, Clipchamp and Spotify. Check that list before you apply it.",
-    "The command downloads the newest version from GitHub each time and runs it as administrator, so the code can change after this page was written. Run it only if you trust the project.",
+    "The command goes through the author’s site, `debloat.raphi.re`, which sends you to the newest version on GitHub each time, so the code can change after this page was written. It runs as administrator: run it only if you trust the project.",
     "To undo settings, run the command again and choose “Restore backup” in the menu at the top right. This does not bring apps back, but you can reinstall almost all of them from the Microsoft Store.",
     "On a work or school PC, ask your IT team first."
   ],
