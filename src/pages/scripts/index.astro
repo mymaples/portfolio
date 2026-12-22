@@ -9,14 +9,17 @@ import { profile } from "../../lib/profile";
 const cases = getCases();
 const title = `Troubleshooting cases — ${profile.name}`;
 const intro =
-  "IT problems from small offices without in-house IT: what went wrong, how I tracked it down, and the script I used. Read the story first. The code is there if your IT person wants to check it.";
+  "Scripts for common Windows problems in small offices without in-house IT. Each page says what the script does, what it never does, and what to check before you run it. The code is there if your IT person wants to check it. No IT person? Copy the code and ask Google’s AI what it does and whether it looks safe. AI can be wrong, so if you are still unsure, contact me before you run it.";
+// Shorter than the intro: search results and link previews cut long text off.
+const description =
+  "Scripts for common Windows problems in small offices without in-house IT: what each one does, what it never does and what to check before you run it.";
 
 // Filters only help once the Cases span two or more categories (filterCategories is empty otherwise).
 const categories = filterCategories(cases);
 const showFilters = categories.length > 0;
 ---
 
-<PageLayout heading="Troubleshooting cases" title={title} description={intro}>
+<PageLayout heading="Troubleshooting cases" title={title} description={description}>
   <!-- data-case-library-intro: marks this page for the enter transition below. -->
   <p data-case-library-intro class="mt-12 max-w-2xl text-lg text-pretty text-fg-muted">{intro}</p>
 
