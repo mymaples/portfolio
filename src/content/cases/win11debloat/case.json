@@ -35,6 +35,5 @@
     "To undo settings, run the command again and choose “Restore backup” in the menu at the top right. This does not bring apps back, but you can reinstall almost all of them from the Microsoft Store.",
     "On a work or school PC, ask your IT team first."
   ],
-  "order": 5,
-  "draft": true
+  "order": 5
 }

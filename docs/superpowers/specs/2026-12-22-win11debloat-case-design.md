@@ -35,6 +35,8 @@ A Guide page type, screenshots, command-line parameters, and any change to noind
 
 ## Before it goes live
 
+On 2026-12-22 the Owner chose to publish without this check. The list still stands as what nobody has tried by running the tool; the text was checked against its source at release 2026.12.09.
+
 The Case stays `draft: true`, so it shows in `npm run dev` only, until these are checked in a virtual machine or on a spare PC:
 
 - The order of the steps, and that the button names match.
