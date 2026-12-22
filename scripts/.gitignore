@@ -1,0 +1,10 @@
+# Reports hold private details of a PC: never commit them.
+*_01_Hardware_*.txt
+*_02_ErrorApps_*.txt
+*_03_Suspicious_*.txt
+*_Battery_*.html
+
+# Copies of the published scripts: run-all-checks.bat makes them from src/content/cases/.
+hardware-check.ps1
+error-and-apps-report.ps1
+suspicious-process-check.ps1
