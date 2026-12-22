@@ -14,6 +14,8 @@ set "HERE=%~dp0"
 set "SELF=%~f0"
 set "CASES=%~dp0..\src\content\cases"
 set "FAILED="
+set "MISSING="
+set "OUTDATED="
 rem Started from PowerShell 7, Windows PowerShell would load the wrong modules and fail to read signatures.
 set "PSModulePath="
 
@@ -21,6 +23,9 @@ rem The checks cannot save a report in a folder with [ in its path.
 if not "%HERE:[=%"=="%HERE%" goto badfolder
 
 if /i "%~1"=="/refresh" goto refresh
+for %%S in (hardware-check error-and-apps-report suspicious-process-check) do call :lookup %%S
+if defined MISSING goto missing
+
 if /i "%~1"=="/noadmin" goto noadmin
 "%SYS%\fltmc.exe" >nul 2>&1
 if not errorlevel 1 goto admin
@@ -30,7 +35,7 @@ echo Asking for administrator rights...
 echo The checks run in a new window. This one closes by itself afterwards.
 rem Starts cmd.exe with one more pair of quotes: started directly, a .bat with a quoted argument is not found.
 rem The user name goes along, to notice when another account gives the rights.
-rem The exit code of the new window is passed on: 0 all completed, 2 a check failed.
+rem The exit code of the new window is passed on: 0 all completed, 2 a check failed, 4 completed with outdated scripts.
 rem Exit 1 means no rights, or the new window could not find this file, as on a mapped network drive.
 "%PS%" -NoProfile -Command "$q=[char]34; $a='/d /c '+$q+$q+$env:SELF+$q+' /elevated '+$q+$env:USERDOMAIN+'\'+$env:USERNAME+$q+$q; try { $p=Start-Process -FilePath ($env:SystemRoot+'\System32\cmd.exe') -ArgumentList $a -Verb RunAs -PassThru -ErrorAction Stop } catch { exit 1 }; try { $null=$p.Handle; $p.WaitForExit(); exit $p.ExitCode } catch { exit 3 }"
 if not "%ERRORLEVEL%"=="1" exit /b %ERRORLEVEL%
@@ -54,6 +59,7 @@ call :check 2 error-and-apps-report
 call :check 3 suspicious-process-check
 echo.
 if defined FAILED goto failed
+if defined OUTDATED goto outdated
 echo All 3 checks completed.
 echo Reports: "%HERE%"
 pause
@@ -62,6 +68,25 @@ exit /b 0
 :failed
 echo Not every check completed. FAILED:%FAILED%
 echo Reports from the others: "%HERE%"
+if defined OUTDATED echo OUTDATED:%OUTDATED%. To update: run-all-checks.bat /refresh
+pause
+exit /b 2
+
+:outdated
+echo The checks ran, but not with the published versions. OUTDATED:%OUTDATED%
+echo Run this, then check again: run-all-checks.bat /refresh
+echo Reports: "%HERE%"
+pause
+exit /b 4
+
+:lookup
+if not exist "%HERE%%~1.ps1" set "MISSING=%MISSING% %~1"
+exit /b 0
+
+:missing
+echo Nothing was checked. MISSING:%MISSING%
+if exist "%CASES%\hardware-check\hardware-check.ps1" echo Run this first: run-all-checks.bat /refresh
+if not exist "%CASES%\hardware-check\hardware-check.ps1" echo Copy the whole folder again, with all three .ps1 files.
 pause
 exit /b 2
 
@@ -95,7 +120,7 @@ echo [%~1/3] %~2...
 rem Never run or copy code from outside this folder here: this part runs as administrator.
 if not exist "%CASES%\%~2\%~2.ps1" goto run
 "%SYS%\fc.exe" /b "%CASES%\%~2\%~2.ps1" "%HERE%%~2.ps1" >nul 2>&1
-if errorlevel 1 echo NOTE: not the same as the published version. To update: run-all-checks.bat /refresh
+if errorlevel 1 set "OUTDATED=%OUTDATED% %~2"
 :run
 if not exist "%HERE%%~2.ps1" goto checkfailed
 set "SCRIPT=%HERE%%~2.ps1"
