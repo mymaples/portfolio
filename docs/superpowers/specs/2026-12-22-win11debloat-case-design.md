@@ -1,6 +1,6 @@
 # Win11Debloat Case: design
 
-Status: waiting for the Owner's approval.
+Status: approved by the Owner, 2026-12-22.
 
 ## Intent
 
