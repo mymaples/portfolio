@@ -11,7 +11,8 @@ import { sceneInitScript } from "../lib/season";
   The fallback images are imported with ?no-inline, so they stay files (never
   data URLs in the HTML). Each is a CSS background picked by <html data-theme>, so only
   the current theme's variant is downloaded, and toggling swaps it in place.
-  It is what reduced motion, Save-Data and a scene that fails get. Where the
+  It is what reduced motion, Save-Data and a scene that fails get; reduced
+  motion turned on while the scene runs gets it at once. Where the
   scene is expected, a plain sky stands in for it from first paint instead.
 
   The island ([data-backdrop]) is where the scene mounts. Its script runs the
@@ -109,7 +110,6 @@ import { sceneInitScript } from "../lib/season";
 <script>
   import {
     mapleScene,
-    readBackdropConditions,
     runBackdropIsland,
     snowScene,
     whenPageIsUsable,
@@ -125,6 +125,7 @@ import { sceneInitScript } from "../lib/season";
     const clear = island.closest("section")?.querySelector("[data-backdrop-clear]");
     const scenes: Record<SceneName, () => Scene> = { leaves: () => mapleScene(clear), snow: snowScene };
     const scene = scenes[sceneOf(backdrop)]();
-    whenPageIsUsable(() => void runBackdropIsland(island, readBackdropConditions(env), scene));
+    const usable = new Promise<void>((resolve) => whenPageIsUsable(resolve));
+    void runBackdropIsland(island, env, scene, usable);
   }
 </script>

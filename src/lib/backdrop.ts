@@ -16,24 +16,29 @@ export function shouldLoadBackdrop(c: BackdropConditions): boolean {
   return !c.prefersReducedMotion && !c.saveData;
 }
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
 /** The browser APIs the conditions are read from; tests pass a fake. */
 export interface BackdropEnvironment {
-  matchMedia(query: string): { matches: boolean };
+  matchMedia(query: string): {
+    readonly matches: boolean;
+    addEventListener(type: "change", listener: () => void): void;
+  };
   navigator: { connection?: { saveData?: boolean } };
 }
 
 /** Reads the conditions from the browser. */
 export function readBackdropConditions(env: BackdropEnvironment): BackdropConditions {
   return {
-    prefersReducedMotion: env.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    prefersReducedMotion: env.matchMedia(REDUCED_MOTION_QUERY).matches,
     saveData: env.navigator.connection?.saveData === true,
   };
 }
 
 /**
  * The island's state, written to `data-backdrop` on its element:
- * - `fallback`: a check failed, or the scene failed to load;
- *   only the fallback image shows, for good.
+ * - `fallback`: a check failed, the scene failed to load, or the Visitor turned
+ *   on reduced motion; only the fallback image shows, for good.
  * - `loading`: every check passed; the scene is being fetched. Where a scene is
  *   expected, the plain sky shows from first paint (Backdrop.astro CSS).
  * - `ready`: the scene drew its first frame and now shows over the fallback.
@@ -41,13 +46,19 @@ export function readBackdropConditions(env: BackdropEnvironment): BackdropCondit
  */
 export type BackdropState = "fallback" | "loading" | "ready";
 
+/** A scene that has started. */
+export interface RunningScene {
+  /** Stops the scene for good and removes its canvas. */
+  dispose(): void;
+}
+
 /** A scene the island can show. */
 export interface Scene {
   /**
-   * Loads and starts the scene in `container`. Must import the scene's code
-   * dynamically, so it is fetched only after the decision passes.
+   * Fetches the scene's code and returns what starts it in a container. Must
+   * import the code dynamically, so it is fetched only after the decision passes.
    */
-  load(container: HTMLElement): Promise<void>;
+  load(): Promise<(container: HTMLElement) => RunningScene>;
 }
 
 /**
@@ -57,9 +68,9 @@ export interface Scene {
  */
 export function mapleScene(clearElement?: Element | null): Scene {
   return {
-    async load(container) {
+    async load() {
       const { startMapleScene } = await import("./maple/scene");
-      startMapleScene(container, { clearElement });
+      return (container) => startMapleScene(container, { clearElement });
     },
   };
 }
@@ -67,34 +78,51 @@ export function mapleScene(clearElement?: Element | null): Scene {
 /** The snow: falling snow on a 2D canvas (src/lib/snow/scene.ts), under ADR-0003. */
 export function snowScene(): Scene {
   return {
-    async load(container) {
+    async load() {
       const { startSnowScene } = await import("./snow/scene");
-      startSnowScene(container);
+      return startSnowScene;
     },
   };
 }
 
 /**
- * Runs the load decision for the Backdrop island in `container`, and loads
- * `scene` only if it passes. A scene that fails to load leaves the
- * fallback. Returns the state the island settled on.
+ * Runs the load decision for the Backdrop island in `container` once the page
+ * is `usable`, and loads `scene` only if it passes. A scene that fails to load
+ * leaves the fallback. Returns the state the island settled on.
+ *
+ * Reduced motion turned on at any time after this call stops the scene, or
+ * keeps it from starting, and shows the fallback at once. Turning it off again
+ * changes nothing until the page is reloaded.
  */
 export async function runBackdropIsland(
   container: HTMLElement,
-  conditions: BackdropConditions,
+  env: BackdropEnvironment,
   scene: Scene,
+  usable: Promise<void>,
 ): Promise<Exclude<BackdropState, "ready">> {
-  if (!shouldLoadBackdrop(conditions)) {
+  let running: RunningScene | undefined;
+  let stopped = false;
+  const showFallback = () => {
+    stopped = true;
+    running?.dispose();
     container.dataset.backdrop = "fallback";
-    return "fallback";
-  }
+    return "fallback" as const;
+  };
+  const reducedMotion = env.matchMedia(REDUCED_MOTION_QUERY);
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) showFallback();
+  });
+
+  await usable;
+  if (stopped || !shouldLoadBackdrop(readBackdropConditions(env))) return showFallback();
   container.dataset.backdrop = "loading";
   try {
-    await scene.load(container);
+    const start = await scene.load();
+    if (stopped) return "fallback";
+    running = start(container);
     return "loading";
   } catch {
-    container.dataset.backdrop = "fallback";
-    return "fallback";
+    return showFallback();
   }
 }
 

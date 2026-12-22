@@ -1,16 +1,13 @@
 import { Window } from "happy-dom";
 import { describe, expect, it, vi } from "vitest";
+import { backdropEnvironment } from "./__fixtures__/backdrop-environment";
 import {
   readBackdropConditions,
   runBackdropIsland,
   shouldLoadBackdrop,
   type BackdropConditions,
-  type BackdropEnvironment,
   type Scene,
 } from "./backdrop";
-
-/** A scene that loads with `load`. */
-const scene = (load: Scene["load"]): Scene => ({ load });
 
 /** Every check passes. */
 const allClear: BackdropConditions = { prefersReducedMotion: false, saveData: false };
@@ -28,61 +25,90 @@ describe("should the Backdrop load?", () => {
   });
 });
 
-function environment(overrides: {
-  reducedMotion?: boolean;
-  connection?: { saveData?: boolean };
-}): BackdropEnvironment {
-  return {
-    matchMedia: (query) => ({
-      matches: query === "(prefers-reduced-motion: reduce)" && (overrides.reducedMotion ?? false),
-    }),
-    navigator: { connection: overrides.connection },
-  };
-}
-
 describe("reading the conditions from the browser", () => {
   it("reads reduced motion and Save-Data", () => {
-    const c = readBackdropConditions(environment({ reducedMotion: true, connection: { saveData: true } }));
+    const c = readBackdropConditions(backdropEnvironment({ reducedMotion: true, connection: { saveData: true } }).env);
     expect(c).toEqual({ prefersReducedMotion: true, saveData: true });
   });
 
   it("treats a browser without the Network Information API as not saving data", () => {
-    expect(readBackdropConditions(environment({})).saveData).toBe(false);
+    expect(readBackdropConditions(backdropEnvironment().env).saveData).toBe(false);
   });
 });
 
 describe("Backdrop island", () => {
   const container = () => new Window().document.createElement("div") as unknown as HTMLElement;
+  const usable = Promise.resolve();
+  /** A scene that starts with `start`. */
+  const sceneWith = (start = vi.fn(() => ({ dispose: vi.fn() }))) => ({ load: vi.fn(async () => start), start });
 
   it("shows only the fallback, and loads no scene, when a check fails", async () => {
     const el = container();
-    const loadScene = vi.fn(async () => {});
+    const { env } = backdropEnvironment({ connection: { saveData: true } });
+    const scene = sceneWith();
 
-    expect(await runBackdropIsland(el, { ...allClear, saveData: true }, scene(loadScene))).toBe("fallback");
+    expect(await runBackdropIsland(el, env, scene, usable)).toBe("fallback");
     expect(el.dataset.backdrop).toBe("fallback");
-    expect(loadScene).not.toHaveBeenCalled();
+    expect(scene.load).not.toHaveBeenCalled();
   });
 
   it("loads the scene into the island when every check passes", async () => {
     const el = container();
-    const loadScene = vi.fn(async () => {});
+    const scene = sceneWith();
 
-    expect(await runBackdropIsland(el, allClear, scene(loadScene))).toBe("loading");
+    expect(await runBackdropIsland(el, backdropEnvironment().env, scene, usable)).toBe("loading");
     expect(el.dataset.backdrop).toBe("loading");
-    expect(loadScene).toHaveBeenCalledWith(el);
+    expect(scene.start).toHaveBeenCalledWith(el);
   });
 
   it("goes back to the fallback if the scene fails to load", async () => {
     const el = container();
-    const state = await runBackdropIsland(
-      el,
-      allClear,
-      scene(async () => {
+    const scene: Scene = {
+      load: async () => {
         throw new Error("chunk failed");
-      }),
-    );
+      },
+    };
+    const state = await runBackdropIsland(el, backdropEnvironment().env, scene, usable);
 
     expect(state).toBe("fallback");
     expect(el.dataset.backdrop).toBe("fallback");
+  });
+
+  describe("when reduced motion is turned on", () => {
+    it("before the page is usable: shows the fallback at once and never fetches the scene", async () => {
+      const el = container();
+      const { env, setReducedMotion } = backdropEnvironment();
+      const scene = sceneWith();
+      let pageIsUsable = () => {};
+      const settled = runBackdropIsland(el, env, scene, new Promise((resolve) => (pageIsUsable = resolve)));
+
+      setReducedMotion(true);
+      expect(el.dataset.backdrop).toBe("fallback");
+
+      setReducedMotion(false);
+      pageIsUsable();
+      expect(await settled).toBe("fallback");
+      expect(scene.load).not.toHaveBeenCalled();
+      expect(el.dataset.backdrop).toBe("fallback");
+    });
+
+    it("while the scene is being fetched: shows the fallback at once and never starts the scene", async () => {
+      const el = container();
+      const { env, setReducedMotion } = backdropEnvironment();
+      const { start } = sceneWith();
+      let fetched = () => {};
+      const load = vi.fn(() => new Promise<typeof start>((resolve) => (fetched = () => resolve(start))));
+      const settled = runBackdropIsland(el, env, { load }, usable);
+      await vi.waitFor(() => expect(load).toHaveBeenCalled());
+
+      setReducedMotion(true);
+      expect(el.dataset.backdrop).toBe("fallback");
+
+      setReducedMotion(false);
+      fetched();
+      expect(await settled).toBe("fallback");
+      expect(start).not.toHaveBeenCalled();
+      expect(el.dataset.backdrop).toBe("fallback");
+    });
   });
 });
