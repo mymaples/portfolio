@@ -17,31 +17,31 @@ Use a passkey or a security key as the second factor. If an account doesn't offe
 
 Store the recovery codes offline, such as on paper or in a password manager. Don't keep them in the email account they would help recover.
 
-- [ ] **Email account:** passkey or security key on; recovery codes stored offline; recovery phone and recovery email are ones you still control.
-- [ ] **GitHub:** Settings → **Password and authentication**. Add a passkey or a security key. Download the recovery codes from the same page.
-- [ ] **Cloudflare:** My Profile → **Authentication** → **Two-Factor Authentication**. Add a security key. Save the backup codes it shows.
-- [ ] **GoDaddy:** Account Settings → **Login & PIN** → **2-Step Verification**. Use a passkey or an authenticator app if it offers one. Save any backup codes.
+- [x] **Email account:** passkey or security key on; recovery codes stored offline; recovery phone and recovery email are ones you still control.
+- [x] **GitHub:** Settings → **Password and authentication**. Add a passkey or a security key. Download the recovery codes from the same page.
+- [x] **Cloudflare:** My Profile → **Authentication** → **Two-Factor Authentication**. Add a security key. Save the backup codes it shows.
+- [x] **GoDaddy:** Account Settings → **Login & PIN** → **2-Step Verification**. Use a passkey or an authenticator app if it offers one. Save any backup codes.
 
 ## 2. GitHub
 
-- [ ] **Protect `main`.** Repo `mymaples/portfolio` → Settings → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
+- [x] **Protect `main`.** Repo `mymaples/portfolio` → Settings → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
   - Name: `main`. Enforcement status: **Active**.
   - Target branches → **Add target** → **Include default branch**.
   - Rules: tick **Restrict deletions** and **Block force pushes**. Leave the others off, so ordinary pushes to `main` still deploy.
   - **Create**.
-- [ ] **SSH keys.** Settings → **SSH and GPG keys**. Remove any key you don't recognise. The key on the Windows PC is `~/.ssh/mymaples`; to match it, run `ssh-keygen -lf ~/.ssh/mymaples.pub` and compare the `SHA256:` fingerprint.
-- [ ] **Deploy keys.** Repo → Settings → **Deploy keys**. The site doesn't use any; remove any you find.
-- [ ] **Personal access tokens.** Settings → **Developer settings** → **Personal access tokens**, both **Fine-grained tokens** and **Tokens (classic)**. Delete any you don't use.
-- [ ] **Apps.** Settings → **Applications**.
+- [x] **SSH keys.** Settings → **SSH and GPG keys**. Remove any key you don't recognise. The key on the Windows PC is `~/.ssh/mymaples`; to match it, run `ssh-keygen -lf ~/.ssh/mymaples.pub` and compare the `SHA256:` fingerprint.
+- [x] **Deploy keys.** Repo → Settings → **Deploy keys**. The site doesn't use any; remove any you find.
+- [x] **Personal access tokens.** Settings → **Developer settings** → **Personal access tokens**, both **Fine-grained tokens** and **Tokens (classic)**. Delete any you don't use.
+- [x] **Apps.** Settings → **Applications**.
   - **Installed GitHub Apps**: Cloudflare's app should be there. Open **Configure** and set **Repository access** to **Only select repositories** → `mymaples/portfolio`. Uninstall any app you don't recognise.
   - **Authorized OAuth Apps** and **Authorized GitHub Apps**: revoke any you don't recognise or no longer use.
-- [ ] **Sessions and log.** Settings → **Sessions**: sign out any device you don't recognise. Skim Settings → **Security log** for sign-ins or changes you didn't make.
+- [x] **Sessions and log.** Settings → **Sessions**: sign out any device you don't recognise. Skim Settings → **Security log** for sign-ins or changes you didn't make.
 
 ## 3. Cloudflare
 
-- [ ] **Members.** Manage Account → **Members**. Only you should be listed. Remove anyone else.
-- [ ] **API tokens.** My Profile → **API Tokens**, and Manage Account → **Account API Tokens**. Delete tokens you don't recognise. Workers Builds may have made a token for the `portfolio` build: keep that one. If the **Global API Key** was ever pasted anywhere, select **Change** to replace it.
-- [ ] **The Worker builds from this repo only.** **Workers & Pages** → `portfolio` → **Settings** → **Build**:
+- [x] **Members.** Manage Account → **Members**. Only you should be listed. Remove anyone else.
+- [x] **API tokens.** My Profile → **API Tokens**, and Manage Account → **Account API Tokens**. Delete tokens you don't recognise. Workers Builds may have made a token for the `portfolio` build: keep that one. If the **Global API Key** was ever pasted anywhere, select **Change** to replace it.
+- [x] **The Worker builds from this repo only.** **Workers & Pages** → `portfolio` → **Settings** → **Build**:
   - Git repository: `mymaples/portfolio`.
   - Production branch: `main`.
   - Build command: `npm run build`, or `npm ci && npm run build` if you changed it as [Dependency audit](deploy-cloudflare-pages.md#dependency-audit) says. Keep the `npm ci` part if it is there. Deploy command: `npx wrangler deploy`.
@@ -50,9 +50,9 @@ Store the recovery codes offline, such as on paper or in a password manager. Don
 
 ## 4. Domain (GoDaddy)
 
-- [ ] **Transfer lock on.** Domain Portfolio → `mymaples.com` → **Domain Settings**. Set the **Transfer** lock (it may say **Domain lock**) to **On**. On means nobody can move the domain to another registrar without turning it off first. GoDaddy may ask for a code, and the change can take up to 90 minutes to show. It doesn't affect DNS, email or the site.
-- [ ] **Contact email.** Same page: the registrant email is one you read. Transfer and expiry notices go there.
-- [ ] **Auto-renew on.** A domain that lapses can be registered by someone else.
+- [x] **Transfer lock on.** Domain Portfolio → `mymaples.com` → **Domain Settings**. Set the **Transfer** lock (it may say **Domain lock**) to **On**. On means nobody can move the domain to another registrar without turning it off first. GoDaddy may ask for a code, and the change can take up to 90 minutes to show. It doesn't affect DNS, email or the site.
+- [x] **Contact email.** Same page: the registrant email is one you read. Transfer and expiry notices go there.
+- [x] **Auto-renew on.** A domain that lapses can be registered by someone else.
 
 ## 5. DNS: CAA records
 
@@ -70,7 +70,7 @@ Once a zone has any CAA record, Cloudflare adds records for every CA it uses, in
 
 CAA covers subdomains too. If another service ever needs a certificate for `mymaples.com` or a subdomain, add a CAA record for its CA first. Email (MX) isn't affected.
 
-- [ ] Three CAA records added, and the check below lists them.
+- [x] Three CAA records added, and the check below lists them.
 
 ## 6. DNS: DNSSEC
 
@@ -83,7 +83,7 @@ DNSSEC signs the DNS answers, so a resolver can tell when someone has forged the
 
 If you ever move the domain's nameservers away from Cloudflare, delete the DS record at GoDaddy first and wait a day before changing them.
 
-- [ ] DNSSEC enabled in Cloudflare, DS record added at GoDaddy, Cloudflare shows **Success**, and the check below shows a DS record.
+- [x] DNSSEC enabled in Cloudflare, DS record added at GoDaddy, Cloudflare shows **Success**, and the check below shows a DS record.
 
 ## Check from outside
 
@@ -96,7 +96,7 @@ curl -s https://api.github.com/repos/mymaples/portfolio/rules/branches/main
 # Section 4: status includes "client transfer prohibited" once the lock is on (today: only "active")
 curl -sL https://rdap.verisign.com/com/v1/domain/mymaples.com | grep -o '"status":\[[^]]*\]'
 
-# Section 5: lists letsencrypt.org, pki.goog, ssl.com and sectigo.com (issue and issuewild)
+# Section 5: lists letsencrypt.org, pki.goog and ssl.com, plus the CAs Cloudflare adds (on 2026-12-22: comodoca.com, which is Sectigo, and digicert.com), as issue and issuewild
 curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=mymaples.com&type=CAA'
 
 # Section 6: has an "Answer" with the DS record, and "AD":true (the answer was verified)
