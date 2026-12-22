@@ -92,6 +92,12 @@ The part of the Portfolio at `/scripts/`: every Case, with a page per Case. Its 
 
 _Avoid_: script library, blog
 
+## Case CTA
+
+The panel that ends every Case's page: "Have a similar problem?", with a link to the Contact page. The home page's own is the CTA.
+
+_Avoid_: banner, contact section
+
 ## Case card
 
 How a single Case is presented in the Case library: its Category, title, outcome (once written), summary and tags, linking to the Case's page.

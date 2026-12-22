@@ -45,7 +45,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 - `src/pages/info/index.astro` – the Info page: Articles newest first, each linking out in a new tab
 - `src/pages/contact/index.astro` – the Contact page: the email address from `profile.json` and the Profile links
 - `src/pages/404.astro` – shown for an unknown address (`not_found_handling` in `wrangler.jsonc`)
-- `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page), `[slug]/[file].ts` (Script download)
+- `src/pages/scripts/` – the Case library: `index.astro` (library home), `[slug]/index.astro` (Case page, ending in the Case CTA), `[slug]/[file].ts` (Script download)
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`). The build adds the Content Security Policy (`src/lib/csp.ts`) and the theme script (`src/integrations/csp.ts`)
 - `src/layouts/PageLayout.astro` – the frame of the Projects, Case library, Info and Contact pages: site nav, heading

@@ -47,7 +47,7 @@ describe("Case page", () => {
   it("draws the steps before the safety notes", async () => {
     const page = await renderCase({ howTo: ["Open `x`", "Restart"] });
 
-    expect(headings(page)).toEqual(["How to use it", "Before you run it", "The script"]);
+    expect(headings(page)).toEqual(["How to use it", "Before you run it", "The script", "Have a similar problem?"]);
     const steps = [...page.querySelectorAll("#how-to-use + * li")];
     expect(steps).toHaveLength(2);
     expect(steps[0].querySelector("code")?.textContent).toBe("x");
@@ -67,9 +67,18 @@ describe("Case page", () => {
   it("leaves the steps and credit out when they are not set", async () => {
     const page = await renderCase();
 
-    expect(headings(page)).toEqual(["Before you run it", "The script"]);
+    expect(headings(page)).toEqual(["Before you run it", "The script", "Have a similar problem?"]);
     expect(mainText(page)).not.toContain("I did not write it");
     expect(mainText(page)).not.toContain("This checks this file only");
+  });
+
+  it("ends by inviting the Visitor to the Contact page", async () => {
+    const page = await renderCase();
+
+    const last = page.querySelector("main article")?.lastElementChild;
+    expect(page.getElementById(last?.getAttribute("aria-labelledby") ?? "")?.textContent?.trim()).toBe("Have a similar problem?");
+    const links = [...(last?.querySelectorAll("a") ?? [])];
+    expect(links.map((a) => [a.textContent?.trim(), a.getAttribute("href")])).toEqual([["Contact me", "/contact/"]]);
   });
 
   it("may be listed by search engines, unless the Case says otherwise", async () => {
