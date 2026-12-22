@@ -35,6 +35,8 @@ A new advisory blocks every deploy, an urgent fix included, until the package is
 2. Update the package: `npm audit fix`, or install a newer version of the package that depends on it. Don't use `npm audit fix --force` without reading what it changes: it can install an older major version, as it would for `astro` in December 2026.
 3. Run `npm run build`, then push.
 
+If the fix is out but the package in between still asks for the old version, `overrides` in `package.json` can force the fixed one. There is one today, added on 2026-12-22: `svgo` (used by `astro`) gets `css-select` 7 and `css-what` 8.1, because `svgo` 4.1.0 still asks for `css-what` 7, which has three moderate advisories. Remove it once `svgo` itself asks for `css-what` 8.1 or newer: delete `overrides`, run `npm install`, then check that `npm audit` still finds nothing.
+
 If no fix exists yet and the advisory only touches a dev tool that doesn't end up in the built site, skip dev tools for one deploy. Don't do this when the package is `wrangler` or one it depends on: `wrangler` uploads the site. `npm ls <package>` shows which packages depend on it. `--omit=dev` also hides every other dev advisory, so run `npm audit` first and check that this is the only high or critical one.
 
 1. Change `audit` in `package.json` to `npm audit --audit-level=high --omit=dev`, and the expected value in `src/lib/package-scripts.test.ts` to match.
