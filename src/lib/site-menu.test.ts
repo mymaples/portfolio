@@ -69,6 +69,35 @@ describe("Site menu", () => {
     expect(hiddenCount()).toBe(0);
   });
 
+  // The link to this page loads nothing (lib/nav-press.ts cancels the click), so no new page takes the drawer away.
+  describe("when a link in it is clicked", () => {
+    const clickLink = (menu: HTMLElement, cancelled: boolean) => {
+      const link = menu.ownerDocument.createElement("a");
+      menu.append(link);
+      if (cancelled) link.addEventListener("click", (event) => event.preventDefault());
+      const { MouseEvent } = menu.ownerDocument.defaultView!;
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    };
+
+    it("closes the menu if the click stays on this page", () => {
+      const { menu, hiddenCount } = setup();
+      clickLink(menu, true);
+      expect(hiddenCount()).toBe(1);
+    });
+
+    it("leaves the menu open if the click loads a page", () => {
+      const { menu, hiddenCount } = setup();
+      clickLink(menu, false);
+      expect(hiddenCount()).toBe(0);
+    });
+
+    it("leaves a closed menu alone: the inline nav", () => {
+      const { menu, hiddenCount } = setup({ open: false });
+      clickLink(menu, true);
+      expect(hiddenCount()).toBe(0);
+    });
+  });
+
   it("does nothing where the browser has no Popover API", () => {
     const { document } = new Window();
     document.body.innerHTML = `<button data-menu-button></button><div id="site-menu"></div>`;

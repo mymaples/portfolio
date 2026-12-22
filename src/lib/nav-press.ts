@@ -5,6 +5,9 @@
 // cursor. The clicked link's href goes into sessionStorage; the new page marks
 // that link with PRESSED_ATTR (styled like hover) and clears the mark once
 // the cursor is seen anywhere else.
+//
+// The link to the page the Visitor is already on loads nothing: a reload would
+// flash the page and play its enter transition again.
 
 /** The `sessionStorage` key holding the href of the nav link just clicked. */
 export const NAV_PRESS_STORAGE_KEY = "site-nav:pressed";
@@ -52,6 +55,11 @@ function loadsHere(event: MouseEvent): boolean {
   return !(event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey);
 }
 
+/** Whether a link opens a web page in this tab, rather than a new tab, a download or the Visitor's mail app. */
+function opensPageHere(link: HTMLAnchorElement): boolean {
+  return /^https?:$/.test(link.protocol) && !link.target && !link.hasAttribute("download");
+}
+
 /** Wires the links and the theme toggle inside `nav`. */
 export function initNavPress(nav: Element, storage: Storage = sessionStorage): void {
   const links = [...nav.querySelectorAll<HTMLAnchorElement>(LINK_SELECTOR)];
@@ -61,9 +69,29 @@ export function initNavPress(nav: Element, storage: Storage = sessionStorage): v
   const pressed = links.find((a) => a.getAttribute("href") === pressedHref);
   if (pressed) holdPressed(pressed);
 
+  // Whether another page is on its way: any link on the page may have been clicked, not only the nav's.
+  // Not beforeunload: a mailto: link fires it too, and Safari on iOS never does.
+  let leaving = false;
+  const doc = nav.ownerDocument;
+  doc.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>(LINK_SELECTOR);
+    if (link && loadsHere(event) && opensPageHere(link)) leaving = true;
+  });
+  // Back can bring this page back as it was left, with its script still running.
+  doc.defaultView?.addEventListener("pageshow", (event) => {
+    if (event.persisted) leaving = false;
+  });
+
   for (const link of links) {
     link.addEventListener("click", (event) => {
-      if (loadsHere(event)) storage.setItem(NAV_PRESS_STORAGE_KEY, link.getAttribute("href") ?? "");
+      if (!loadsHere(event)) return;
+      // "page" only: on a Case's page Scripts is marked "true", and still leads up to the list.
+      // While another page is on its way, let the click through: it replaces that load, so the Visitor stays.
+      if (link.getAttribute("aria-current") === "page" && !leaving) {
+        event.preventDefault();
+        return;
+      }
+      storage.setItem(NAV_PRESS_STORAGE_KEY, link.getAttribute("href") ?? "");
     });
   }
   nav.querySelector("[data-theme-toggle]")?.addEventListener("click", (event) => {

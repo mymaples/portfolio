@@ -8,14 +8,19 @@ import { NAV_PRESS_STORAGE_KEY, initNavPress, navPressInitScript } from "./nav-p
  * script, before first paint) and `init` (the module script, after parsing).
  */
 function page(stored: string | null = null) {
-  const window = new Window();
+  const window = new Window({ url: "https://example.com/projects/" });
   const { document } = window;
   document.body.innerHTML = `
     <header data-site-nav>
       <a href="/">Home</a><a href="/projects/">Projects</a>
       <button data-theme-toggle>Theme</button>
     </header>
-    <main>Body</main>`;
+    <main>
+      <a href="/scripts/a-case/"><span>A Case</span></a>
+      <a href="mailto:someone@example.com">Email</a>
+      <a href="https://example.org/" target="_blank">Elsewhere</a>
+      <a href="/a-script.ps1" download>Download</a>
+    </main>`;
   const storage = window.sessionStorage as unknown as Storage;
   if (stored !== null) storage.setItem(NAV_PRESS_STORAGE_KEY, stored);
   const $ = (s: string) => document.querySelector(s)!;
@@ -92,6 +97,71 @@ describe("Nav press highlight", () => {
     expect(pressed("[data-theme-toggle]")).toBe(true);
     $("[data-theme-toggle]").dispatchEvent(new window.PointerEvent("pointerleave"));
     expect(pressed("[data-theme-toggle]")).toBe(false);
+  });
+});
+
+describe("A click on the link to this page", () => {
+  /** The nav with Projects marked `current`, as SiteNav.astro renders it on Projects ("page") or under it ("true"). */
+  const onPage = (current: "page" | "true") => {
+    const p = page();
+    p.$('a[href="/projects/"]').setAttribute("aria-current", current);
+    p.init();
+    return p;
+  };
+
+  // dispatchEvent returns false once a listener has cancelled the event.
+  it("doesn't load the page again", () => {
+    const { window, $ } = onPage("page");
+    expect(click(window, $('a[href="/projects/"]'))).toBe(false);
+  });
+
+  it("remembers nothing for the next page", () => {
+    const { window, storage, $ } = onPage("page");
+    click(window, $('a[href="/projects/"]'));
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBeNull();
+  });
+
+  it("still loads it while another page is on its way, so the Visitor can change their mind", () => {
+    const { window, storage, $ } = onPage("page");
+    click(window, $('a[href="/"]'));
+    expect(click(window, $('a[href="/projects/"]'))).toBe(true);
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBe("/projects/");
+  });
+
+  it("still loads it while a page opened from outside the nav is on its way", () => {
+    const { window, $ } = onPage("page");
+    click(window, $("main span"));
+    expect(click(window, $('a[href="/projects/"]'))).toBe(true);
+  });
+
+  it.each(["a[href^=mailto]", "a[target]", "a[download]"])("doesn't load it after a click on %s, which leaves this page open", (other) => {
+    const { window, $ } = onPage("page");
+    click(window, $(other));
+    expect(click(window, $('a[href="/projects/"]'))).toBe(false);
+  });
+
+  it("doesn't load it again once Back has brought this page back", () => {
+    const { window, $ } = onPage("page");
+    click(window, $("main span"));
+    window.dispatchEvent(Object.assign(new window.Event("pageshow"), { persisted: true }));
+    expect(click(window, $('a[href="/projects/"]'))).toBe(false);
+  });
+
+  it("still opens it elsewhere with a modifier key", () => {
+    const { window, $ } = onPage("page");
+    for (const key of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
+      expect(click(window, $('a[href="/projects/"]'), { [key]: true }), key).toBe(true);
+    }
+  });
+
+  it("leaves links to other pages alone", () => {
+    const { window, $ } = onPage("page");
+    expect(click(window, $('a[href="/"]'))).toBe(true);
+  });
+
+  it("still goes up to the section's page from a page under it", () => {
+    const { window, $ } = onPage("true");
+    expect(click(window, $('a[href="/projects/"]'))).toBe(true);
   });
 });
 
