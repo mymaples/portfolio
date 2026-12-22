@@ -271,8 +271,9 @@ export function startMapleScene(container: HTMLElement, options: MapleSceneOptio
     }
   };
   const resizeObserver = new ResizeObserver(() => {
+    // Resizing clears the canvas after this frame was drawn, so draw it again before it is painted.
     resize();
-    if (!loop.running) draw();
+    draw();
   });
   resizeObserver.observe(container);
 

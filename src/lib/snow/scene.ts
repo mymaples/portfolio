@@ -178,8 +178,9 @@ export function startSnowScene(container: HTMLElement): SnowScene {
     while (flakes.length < count) flakes.push(createFlake(area, Math.random));
   };
   const resizeObserver = new ResizeObserver(() => {
+    // Resizing clears the canvas after this frame was drawn, so draw it again before it is painted.
     resize();
-    if (!loop.running) draw();
+    draw();
   });
   resizeObserver.observe(container);
 
