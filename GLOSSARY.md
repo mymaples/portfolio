@@ -82,6 +82,8 @@ _Avoid_: stack, tags
 
 A real IT problem the Owner solved, with its Script. Its story is told as symptom, how it was tracked down and result; a Case may be published before its story is written, and then shows its Script and safety notes only. A Case is a folder of content: `case.json` and one Script.
 
+A Case may instead present a Third-party tool the Owner recommends, with numbered steps for using it.
+
 _Avoid_: ticket, example
 
 ## Case library
@@ -96,15 +98,21 @@ How a single Case is presented in the Case library: its Category, title, outcome
 
 ## Category
 
-The kind of IT problem a Case is about: Network, Printing, Windows Update or Login & accounts. Each Case has exactly one. The Case library offers filter chips by Category once its Cases span two or more.
+The kind of IT problem a Case is about: Network, Printing, Windows Update, Login & accounts, Diagnostics or Windows cleanup. Each Case has exactly one. The Case library offers filter chips by Category once its Cases span two or more.
 
 _Avoid_: topic, type
 
 ## Script
 
-The one `.ps1` or `.sh` file that belongs to a Case. A Visitor can read, copy and download it.
+The one `.ps1` or `.sh` file that belongs to a Case. A Visitor can read, copy and download it. In a Case about a Third-party tool, it holds that project's own command.
 
 _Avoid_: snippet, tool
+
+## Third-party tool
+
+A tool someone other than the Owner made, such as Win11Debloat, that a Case's Script downloads and opens. The Case's page names its author, links its source and says the Owner did not write it.
+
+_Avoid_: external tool, app
 
 ## Fingerprint
 

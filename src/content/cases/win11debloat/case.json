@@ -1,0 +1,39 @@
+{
+  "title": "Remove Windows 11 bloatware with Win11Debloat",
+  "category": "cleanup",
+  "summary": "Removes preinstalled apps, ads and tracking with one free, open-source tool. You choose what goes.",
+  "changesSystem": true,
+  "needsAdmin": true,
+  "platforms": ["Windows 10 / 11"],
+  "howTo": [
+    "Save your work and back up important files.",
+    "Open PowerShell, paste the command from “The script” below and press Enter.",
+    "Accept the administrator prompt. The Win11Debloat window opens.",
+    "Choose “Custom Mode”. Untick any app you want to keep, then pick your settings.",
+    "Keep both backup options ticked, select “Apply Changes”, then restart the PC."
+  ],
+  "thirdParty": {
+    "name": "Win11Debloat",
+    "author": "Raphire",
+    "url": "https://github.com/Raphire/Win11Debloat"
+  },
+  "does": [
+    "Removes the preinstalled apps you select",
+    "Turns off the telemetry, ads and suggestions you select",
+    "Can turn off Copilot and Recall",
+    "Offers a registry backup and a restore point before it changes anything"
+  ],
+  "neverDoes": [
+    "Change anything before you select “Apply Changes”",
+    "Stay installed: it deletes its files when you close it, except logs and backups",
+    "Bring removed apps back when you restore a backup"
+  ],
+  "tips": [
+    "The default selection also removes apps that many people use, such as Quick Assist, Sticky Notes, Microsoft Teams, Clipchamp and Spotify. Untick the ones you want to keep.",
+    "The command downloads the newest version from GitHub each time and runs it as administrator, so the code can change after this page was written. Run it only if you trust the project.",
+    "To undo settings, run the command again and choose “Restore backup” in the menu at the top right. This does not bring apps back: reinstall those from the Microsoft Store.",
+    "On a work or school PC, ask your IT team first."
+  ],
+  "order": 5,
+  "draft": true
+}
