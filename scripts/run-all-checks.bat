@@ -4,7 +4,8 @@ rem Runs the three read-only checks published at https://mymaples.com/scripts/
 rem Reports are saved in this folder. Add /noadmin to skip the administrator prompt.
 rem To use it on another PC, copy this whole folder. Keep it where other users cannot write:
 rem the checks run as administrator.
-rem In the Portfolio's folder, /refresh copies the published scripts here. It runs nothing.
+rem In the Portfolio's folder, /refresh copies the published scripts here,
+rem after it shows where they come from and you confirm. It runs nothing.
 
 rem Started from a 32-bit program, System32 is the 32-bit folder: Sysnative is the real one.
 set "SYS=%SystemRoot%\System32"
@@ -18,6 +19,8 @@ set "MISSING="
 set "OUTDATED="
 rem Started from PowerShell 7, Windows PowerShell would load the wrong modules and fail to read signatures.
 set "PSModulePath="
+rem A variable with this name would hide the real exit codes.
+set "ERRORLEVEL="
 
 rem The checks cannot save a report in a folder with [ in its path.
 if not "%HERE:[=%"=="%HERE%" goto badfolder
@@ -98,20 +101,40 @@ pause
 exit /b 2
 
 :refresh
+rem Show the path without the ..\ in it. A link to another folder is not followed.
+for %%I in ("%CASES%") do set "CASES=%%~fI"
+for %%S in (hardware-check error-and-apps-report suspicious-process-check) do call :findsource %%S
+if defined FAILED goto nosource
+echo This replaces the three scripts in "%HERE%"
+echo with copies of:
+for %%S in (hardware-check error-and-apps-report suspicious-process-check) do echo   "%CASES%\%%S\%%S.ps1"
+echo The checks run them as administrator: continue only if you trust that folder.
+rem Only Y gives 1. No answer at all gives 255.
+"%SYS%\choice.exe" /c YN /n /m "Copy them? [Y/N] "
+if not "%ERRORLEVEL%"=="1" goto cancelled
 for %%S in (hardware-check error-and-apps-report suspicious-process-check) do call :copyone %%S
 if defined FAILED exit /b 2
 echo The three scripts are now the published versions.
 exit /b 0
 
+:findsource
+if exist "%CASES%\%~1\%~1.ps1" exit /b 0
+echo FAILED: not found: "%CASES%\%~1\%~1.ps1"
+set "FAILED=1"
+exit /b 1
+
+:nosource
+echo Nothing was copied. /refresh works only in the Portfolio's folder.
+exit /b 2
+
+:cancelled
+echo Nothing was copied.
+exit /b 1
+
 :copyone
-if not exist "%CASES%\%~1\%~1.ps1" goto nosource
 copy /y "%CASES%\%~1\%~1.ps1" "%HERE%%~1.ps1" >nul
 if not errorlevel 1 exit /b 0
 echo FAILED: could not copy %~1.ps1
-set "FAILED=1"
-exit /b 1
-:nosource
-echo FAILED: published %~1.ps1 not found. /refresh works only in the Portfolio's folder.
 set "FAILED=1"
 exit /b 1
 
