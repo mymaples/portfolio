@@ -2,7 +2,9 @@
 setlocal DisableDelayedExpansion
 rem Runs the three read-only checks published at https://mymaples.com/scripts/
 rem Reports are saved in this folder. Add /noadmin to skip the administrator prompt.
-rem To use it on another PC, copy this whole folder.
+rem To use it on another PC, copy this whole folder. Keep it where other users cannot write:
+rem the checks run as administrator.
+rem In the Portfolio's folder, /refresh copies the published scripts here. It runs nothing.
 
 rem Started from a 32-bit program, System32 is the 32-bit folder: Sysnative is the real one.
 set "SYS=%SystemRoot%\System32"
@@ -18,6 +20,7 @@ set "PSModulePath="
 rem The checks cannot save a report in a folder with [ in its path.
 if not "%HERE:[=%"=="%HERE%" goto badfolder
 
+if /i "%~1"=="/refresh" goto refresh
 if /i "%~1"=="/noadmin" goto noadmin
 "%SYS%\fltmc.exe" >nul 2>&1
 if not errorlevel 1 goto admin
@@ -69,12 +72,30 @@ echo Folder: "%HERE%"
 pause
 exit /b 2
 
+:refresh
+for %%S in (hardware-check error-and-apps-report suspicious-process-check) do call :copyone %%S
+if defined FAILED exit /b 2
+echo The three scripts are now the published versions.
+exit /b 0
+
+:copyone
+if not exist "%CASES%\%~1\%~1.ps1" goto nosource
+copy /y "%CASES%\%~1\%~1.ps1" "%HERE%%~1.ps1" >nul
+if not errorlevel 1 exit /b 0
+echo FAILED: could not copy %~1.ps1
+set "FAILED=1"
+exit /b 1
+:nosource
+echo FAILED: published %~1.ps1 not found. /refresh works only in the Portfolio's folder.
+set "FAILED=1"
+exit /b 1
+
 :check
 echo [%~1/3] %~2...
-rem Inside the Portfolio's folder, always use the published version.
+rem Never run or copy code from outside this folder here: this part runs as administrator.
 if not exist "%CASES%\%~2\%~2.ps1" goto run
-copy /y "%CASES%\%~2\%~2.ps1" "%HERE%%~2.ps1" >nul
-if errorlevel 1 goto checkfailed
+"%SYS%\fc.exe" /b "%CASES%\%~2\%~2.ps1" "%HERE%%~2.ps1" >nul 2>&1
+if errorlevel 1 echo NOTE: not the same as the published version. To update: run-all-checks.bat /refresh
 :run
 if not exist "%HERE%%~2.ps1" goto checkfailed
 set "SCRIPT=%HERE%%~2.ps1"
