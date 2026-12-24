@@ -11,10 +11,6 @@ const profile = resolveProfile({
     name: "Ada Owner",
     headline: "Frontend developer",
     intro: ["Hello."],
-    cta: {
-      primary: { label: "View my projects", href: "/projects/" },
-      secondary: [{ profileLink: "github" }],
-    },
   },
   profileLinks: [
     { id: "github", label: "GitHub", url: "https://github.com/owner" },
@@ -36,14 +32,6 @@ async function render(component: Parameters<AstroContainer["renderToString"]>[0]
   document.body.innerHTML = html;
   return document;
 }
-
-const linkAttributes = (a: { textContent: string | null; getAttribute(name: string): string | null }) => ({
-  text: a.textContent?.trim(),
-  href: a.getAttribute("href"),
-  target: a.getAttribute("target"),
-  rel: a.getAttribute("rel"),
-  name: a.getAttribute("aria-label"),
-});
 
 /** The Personal background's own section, found by the heading that labels it. */
 const SECTION = 'section[aria-labelledby="personal-background-heading"]';
@@ -83,17 +71,16 @@ describe("Personal background", () => {
     expect(rule?.previousElementSibling?.hasAttribute("data-backdrop-clear")).toBe(true);
   });
 
-  it("brings in the Photo, then the intro, then the CTA", async () => {
+  it("brings in the Photo, then the intro", async () => {
     const page = await render(PersonalBackground, { profile: { ...profile, photo: samplePhoto as ImageMetadata } });
     const order = (selector: string) => page.querySelector(selector)?.getAttribute("style");
 
-    expect(page.querySelectorAll("[data-entrance='fade']")).toHaveLength(3);
+    expect(page.querySelectorAll("[data-entrance='fade']")).toHaveLength(2);
     expect(order("img[data-photo][data-entrance='fade']")).toContain("--item: 0");
     expect(order("div[data-entrance='fade']")).toBe("--item: 1");
-    expect(order("ul[data-entrance='fade']")).toBe("--item: 2");
   });
 
-  it("centres the Photo, name, headline and maple rule on phones, and keeps the intro and CTA on the left", async () => {
+  it("centres the Photo, name, headline and maple rule on phones, and keeps the intro on the left", async () => {
     const page = await render(PersonalBackground, { profile: { ...profile, photo: samplePhoto as ImageMetadata } });
     const classes = (selector: string) => page.querySelector(selector)?.getAttribute("class")?.split(/\s+/) ?? [];
 
@@ -108,7 +95,6 @@ describe("Personal background", () => {
       expect.arrayContaining(["mx-auto", "origin-center", "md:mx-0", "md:origin-left"]),
     );
     expect(classes("div[data-entrance='fade']")).not.toContain("text-center");
-    expect(classes("ul[data-entrance='fade']")).not.toContain("justify-center");
   });
 
   it("shows no Photo when the Owner has none", async () => {
@@ -123,7 +109,7 @@ describe("Personal background", () => {
 
     expect(photo?.getAttribute("alt")).toBe("");
     expect(photo?.compareDocumentPosition(page.querySelector("h1")!)).toBe(2); // DOCUMENT_POSITION_PRECEDING
-    expect(photo?.compareDocumentPosition(page.querySelector(`${SECTION} ul`)!)).toBe(2);
+    expect(photo?.compareDocumentPosition(page.querySelector(`${SECTION} div[data-entrance='fade']`)!)).toBe(2);
     expect(page.querySelector("[data-backdrop-clear] img[data-photo]")).toBeNull(); // the leaves avoid only the name and headline
   });
 
@@ -136,19 +122,13 @@ describe("Personal background", () => {
     expect(photo?.getAttribute("sizes")).toBe("(min-width: 64rem) 288px, (min-width: 48rem) 256px, 128px");
   });
 
-  it("ends in the CTA: Projects in the same tab, then the GitHub Profile link in a new tab", async () => {
+  it("ends with the intro: its only links are the menu's", async () => {
     const page = await render(PersonalBackground, { profile });
+    const links = [...page.querySelectorAll(`${SECTION} a`)];
 
-    expect([...page.querySelectorAll('[aria-label="Next steps"] a')].map(linkAttributes)).toEqual([
-      { text: "View my projects", href: "/projects/", target: null, rel: null, name: null },
-      {
-        text: "GitHub",
-        href: "https://github.com/owner",
-        target: "_blank",
-        rel: "noopener noreferrer",
-        name: "Ada Owner on GitHub (opens in a new tab)",
-      },
-    ]);
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.filter((link) => !link.closest("[data-site-nav]"))).toEqual([]);
+    expect(page.querySelector("div[data-entrance='fade']")?.nextElementSibling).toBeNull();
   });
 });
 

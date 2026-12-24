@@ -49,7 +49,7 @@ src/content/cases/<slug>/ ──► case-catalogue.ts ──► cases.ts (import
 - `src/content/cases/` – **the Cases the Owner edits**: one folder per Case, `case.json` plus one Script (see ADR 0002)
 - `src/layouts/BaseLayout.astro` – `<head>`, SEO/Open Graph tags (`page-meta.ts`). The build adds the Content Security Policy (`src/lib/csp.ts`) and the theme script (`src/integrations/csp.ts`)
 - `src/layouts/PageLayout.astro` – the frame of the Projects, Case library, Info and Contact pages: site nav, heading
-- `src/components/` – Nav (below 640px its links sit in the Site menu, a drawer; `src/lib/site-menu.ts`), PersonalBackground, ProjectCard, Backdrop and ContentLink (which handles links that open in a new tab)
+- `src/components/` – Nav (below 640px its links sit in the Site menu, a drawer; `src/lib/site-menu.ts`), PersonalBackground, ProjectCard and Backdrop
 - `src/lib/` – the pure logic above, with a `*.test.ts` file next to each module
 - `src/data/` – **the content the Owner edits** (`projects.json`, `profile.json`, `info.json`). Articles reach `info.json` through `.scratch/info/requests.md`
 - `src/assets/projects/` – project preview images, referenced by file name in `projects.json`

@@ -16,7 +16,7 @@ Anyone reading the Portfolio: a recruiter, a hiring manager, a fellow developer 
 
 ## Personal background
 
-The home page's content: who the Owner is, ending in the CTA. The nav's "Home" link leads to it from every page.
+The home page's content: who the Owner is. The nav's "Home" link leads to it from every page.
 
 _Avoid_: hero, intro, about section
 
@@ -28,7 +28,7 @@ _Avoid_: avatar, headshot, profile picture
 
 ## Entrance
 
-How the Personal background arrives when the home page loads: the name rises word by word, the headline follows, a short maple rule draws under them, then the Photo, intro and CTA fade in. With reduced motion there is none. The Backdrop's own fade-in is not part of it.
+How the Personal background arrives when the home page loads: the name rises word by word, the headline follows, a short maple rule draws under them, then the Photo and intro fade in. With reduced motion there is none. The Backdrop's own fade-in is not part of it.
 
 _Avoid_: intro animation, hero animation
 
@@ -48,13 +48,9 @@ _Avoid_: hero animation, background, canvas
 
 The static image shown in place of the Backdrop: when the Visitor prefers reduced motion or saves data, and when a scene fails to load. Phones get the scene, not the image. Where a scene is expected, a plain sky stands in while it loads.
 
-## CTA
-
-The call to action at the end of the Personal background. Its primary action takes the Visitor to the Projects page.
-
 ## Profile link
 
-A link to one of the Owner's profiles elsewhere, such as GitHub or LinkedIn. Each one is defined once; the CTA's secondary link refers to one by its id.
+A link to one of the Owner's profiles elsewhere, such as GitHub or LinkedIn. Each one is defined once; the Contact page shows them.
 
 _Avoid_: social link, contact
 
@@ -94,7 +90,7 @@ _Avoid_: script library, blog
 
 ## Case CTA
 
-The panel that ends every Case's page: "Have a similar problem?", with a link to the Contact page. The home page's own is the CTA.
+The panel that ends every Case's page: "Have a similar problem?", with a link to the Contact page.
 
 _Avoid_: banner, contact section
 

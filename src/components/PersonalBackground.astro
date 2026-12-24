@@ -3,7 +3,6 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import type { Profile } from "../lib/profile-content";
 import Backdrop from "./Backdrop.astro";
-import ContentLink from "./ContentLink.astro";
 import SiteNav from "./SiteNav.astro";
 
 interface Props {
@@ -11,7 +10,6 @@ interface Props {
 }
 
 const { profile } = Astro.props;
-const { primary, secondary } = profile.cta;
 // The Entrance raises the name word by word.
 const nameWords = profile.name.split(/\s+/).filter(Boolean);
 // The Photo's files: its sizes on screen, for 1x to 3x screens, but never larger than the original.
@@ -21,7 +19,7 @@ const photoWidths = [...new Set([128, 256, 288, 384, 576].map((width) => Math.mi
 
 <!--
   Full width, so the Backdrop covers the whole band from the top of the page
-  (behind the menu and theme toggle) to the end of the CTA. Content keeps the
+  (behind the menu and theme toggle) to the end of the intro. Content keeps the
   page's column.
 
   The site nav is the hero's top row. At least one screen tall on every
@@ -42,7 +40,7 @@ const photoWidths = [...new Set([128, 256, 288, 384, 576].map((width) => Math.mi
   <!--
     Two columns from md up: the text on the left, the Photo on the right.
     On phones they stack, the Photo first; the Photo, name, headline and maple
-    rule are centred, the intro and CTA stay on the left.
+    rule are centred, the intro stays on the left.
   -->
   <div
     class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-10 px-6 pt-8 pb-16 md:flex-row md:items-center md:justify-between md:gap-12"
@@ -59,24 +57,6 @@ const photoWidths = [...new Set([128, 256, 288, 384, 576].map((width) => Math.mi
       <div data-entrance="fade" style="--item: 1" class="mt-8 max-w-2xl space-y-4 text-fg-muted">
         {profile.intro.map((paragraph) => <p>{paragraph}</p>)}
       </div>
-      <ul data-entrance="fade" style="--item: 2" class="mt-10 flex flex-wrap gap-4" aria-label="Next steps">
-        <li>
-          <ContentLink
-            link={primary}
-            class="rounded-md bg-fg px-5 font-semibold text-page hover:bg-fg-soft"
-          />
-        </li>
-        {
-          secondary.map((link) => (
-            <li>
-              <ContentLink
-                link={link}
-                class="rounded-md border border-line-strong px-5 font-medium hover:border-fg-muted hover:bg-raised"
-              />
-            </li>
-          ))
-        }
-      </ul>
     </div>
     {
       /*
@@ -133,10 +113,10 @@ const photoWidths = [...new Set([128, 256, 288, 384, 576].map((width) => Math.mi
   /*
     The Entrance, "masked rise": each word of the name rises from behind an
     invisible line, the headline follows, the maple rule draws under them, and
-    the Photo, intro and CTA fade in. Tuned in playground/entrance/01-masked-rise.html:
+    the Photo and intro fade in. Tuned in playground/entrance/01-masked-rise.html:
     the times below are values for its controls, and --speed is its Speed. The
-    fades start early (200ms), while the name still rises, so the intro and
-    the CTA's links aren't left invisible for long.
+    fades start early (200ms), while the name still rises, so the intro
+    isn't left invisible for long.
 
     Every animation only fills backwards, so once it ends the element is back to
     its plain styles. With reduced motion nothing here applies and the
