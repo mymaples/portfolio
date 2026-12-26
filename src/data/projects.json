@@ -5,7 +5,8 @@
     "description": "A self-hosted onboarding portal: HR publishes PDFs, videos and quizzes, and new joiners work through a checklist. Files stay in a private bucket behind short-lived signed URLs.",
     "tech": ["Python", "Django", "PostgreSQL", "MinIO", "Tailwind CSS", "Docker"],
     "image": "onboard.png",
-    "order": 1
+    "order": 1,
+    "demoUrl": "https://mymaples.github.io/onboard/"
   },
   {
     "id": "daily-expenses",
