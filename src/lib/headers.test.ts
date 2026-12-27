@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { assetHeaderRules } from "./asset-headers";
 import { scriptHeaderRules } from "./script-headers";
 
 /*
@@ -8,14 +9,17 @@ import { scriptHeaderRules } from "./script-headers";
  * a comma (https://developers.cloudflare.com/workers/static-assets/headers/).
  */
 const SCRIPT = "/scripts/windows-update-reset/windows-update-reset.ps1";
+const ASSET = "/_astro/page.B1x2.css";
 
 interface Rule {
   pattern: string;
   headers: [name: string, value: string][];
 }
 
-/** The rules as deployed: `public/_headers`, then the rules the build adds for each Script. */
-const rules = parseRules(`${readFileSync("public/_headers", "utf8")}\n${scriptHeaderRules([SCRIPT])}`);
+/** The rules as deployed: `public/_headers`, then the rules the build adds for each Script and each built asset. */
+const rules = parseRules(
+  [readFileSync("public/_headers", "utf8"), scriptHeaderRules([SCRIPT]), assetHeaderRules([ASSET])].join("\n"),
+);
 
 function parseRules(text: string): Rule[] {
   const parsed: Rule[] = [];
@@ -62,7 +66,7 @@ describe("Response header rules", () => {
     ["the Info page", "/info/"],
     ["a Case page", "/scripts/windows-update-reset/"],
     ["a Script download", SCRIPT],
-    ["an /_astro/ file", "/_astro/page.B1x2.css"],
+    ["an /_astro/ file", ASSET],
     ["the favicon", "/favicon.svg"],
     ["an unknown address", "/no-such-page"],
   ])("gives %s the security headers", (_name, path) => {
@@ -89,8 +93,13 @@ describe("Response header rules", () => {
   });
 
   it("caches /_astro/ files for a year, and nothing else", () => {
-    expect(headersFor("/_astro/page.B1x2.css")["cache-control"]).toBe("public, max-age=31536000, immutable");
+    expect(headersFor(ASSET)["cache-control"]).toBe("public, max-age=31536000, immutable");
     expect(headersFor("/")).not.toHaveProperty("cache-control");
+  });
+
+  // During a deploy a page can ask for a file that isn't there. A browser that kept that 404 for a year would stay broken.
+  it("doesn't cache a missing /_astro/ file", () => {
+    expect(headersFor("/_astro/gone.C3d4.css")).not.toHaveProperty("cache-control");
   });
 
   it("keeps Script downloads out of search engines, and no page", () => {

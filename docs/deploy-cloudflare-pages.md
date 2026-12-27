@@ -11,7 +11,7 @@ The Portfolio is a static Astro build served from Cloudflare (a Worker with stat
 | Build command | `npm run build` (runs the dependency audit, `astro check`, the tests, then `astro build`; a failure in any of them stops the deploy) |
 | Dependency audit | `audit` in `package.json`; see [Dependency audit](#dependency-audit) |
 | Output directory | `dist` |
-| Long cache for content-hashed assets | `public/_headers` (`/_astro/*`) |
+| Long cache for content-hashed assets | `src/lib/asset-headers.ts`; see [Asset cache](#asset-cache) |
 | Security headers on every response | `public/_headers` (`/*`); see [Security headers](#security-headers) |
 | Content Security Policy in every page | `src/lib/csp.ts`; see [Content Security Policy](#content-security-policy) |
 | Worker name, static assets, 404 page, `workers.dev` off | `wrangler.jsonc` |
@@ -44,6 +44,12 @@ If no fix exists yet and the advisory only touches a dev tool that doesn't end u
 3. Change both back in the next commit.
 
 The audit also fails when it can't reach the npm registry. Then the build log shows an error from `npm audit` that names no advisory. This is on purpose: a check that passes whenever it can't run protects nothing. Wait and retry the deploy. If a fix can't wait, take `npm run audit && ` out of `build` for one deploy, mark the second test in `src/lib/package-scripts.test.ts` with `it.skip`, and undo both in the next commit.
+
+## Asset cache
+
+Every file under `/_astro/` has a hash of its content in its name, so browsers may keep it for a year. The `asset-headers` integration adds one `Cache-Control` rule per file to `dist/_headers`. A single `/_astro/*` rule would be shorter, but Cloudflare gives a rule's headers to a 404 as well. A Visitor whose page asked for a file in the middle of a deploy could then keep "not found" for a year. A path without a rule gets Cloudflare's default, which makes the browser check again each time.
+
+Cloudflare reads at most 100 rules and skips the rest. The build fails before that happens, and its log says how many rules there are.
 
 ## Security headers
 
