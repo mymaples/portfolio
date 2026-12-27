@@ -28,9 +28,9 @@ const showFilters = categories.length > 0;
       <p class="mt-12 text-fg-soft">New cases are on their way.</p>
     ) : (
       <>
-        {/* Hidden until the script shows it: without JS every card shows and there is nothing to filter. */}
+        {/* Waits, unseen, until the script makes it work. Without JS it isn't there: every card shows and there is nothing to filter. */}
         {showFilters && (
-          <div data-filter-bar hidden role="group" aria-label="Filter cases by problem type" class="mt-8">
+          <div data-filter-bar data-waiting role="group" aria-label="Filter cases by problem type" class="mt-8">
             <div class="flex flex-wrap gap-2">
               <button type="button" data-filter="all" aria-pressed="true" class="filter-chip">
                 All
@@ -57,6 +57,18 @@ const showFilters = categories.length > 0;
 </PageLayout>
 
 <style>
+  /*
+    While it waits for its script, the bar keeps its place, so the cards don't move down when it shows.
+    If the script never loads, the place stays empty: collapsing it later would move the cards after all.
+  */
+  [data-filter-bar][data-waiting] {
+    visibility: hidden;
+  }
+  @media (scripting: none) {
+    [data-filter-bar][data-waiting] {
+      display: none;
+    }
+  }
   .filter-chip {
     min-height: 44px;
     padding: 0 16px;
@@ -96,8 +108,8 @@ const showFilters = categories.length > 0;
   after another; later cards arrive with the page.
 
   The names are set only while the transition runs: a named element keeps the frosted
-  cards from blurring what is behind them. A hidden filter bar is not drawn, so it gets no
-  part, and the count and cards move up its slot (--case-enter-filters).
+  cards from blurring what is behind them. With no filter bar, or no JavaScript to show it,
+  the count and cards move up its slot (--case-enter-filters).
 -->
 <style is:global>
   :root:active-view-transition-type(page-enter) [data-page-heading]:has(~ [data-case-library-intro]) { view-transition-name: case-heading; }
@@ -122,8 +134,13 @@ const showFilters = categories.length > 0;
     animation: case-library-fade-in 200ms ease-out both;
   }
 
-  :root:has([data-filter-bar]:not([hidden])) {
+  :root:has([data-filter-bar]) {
     --case-enter-filters: 60ms;
+  }
+  @media (scripting: none) {
+    :root:has([data-filter-bar][data-waiting]) {
+      --case-enter-filters: 0ms;
+    }
   }
   :root:active-view-transition-type(page-enter)::view-transition-new(case-heading),
   :root:active-view-transition-type(page-enter)::view-transition-new(case-intro),
@@ -137,7 +154,7 @@ const showFilters = categories.length > 0;
   :root:active-view-transition-type(page-enter)::view-transition-new(case-card-6) {
     animation: case-library-rise 320ms cubic-bezier(0.2, 0, 0, 1) both;
   }
-  /* 60ms apart from 80ms; the count and cards one slot later when the filter chips show. */
+  /* 60ms apart from 80ms; the count and cards one slot later when the page has filter chips. */
   :root:active-view-transition-type(page-enter)::view-transition-new(case-heading) { animation-delay: 80ms; }
   :root:active-view-transition-type(page-enter)::view-transition-new(case-intro) { animation-delay: 140ms; }
   :root:active-view-transition-type(page-enter)::view-transition-new(case-filters) { animation-delay: 200ms; }

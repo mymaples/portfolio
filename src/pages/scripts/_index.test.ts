@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { Window } from "happy-dom";
 import { describe, expect, it } from "vitest";
@@ -44,6 +45,22 @@ describe("Case library", () => {
 
     expect(description).not.toBe("");
     expect(description.length).toBeLessThanOrEqual(MAX_SEO_DESCRIPTION_LENGTH);
+  });
+
+  // With larger text, "Troubleshooting" is wider than a phone, and the page scrolled sideways.
+  it("breaks its heading when a word is wider than the screen", async () => {
+    expect((await renderPage()).querySelector("h1")?.classList.contains("break-words")).toBe(true);
+  });
+
+  // Shown late, the bar would push the cards down after first paint.
+  it("keeps the filter bar's place until its script runs, and gives it none without JavaScript", async () => {
+    const bar = (await renderPage()).querySelector("[data-filter-bar]");
+    expect(bar?.hasAttribute("data-waiting")).toBe(true);
+    expect(bar?.hasAttribute("hidden")).toBe(false);
+
+    const source = readFileSync(new URL("./index.astro", import.meta.url), "utf8");
+    expect(source).toMatch(/\[data-filter-bar\]\[data-waiting\] \{\s*visibility: hidden;\s*\}/);
+    expect(source).toMatch(/@media \(scripting: none\) \{\s*\[data-filter-bar\]\[data-waiting\] \{\s*display: none;\s*\}/);
   });
 
   // Never run or tested; the Owner chose on 2026-12-22 to keep it out until it is.

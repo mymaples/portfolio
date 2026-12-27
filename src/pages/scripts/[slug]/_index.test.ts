@@ -53,6 +53,11 @@ describe("Case page", () => {
     expect(steps[0].querySelector("code")?.textContent).toBe("x");
   });
 
+  // A Case can be named after a tool: with larger text, "Win11Debloat" is wider than a phone.
+  it("breaks its heading when a word is wider than the screen", async () => {
+    expect((await renderCase()).querySelector("h1")?.classList.contains("break-words")).toBe(true);
+  });
+
   it("credits a third-party tool, even with no tips", async () => {
     const page = await renderCase({ thirdParty: TOOL });
 

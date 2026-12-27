@@ -23,7 +23,8 @@ const { heading, title, description, noindex = false } = Astro.props;
   <SiteNav />
   <main class="mx-auto max-w-5xl px-6 pt-12 pb-24">
     <!-- data-page-heading: a page's own styles can find its heading, as Projects does for its enter transition. -->
-    <h1 data-page-heading class="text-4xl font-bold tracking-tight text-balance sm:text-5xl">{heading}</h1>
+    <!-- break-words: with larger text, a long word in it would make a phone scroll sideways. -->
+    <h1 data-page-heading class="text-4xl font-bold tracking-tight text-balance break-words sm:text-5xl">{heading}</h1>
     <slot />
   </main>
 </BaseLayout>

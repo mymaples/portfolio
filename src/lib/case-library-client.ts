@@ -5,14 +5,15 @@ export function caseCountText(shown: number, filtered: boolean): string {
 }
 
 /**
- * Reveals the filter bar and makes its `button[data-filter]` chips filter the
- * `cards` by their `data-category` ("all" matches every card). Updates
- * `aria-pressed` on the chips and the text of `count`. One click listener on
- * the bar; text is written with textContent only.
+ * Shows the filter bar, which waits unseen in its place until now, and makes
+ * its `button[data-filter]` chips filter the `cards` by their `data-category`
+ * ("all" matches every card). Updates `aria-pressed` on the chips and the text
+ * of `count`. One click listener on the bar; text is written with textContent
+ * only.
  */
 export function setUpFilters(bar: HTMLElement, cards: HTMLElement[], count: HTMLElement | null): void {
   const chips = Array.from(bar.querySelectorAll<HTMLButtonElement>("button[data-filter]"));
-  bar.hidden = false;
+  bar.removeAttribute("data-waiting");
 
   bar.addEventListener("click", (event) => {
     const target = event.target as Element | null;

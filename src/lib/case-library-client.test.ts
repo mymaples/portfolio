@@ -6,7 +6,7 @@ function filterFixture() {
   const window = new Window();
   const document = window.document;
   document.body.innerHTML = `
-    <div data-filter-bar hidden role="group">
+    <div data-filter-bar data-waiting role="group">
       <button type="button" data-filter="all" aria-pressed="true">All</button>
       <button type="button" data-filter="network" aria-pressed="false">Network</button>
       <button type="button" data-filter="updates" aria-pressed="false">Updates</button>
@@ -37,10 +37,10 @@ describe("caseCountText", () => {
 });
 
 describe("setUpFilters", () => {
-  it("unhides the bar", () => {
+  it("shows the bar once its chips work", () => {
     const { bar, cards, count } = filterFixture();
     setUpFilters(bar, cards, count);
-    expect(bar.hasAttribute("hidden")).toBe(false);
+    expect(bar.hasAttribute("data-waiting")).toBe(false);
   });
 
   it("filters to the clicked category", () => {
