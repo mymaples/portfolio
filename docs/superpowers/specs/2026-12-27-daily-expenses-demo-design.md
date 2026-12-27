@@ -1,6 +1,6 @@
 # Daily Expenses demo on the Portfolio: design
 
-Date: 2026-12-27. Status: built and approved by the Owner; not published yet.
+Date: 2026-12-27. Status: the demo is online, and the Daily Expenses card links to it.
 
 ## Goal
 
@@ -33,8 +33,8 @@ The Portfolio's security policy, build and other cards don't change. The real ap
 
 ## Going live
 
-1. Push `daily-expenses` and check the demo at its public address.
-2. Then push the Portfolio, so the button never leads to a missing page.
+1. Push `daily-expenses` and check the demo at its public address. Done on 2026-12-27.
+2. Then push the Portfolio, so the button never leads to a missing page. Done on 2026-12-27.
 3. Check the button on the live Projects page.
 
 ## Updating the demo later
