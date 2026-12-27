@@ -1,4 +1,5 @@
 import { currentTheme, savedTheme, THEME_SWITCHING_ATTR, toggleTheme, type Theme } from "./theme";
+import { THEME_REVEAL_EVENT, type ThemeReveal } from "./transition-click";
 
 /** Matches the colour transitions in global.css ([data-theme-switching]). */
 const DURATION_MS = 600;
@@ -97,9 +98,12 @@ export function switchThemeFrom(origin: Element): Theme {
 
   let stopSky: () => void = () => {};
   let transition: ViewTransition | undefined;
+  let circle: Animation | undefined;
   let timer: number | undefined;
   finishSwitch = () => {
     window.clearTimeout(timer);
+    // Before the transition: Chromium 159 can crash the page when a transition ends with this still running.
+    circle?.cancel();
     transition?.skipTransition();
     stopSky();
     root.removeAttribute(THEME_SWITCHING_ATTR);
@@ -121,11 +125,17 @@ export function switchThemeFrom(origin: Element): Theme {
     // Skipping a transition still runs this: after a restore it would undo the restored theme.
     if (restores === restoresAtClick) toggleTheme(root, storage);
   });
+  const done = () => {
+    if (finishSwitch === finish) finish();
+  };
+  // Meanwhile the browser finds no button under the cursor: lets a second click through.
+  const detail: ThemeReveal = { finished: transition.finished, skipTransition: done };
+  window.dispatchEvent(new window.CustomEvent(THEME_REVEAL_EVENT, { detail }));
   transition.ready
     .then(() => {
       if (finishSwitch !== finish) return;
       const viewport = { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-      root.animate(circleFrom(origin, viewport), {
+      circle = root.animate(circleFrom(origin, viewport), {
         duration: DURATION_MS,
         easing: EASING,
         pseudoElement: "::view-transition-new(root)",
@@ -134,9 +144,6 @@ export function switchThemeFrom(origin: Element): Theme {
     .catch(() => {
       // Skipped (e.g. a second click): the theme still changed.
     });
-  const done = () => {
-    if (finishSwitch === finish) finish();
-  };
   transition.finished.then(done, done);
   return next;
 }

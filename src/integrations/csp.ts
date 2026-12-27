@@ -8,7 +8,7 @@ import { transitionClickInitScript } from "../lib/transition-click";
 
 /**
  * Puts the scripts that must run before first paint in every page's `<head>`:
- * the theme, and clicks during a page transition. They aren't in
+ * the theme, and clicks during a View Transition. They aren't in
  * BaseLayout.astro because Astro writes the policy at the end of `<head>`, and
  * a policy doesn't cover a script before it. A script injected here comes
  * after the policy, still before first paint, and Astro hashes it.
