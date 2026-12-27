@@ -25,8 +25,11 @@ const links = navLinks().map((link) => {
     the right, so the links sit in the centre of the page. Below sm the five
     links don't fit beside the toggle on a 320px screen, so they sit in the
     site menu: a drawer that the Menu button on the left opens.
+    The side padding is the page's own (PageLayout.astro). The icon buttons'
+    negative margins hang the empty space around each icon into it, so what a
+    Visitor sees of the icon starts where the page's content does.
   -->
-  <div class="nav-row mx-auto grid h-16 max-w-5xl grid-cols-[auto_1fr_auto] items-center gap-2 px-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6">
+  <div class="nav-row mx-auto grid h-16 max-w-5xl grid-cols-[auto_1fr_auto] items-center gap-2 px-6 sm:grid-cols-[1fr_auto_1fr]">
     <!--
       popovertarget opens and closes the drawer with no script; Esc and a tap
       outside close it too. lib/site-menu.ts keeps aria-expanded in step.
@@ -37,7 +40,7 @@ const links = navLinks().map((link) => {
       popovertarget="site-menu"
       aria-controls="site-menu"
       aria-expanded="false"
-      class="menu-button -ml-2 inline-flex size-11 items-center justify-center rounded-md text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg sm:hidden"
+      class="menu-button -ml-3.5 inline-flex size-11 items-center justify-center rounded-md text-fg-soft hover:bg-raised/70 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg sm:hidden"
     >
       <span class="sr-only">Menu</span>
       <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -64,11 +67,13 @@ const links = navLinks().map((link) => {
       </div>
       <nav aria-label="Site">
         <!--
-          From sm up, equal columns: each takes the widest label's width (Projects),
-          so every link is the same size. The Owner chose this in the
-          prototype/nav-equal-width playground.
+          From sm up, each link is as wide as its word, so the gaps between the
+          words are all the same. The hover background is the link's ::after,
+          one size for every link: 84px, the widest word (Projects) and 12px or
+          so each side. It is part of the link, so it takes clicks too. The Owner
+          chose this in the prototype/nav-gap playground.
         -->
-        <ul class="flex flex-col sm:grid sm:grid-flow-col sm:auto-cols-fr sm:items-center sm:gap-2">
+        <ul class="flex flex-col sm:flex-row sm:items-center sm:gap-12">
           {
             links.map((link) => (
               <li>
@@ -76,7 +81,7 @@ const links = navLinks().map((link) => {
                 <a
                   href={link.href}
                   aria-current={link.current}
-                  class="relative flex min-h-12 items-center rounded-md px-3 text-lg font-medium sm:justify-center sm:min-h-11 sm:text-base text-fg-soft hover:bg-raised/70 hover:text-fg data-[pressed]:bg-raised/70 data-[pressed]:text-fg aria-[current]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg before:absolute before:inset-y-3 before:left-0 before:hidden before:w-[3px] before:rounded-full before:bg-accent aria-[current]:before:block sm:aria-[current]:before:hidden"
+                  class="relative isolate flex min-h-12 items-center rounded-md px-3 text-lg font-medium sm:min-h-11 sm:px-0 sm:text-base text-fg-soft hover:text-fg data-[pressed]:text-fg aria-[current]:text-fg max-sm:hover:bg-raised/70 max-sm:data-[pressed]:bg-raised/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg sm:focus-visible:outline-none sm:after:absolute sm:after:inset-y-0 sm:after:left-1/2 sm:after:-z-10 sm:after:w-21 sm:after:-translate-x-1/2 sm:after:rounded-md sm:hover:after:bg-raised/70 sm:data-[pressed]:after:bg-raised/70 sm:focus-visible:after:outline-2 sm:focus-visible:after:outline-offset-2 sm:focus-visible:after:outline-fg before:absolute before:inset-y-3 before:left-0 before:hidden before:w-[3px] before:rounded-full before:bg-accent aria-[current]:before:block sm:aria-[current]:before:hidden"
                 >
                   {link.label}
                 </a>
@@ -94,7 +99,7 @@ const links = navLinks().map((link) => {
     <button
       type="button"
       data-theme-toggle
-      class="col-start-3 -mr-2 inline-flex size-11 justify-self-end shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-raised/70 hover:text-fg data-[pressed]:bg-raised/70 data-[pressed]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+      class="col-start-3 -mr-3 inline-flex size-11 justify-self-end shrink-0 items-center justify-center rounded-md text-fg-soft hover:bg-raised/70 hover:text-fg data-[pressed]:bg-raised/70 data-[pressed]:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
     >
       <span class="sr-only light:hidden">Switch to light theme</span>
       <span class="sr-only dark:hidden">Switch to dark theme</span>

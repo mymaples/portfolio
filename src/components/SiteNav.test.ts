@@ -98,19 +98,50 @@ describe("Site nav", () => {
     expect(menu?.querySelectorAll('nav[aria-label="Site"] a')).toHaveLength(5);
   });
 
-  // The Owner chose this in the prototype/nav-equal-width playground: equal columns take the widest label, Projects.
-  it("from sm up, makes every link as wide as the widest one, its label centred", async () => {
+  // The Owner chose these three in the prototype/nav-gap playground (option D).
+  it("from sm up, leaves the same gap between every two words", async () => {
     const page = await render();
 
-    const list = page.querySelector('nav[aria-label="Site"] ul');
-    expect(list?.getAttribute("class")).toMatch(/\bsm:grid\b/);
-    expect(list?.getAttribute("class")).toMatch(/\bsm:grid-flow-col\b/);
-    expect(list?.getAttribute("class")).toMatch(/\bsm:auto-cols-fr\b/);
+    const list = page.querySelector('nav[aria-label="Site"] ul')?.getAttribute("class")?.split(" ");
+    expect(list).toEqual(expect.arrayContaining(["sm:flex-row", "sm:gap-12"]));
+    // Equal columns would centre each word in the widest one's width: uneven gaps between the words.
+    expect(list?.filter((name) => /^sm:(grid|auto-cols)/.test(name))).toEqual([]);
+
+    // Any padding would add to the gap, so from sm up each link is as wide as its word.
+    for (const link of page.querySelectorAll('nav[aria-label="Site"] a')) {
+      expect(link.getAttribute("class")?.split(" ")).toContain("sm:px-0");
+    }
+  });
+
+  it("from sm up, shows the same-size background behind every link, however short its word", async () => {
+    const page = await render();
 
     for (const link of page.querySelectorAll('nav[aria-label="Site"] a')) {
-      expect(link.getAttribute("class")).toMatch(/\bsm:justify-center\b/);
-      expect(link.getAttribute("class")).not.toMatch(/\bsm:inline-flex\b/);
+      const classes = link.getAttribute("class")?.split(" ");
+      expect(classes).toEqual(
+        expect.arrayContaining(["sm:after:w-21", "sm:hover:after:bg-raised/70", "sm:data-[pressed]:after:bg-raised/70"]),
+      );
+      // The link's own background is as wide as its word, so only the drawer uses it.
+      expect(classes?.filter((name) => /(^|:)bg-/.test(name) && !name.includes("after:") && !name.includes("before:"))).toEqual([
+        "max-sm:hover:bg-raised/70",
+        "max-sm:data-[pressed]:bg-raised/70",
+      ]);
     }
+  });
+
+  it("sits its icons on the same side margin as the page's content", async () => {
+    const page = await render();
+    const paddings = (classes = "") => classes.split(" ").filter((name) => /(^|:)p[xlr]-/.test(name));
+
+    const layout = readFileSync(new URL("../layouts/PageLayout.astro", import.meta.url), "utf8");
+    const content = paddings(layout.match(/<main class="([^"]*)"/)?.[1]);
+    expect(content).toEqual(["px-6"]);
+    expect(paddings(page.querySelector(".nav-row")?.getAttribute("class") ?? "")).toEqual(content);
+
+    // Each 44px button hangs into the margin by the space around its 20px icon (12px),
+    // and the Menu button by 2px more, as its lines start further inside the icon.
+    expect(page.querySelector("[data-theme-toggle]")?.getAttribute("class")?.split(" ")).toContain("-mr-3");
+    expect(page.querySelector("[data-menu-button]")?.getAttribute("class")?.split(" ")).toContain("-ml-3.5");
   });
 
   it("has a close button inside the menu", async () => {
