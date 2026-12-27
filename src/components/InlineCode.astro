@@ -1,5 +1,5 @@
 ---
-import { splitInlineCode } from "../lib/inline-code";
+import { splitInlineCode, splitLongNames } from "../lib/inline-code";
 
 interface Props {
   /** Text in which `backtick pairs` mark code. */
@@ -14,7 +14,10 @@ const parts = splitInlineCode(Astro.props.text);
     part.code ? (
       <code class="rounded bg-code px-1.5 py-0.5 font-mono text-[0.875em] break-words text-code-fg">{part.text}</code>
     ) : (
-      part.text
+      // inline-block: a long name moves to its own line first, and breaks only when it doesn't fit there either.
+      splitLongNames(part.text).map((piece) =>
+        typeof piece === "string" ? piece : <span class="inline-block">{piece.map((word, index) => (index === 0 ? word : <><wbr />{word}</>))}</span>,
+      )
     ),
   )
 }

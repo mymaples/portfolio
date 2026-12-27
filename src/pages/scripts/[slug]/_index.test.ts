@@ -58,6 +58,18 @@ describe("Case page", () => {
     expect((await renderCase()).querySelector("h1")?.classList.contains("break-words")).toBe(true);
   });
 
+  // With larger text, "SoftwareDistribution" is wider than a small phone. An inline block moves to
+  // its own line first, and breaks at the <wbr> only when it doesn't fit there either.
+  it("lets a long name in the safety notes break between its words", async () => {
+    const page = await renderCase({ does: ["Renames the SoftwareDistribution folder"] });
+
+    const note = page.querySelector("#before-you-run + * li > span");
+    expect(note?.textContent?.trim()).toBe("Renames the SoftwareDistribution folder");
+    const name = note?.querySelector("span");
+    expect(name?.innerHTML).toBe("Software<wbr>Distribution");
+    expect(name?.classList.contains("inline-block")).toBe(true);
+  });
+
   it("credits a third-party tool, even with no tips", async () => {
     const page = await renderCase({ thirdParty: TOOL });
 
