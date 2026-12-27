@@ -28,7 +28,7 @@ const meta = pageMeta({ site: Astro.site, pathname: Astro.url.pathname, title, d
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
     {meta.tags.map((tag) => <meta {...tag} />)}
-    <!-- Astro adds the Content Security Policy here, then the theme script (src/integrations/csp.ts). -->
+    <!-- Astro adds the Content Security Policy here, then the scripts that run before first paint (src/integrations/csp.ts). -->
   </head>
   <body class="bg-page text-fg antialiased">
     <slot />
