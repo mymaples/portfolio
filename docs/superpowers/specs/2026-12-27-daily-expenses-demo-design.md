@@ -14,7 +14,7 @@ Before this, the button opened the Owner's real app. Its sign-ups are off, so a 
 2. The button opens `https://mymaples.github.io/daily-expenses/demo/` in a new tab.
 3. The app's Add screen, already filled with sample spending. There is no start screen.
 4. A line at the top, "Demo with sample data. Changes stay in this tab.", with a **Reset** button.
-5. Everything works except the password and signing out, which need a real account and are hidden. Changes survive a reload and are gone when the tab is closed.
+5. Everything works except the password and signing out, which need a real account, and the CSV backup, which the Owner took out of the demo on 2026-12-27. All three are hidden. Changes survive a reload and are gone when the tab is closed.
 
 ## How the demo is built
 
