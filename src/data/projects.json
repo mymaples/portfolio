@@ -15,7 +15,7 @@
     "tech": ["HTML", "CSS", "JavaScript", "Supabase", "PWA"],
     "image": "daily-expenses.png",
     "order": 2,
-    "demoUrl": "https://mymaples.github.io/daily-expenses/"
+    "demoUrl": "https://mymaples.github.io/daily-expenses/demo/"
   },
   {
     "id": "calculator",

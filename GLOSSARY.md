@@ -56,7 +56,7 @@ _Avoid_: social link, contact
 
 ## Project
 
-A piece of software the Owner built, shown on the Portfolio. A Project links to its running deployment when it has one.
+A piece of software the Owner built, shown on the Portfolio. A Project links to its running deployment, or to a demo of it with sample data, when it has one.
 
 ## Project card
 
@@ -64,7 +64,7 @@ How a single Project is presented on the Projects page (`/projects/`): its previ
 
 ## Action
 
-The link on a Project card that leaves the Portfolio: **Live demo**, the running deployment. A Project with no deployment has no Action. Project cards never link to source code; the Owner's GitHub is a Profile link.
+The link on a Project card that leaves the Portfolio: **Live demo**, the running deployment, or a demo of it with sample data when the real one needs an account. A Project with neither has no Action. Project cards never link to source code; the Owner's GitHub is a Profile link.
 
 _Avoid_: button (when you mean the concept rather than the widget)
 
