@@ -34,5 +34,14 @@
     "image": "four-am-bread.webp",
     "order": 4,
     "demoUrl": "https://bread.mymaples.com/"
+  },
+  {
+    "id": "cursor-corgi",
+    "title": "Cursor Corgi",
+    "description": "A small 3D corgi that chases your cursor, fetches a ball and naps when left alone. Name it, pick a collar and send it to a friend as a link. Every frame is drawn by a WebGL shader.",
+    "tech": ["TypeScript", "WebGL 2", "GLSL", "Vite", "Vitest"],
+    "image": "cursor-corgi.png",
+    "order": 5,
+    "demoUrl": "https://mymaples.github.io/cursor_animation/"
   }
 ]
