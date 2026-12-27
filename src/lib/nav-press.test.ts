@@ -100,6 +100,142 @@ describe("Nav press highlight", () => {
   });
 });
 
+describe("The highlight while a page transition plays", () => {
+  /**
+   * Until the transition ends, the browser finds only `<html>` under the
+   * cursor. Home sits at 100–140px and Projects at 190–250px, each with an 84px
+   * hover background; the theme toggle at 900–944px. All are 44px high.
+   */
+  const playing = (stored: string | null = null) => {
+    const p = page(stored);
+    const place = (selector: string, left: number, right: number) =>
+      Object.assign(p.$(selector), {
+        getBoundingClientRect: () => ({ left, right, top: 10, bottom: 54, width: right - left, height: 44 }),
+      });
+    place('a[href="/"]', 100, 140);
+    place('a[href="/projects/"]', 190, 250);
+    place("[data-theme-toggle]", 900, 944);
+    const computed = p.window.getComputedStyle.bind(p.window);
+    p.window.getComputedStyle = ((el: never, pseudo?: string) =>
+      pseudo === "::after" ? { width: (el as Element).localName === "a" ? "84px" : "auto" } : computed(el)) as never;
+    p.init();
+    const moveTo = (clientX: number, clientY = 32, pointerType = "mouse") =>
+      p.document.documentElement.dispatchEvent(
+        new p.window.PointerEvent("pointermove", { bubbles: true, clientX, clientY, pointerType }),
+      );
+    const lit = () => [...p.document.querySelectorAll("[data-pressed]")].map((el) => el.textContent);
+    return { ...p, moveTo, lit };
+  };
+
+  it("follows the cursor from link to link", () => {
+    const { moveTo, lit } = playing("/projects/");
+    moveTo(120);
+    expect(lit()).toEqual(["Home"]);
+    moveTo(220);
+    expect(lit()).toEqual(["Projects"]);
+  });
+
+  it("stays on the clicked link while the cursor moves over it", () => {
+    const { moveTo, lit } = playing("/projects/");
+    moveTo(225);
+    expect(lit()).toEqual(["Projects"]);
+  });
+
+  it("covers the link's hover background, which is wider than its word", () => {
+    const { moveTo, lit } = playing();
+    moveTo(80);
+    expect(lit()).toEqual(["Home"]);
+    moveTo(76);
+    expect(lit()).toEqual([]);
+  });
+
+  it("goes when the cursor leaves the nav", () => {
+    const { moveTo, lit } = playing("/projects/");
+    moveTo(220, 300);
+    expect(lit()).toEqual([]);
+  });
+
+  // The nav is at the top of the page, so this is a short way up.
+  it("goes when the cursor leaves the window", () => {
+    const { window, document, moveTo, lit } = playing();
+    moveTo(120);
+    document.documentElement.dispatchEvent(new window.PointerEvent("pointerleave"));
+    expect(lit()).toEqual([]);
+  });
+
+  it("shows on the theme toggle too", () => {
+    const { moveTo, lit } = playing();
+    moveTo(910);
+    expect(lit()).toEqual(["Theme"]);
+  });
+
+  it("doesn't follow a finger, which has no hover", () => {
+    const { moveTo, lit } = playing();
+    moveTo(120, 32, "touch");
+    expect(lit()).toEqual([]);
+  });
+
+  it("goes when the cursor leaves the link after the transition", () => {
+    const { window, moveTo, lit, $ } = playing();
+    moveTo(120);
+    move(window, $("main"));
+    expect(lit()).toEqual([]);
+  });
+});
+
+describe("The highlight when the cursor moves on before the next page arrives", () => {
+  const over = (w: Window, target: { dispatchEvent(e: unknown): boolean }, type: "pointerenter" | "pointerleave") =>
+    target.dispatchEvent(new w.PointerEvent(type));
+
+  it("goes to the link the cursor is on by then", () => {
+    const { window, storage, init, $ } = page();
+    init();
+    click(window, $('a[href="/projects/"]'));
+    over(window, $('a[href="/projects/"]'), "pointerleave");
+    over(window, $('a[href="/"]'), "pointerenter");
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBe("/");
+  });
+
+  it("goes to no link once the cursor has left them", () => {
+    const { window, storage, init, $ } = page();
+    init();
+    click(window, $('a[href="/projects/"]'));
+    over(window, $('a[href="/projects/"]'), "pointerleave");
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBeNull();
+  });
+
+  // Starting the transition, the browser stops finding the link and says the cursor left it.
+  it("stays on the clicked link while the cursor is still there", () => {
+    const { window, storage, init, $ } = page();
+    const link = Object.assign($('a[href="/projects/"]'), {
+      getBoundingClientRect: () => ({ left: 190, right: 250, top: 10, bottom: 54, width: 60, height: 44 }),
+    });
+    init();
+    click(window, link);
+    link.dispatchEvent(new window.PointerEvent("pointerleave", { clientX: 220, clientY: 32 }));
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBe("/projects/");
+    link.dispatchEvent(new window.PointerEvent("pointerleave", { clientX: 220, clientY: 90 }));
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBeNull();
+  });
+
+  it("doesn't follow a finger: a tap is a click, and a long press opens nothing", () => {
+    const { window, storage, init, $ } = page();
+    init();
+    click(window, $('a[href="/projects/"]'));
+    for (const type of ["pointerenter", "pointerleave"]) {
+      $('a[href="/"]').dispatchEvent(new window.PointerEvent(type, { pointerType: "touch" }));
+      expect(storage.getItem(NAV_PRESS_STORAGE_KEY), type).toBe("/projects/");
+    }
+  });
+
+  it("remembers nothing while no page is on its way", () => {
+    const { window, storage, init, $ } = page();
+    init();
+    over(window, $('a[href="/"]'), "pointerenter");
+    expect(storage.getItem(NAV_PRESS_STORAGE_KEY)).toBeNull();
+  });
+});
+
 describe("A click on the link to this page", () => {
   /** The nav with Projects marked `current`, as SiteNav.astro renders it on Projects ("page") or under it ("true"). */
   const onPage = (current: "page" | "true") => {

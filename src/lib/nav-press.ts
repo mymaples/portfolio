@@ -4,7 +4,12 @@
 // until the mouse moves, so the highlight would blink out under a still
 // cursor. The clicked link's href goes into sessionStorage; the new page marks
 // that link with PRESSED_ATTR (styled like hover) and clears the mark once
-// the cursor is seen anywhere else.
+// the cursor is seen anywhere else. When the cursor has moved on before the new
+// page arrives, the link it is on by then is saved instead.
+//
+// While a View Transition plays there is no :hover at all: the browser finds
+// only <html> under the cursor. The highlight then follows the cursor by where
+// the nav's controls are, and :hover takes over once the transition ends.
 //
 // The link to the page the Visitor is already on loads nothing: a reload would
 // flash the page and play its enter transition again.
@@ -31,18 +36,34 @@ const LINK_SELECTOR = "a[href]";
  */
 export const navPressInitScript = `try{var h=sessionStorage.getItem(${JSON.stringify(NAV_PRESS_STORAGE_KEY)});if(h!==null)document.querySelectorAll(${JSON.stringify(`[data-site-nav] ${LINK_SELECTOR}`)}).forEach(function(a){if(a.getAttribute("href")===h)a.setAttribute(${JSON.stringify(PRESSED_ATTR)},"")})}catch(e){}`;
 
+/** Whether the pointer is where `el` is, whatever the browser finds there. */
+function isWithin(el: Element, event: PointerEvent): boolean {
+  const { left, width, top, bottom } = el.getBoundingClientRect();
+  // A nav link's hover background, its ::after, is wider than its word (SiteNav.astro).
+  const background = parseFloat(el.ownerDocument.defaultView?.getComputedStyle(el, "::after").width ?? "") || 0;
+  const reach = Math.max(width, background) / 2;
+  return Math.abs(event.clientX - (left + width / 2)) < reach && event.clientY >= top && event.clientY < bottom;
+}
+
+/** Whether the pointer is on `el`: by the event's target, or by position while that can only be `<html>`. */
+function isOver(el: Element, event: PointerEvent): boolean {
+  if (event.target === el.ownerDocument.documentElement) return isWithin(el, event);
+  return el.contains(event.target as Node);
+}
+
 /** Marks `el` pressed until the pointer leaves it, or first moves outside it. */
 export function holdPressed(el: Element, doc: Document = el.ownerDocument): void {
   el.setAttribute(PRESSED_ATTR, "");
   const release = () => {
     el.removeAttribute(PRESSED_ATTR);
-    el.removeEventListener("pointerleave", release);
+    for (const left of [el, doc.documentElement]) left.removeEventListener("pointerleave", release);
     doc.removeEventListener("pointermove", onMove);
   };
   const onMove = (event: Event) => {
-    if (!el.contains(event.target as Node)) release();
+    if (!isOver(el, event as PointerEvent)) release();
   };
-  el.addEventListener("pointerleave", release);
+  // The page too: the cursor can leave the window from a control the browser never saw it enter.
+  for (const left of [el, doc.documentElement]) left.addEventListener("pointerleave", release);
   doc.addEventListener("pointermove", onMove);
 }
 
@@ -72,10 +93,11 @@ function takePressedHref(getStorage: () => Storage): string | null {
   }
 }
 
-/** Saves the clicked link's href for the next page. */
-function savePressedHref(getStorage: () => Storage, href: string): void {
+/** Saves the href of the link to highlight on the next page, or null for none. */
+function savePressedHref(getStorage: () => Storage, href: string | null): void {
   try {
-    getStorage().setItem(NAV_PRESS_STORAGE_KEY, href);
+    if (href === null) getStorage().removeItem(NAV_PRESS_STORAGE_KEY);
+    else getStorage().setItem(NAV_PRESS_STORAGE_KEY, href);
   } catch {
     // Blocked or full: the highlight just won't carry over to the next page.
   }
@@ -117,8 +139,23 @@ export function initNavPress(nav: Element, getStorage: () => Storage = () => ses
       }
       savePressedHref(getStorage, link.getAttribute("href") ?? "");
     });
+    // The cursor may move on before the next page arrives. A finger has no hover: its taps are clicks.
+    link.addEventListener("pointerenter", (event) => {
+      if (leaving && event.pointerType !== "touch") savePressedHref(getStorage, link.getAttribute("href"));
+    });
+    // As the View Transition starts, the browser says a still cursor left the link: go by where it is.
+    link.addEventListener("pointerleave", (event) => {
+      if (leaving && event.pointerType !== "touch" && !isWithin(link, event)) savePressedHref(getStorage, null);
+    });
   }
-  nav.querySelector("[data-theme-toggle]")?.addEventListener("click", (event) => {
-    holdPressed(event.currentTarget as Element);
+  const themeToggle = nav.querySelector("[data-theme-toggle]");
+  themeToggle?.addEventListener("click", () => holdPressed(themeToggle));
+
+  // Stands in for :hover while a View Transition plays.
+  const controls = themeToggle ? [...links, themeToggle] : links;
+  doc.addEventListener("pointermove", (event) => {
+    if (event.target !== doc.documentElement || event.pointerType === "touch") return;
+    const over = controls.find((control) => isOver(control, event));
+    if (over && !over.hasAttribute(PRESSED_ATTR)) holdPressed(over);
   });
 }

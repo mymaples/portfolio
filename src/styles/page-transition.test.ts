@@ -26,6 +26,12 @@ describe("page change transitions", () => {
     );
   });
 
+  it("show the hand cursor over a highlighted nav link, which the browser can't find meanwhile", () => {
+    expect(css).toMatch(
+      /:root:active-view-transition-type\(page-enter\):has\(\[data-site-nav\] a\[data-pressed\]\)\s*\{\s*cursor: pointer;/,
+    );
+  });
+
   it("animate only on the Projects page, which marks its card list", () => {
     expect(projectsPage).toContain("<ul data-projects-page");
     expect(projectsPage).toMatch(/:has\(\[data-projects-page\]\)::view-transition-new\(root\)/);
